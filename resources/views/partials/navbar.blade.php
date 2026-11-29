@@ -57,6 +57,13 @@
                     </div>
                     <ul class="p-2 text-sm font-medium text-body">
                         <li>
+                            <a href="{{ route('profile.edit') }}"
+                                class="inline-flex w-full items-center gap-2 rounded-sm p-2 hover:bg-neutral-tertiary-medium hover:text-heading">
+                                <i class="fa-solid fa-user-pen w-4 text-center" aria-hidden="true"></i>
+                                Profil
+                            </a>
+                        </li>
+                        <li>
                             <a href="{{ route('dashboard') }}"
                                 class="inline-flex w-full items-center gap-2 rounded-sm p-2 hover:bg-neutral-tertiary-medium hover:text-heading">
                                 <i class="fa-solid fa-gauge w-4 text-center" aria-hidden="true"></i>
