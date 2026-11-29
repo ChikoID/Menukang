@@ -11,7 +11,7 @@
 <div
     {{ $attributes->merge(['class' => 'w-full bg-neutral-primary-soft border border-default rounded-base shadow-xs overflow-hidden']) }}>
     <div class="relative">
-        <img src="{{ $photo ? asset('storage/' . $photo) : asset('images/default-worker.png') }}"
+        <img src="{{ $photo ? asset('storage/' . $photo) : asset('images/demo/profiles/worker-01.jpg') }}"
             alt="Foto {{ $name }}" class="w-full h-48 object-cover">
 
         @if ($badge)

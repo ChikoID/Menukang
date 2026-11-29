@@ -6,9 +6,6 @@
 @section('main-class', 'flex-1')
 
 @php
-    /** Tujuan tombol "cari tukang" sampai fitur pencarian tukang dibangun. */
-    $findWorkerUrl = auth()->check() ? route('dashboard') : route('register');
-
     /** @var list<array{href: string, label: string}> $landingMenu */
     $landingMenu = [
         ['href' => '#home', 'label' => 'Beranda'],
@@ -87,7 +84,7 @@
                     menemukan tenaga kerja sesuai kebutuhan dengan lebih mudah dan praktis.
                 </p>
 
-                <a href="#layanan"
+                <a href="{{ route('workers.index') }}"
                     class="inline-flex items-center gap-2 rounded-base bg-brand px-6 py-3 text-sm font-semibold text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">
                     Cari Tukang <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                 </a>
@@ -130,7 +127,7 @@
                             </h3>
                             <p class="mb-5 text-sm leading-relaxed text-body">{{ $service['description'] }}</p>
 
-                            <a href="{{ $findWorkerUrl }}"
+                            <a href="{{ route('workers.index') }}"
                                 class="inline-flex items-center gap-2 rounded-base border border-brand px-4 py-2 text-sm font-semibold text-fg-brand hover:bg-brand hover:text-white">
                                 Lihat Tukang <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
                             </a>
@@ -168,7 +165,7 @@
         <div class="mx-auto max-w-7xl rounded-3xl bg-brand px-6 py-14 text-center text-white">
             <h2 class="mb-3 text-3xl font-bold">Temukan Tukang yang Anda Butuhkan!</h2>
             <p class="mb-8 text-white/80">Mulai cari tenaga kerja sesuai kebutuhan Anda bersama Menukang.</p>
-            <a href="{{ $findWorkerUrl }}"
+            <a href="{{ route('workers.index') }}"
                 class="inline-flex items-center gap-2 rounded-base bg-white px-6 py-3 text-sm font-semibold text-fg-brand hover:bg-krem focus:outline-none focus:ring-4 focus:ring-white/40">
                 Mulai Sekarang <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </a>
