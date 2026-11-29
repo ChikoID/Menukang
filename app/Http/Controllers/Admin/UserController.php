@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
+use App\Models\District;
 use App\Models\User;
 use App\Models\WorkerType;
 use Illuminate\Database\Eloquent\Builder;
@@ -53,6 +54,7 @@ class UserController extends Controller
     public function create(): View
     {
         return view('admin.users.create', [
+            'districts' => $this->districtOptions(),
             'workerTypes' => $this->workerTypeOptions(),
         ]);
     }
@@ -60,7 +62,7 @@ class UserController extends Controller
     public function store(StoreUserRequest $request): RedirectResponse
     {
         DB::transaction(function () use ($request): void {
-            $user = User::create($request->safe()->only(['name', 'email', 'phone', 'address', 'password', 'role']));
+            $user = User::create($request->safe()->only(['name', 'email', 'phone', 'address', 'district_id', 'password', 'role']));
 
             if ($user->role === 'tukang') {
                 $user->worker()->create($this->workerData($request));
@@ -81,6 +83,7 @@ class UserController extends Controller
     {
         return view('admin.users.edit', [
             'user' => $user->load('worker'),
+            'districts' => $this->districtOptions(),
             'workerTypes' => $this->workerTypeOptions(),
         ]);
     }
@@ -92,7 +95,7 @@ class UserController extends Controller
     public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
         DB::transaction(function () use ($request, $user): void {
-            $userData = $request->safe()->only(['name', 'email', 'phone', 'address', 'role']);
+            $userData = $request->safe()->only(['name', 'email', 'phone', 'address', 'district_id', 'role']);
 
             if ($request->filled('password')) {
                 $userData['password'] = $request->validated('password');
@@ -138,5 +141,13 @@ class UserController extends Controller
     private function workerTypeOptions(): Collection
     {
         return WorkerType::query()->orderBy('name')->get(['id', 'name']);
+    }
+
+    /**
+     * @return Collection<int, District>
+     */
+    private function districtOptions(): Collection
+    {
+        return District::query()->orderBy('name')->get(['id', 'name']);
     }
 }

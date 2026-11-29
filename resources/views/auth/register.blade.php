@@ -76,6 +76,22 @@
                     </div>
 
                     <div>
+                        <label for="district_id" class="{{ $labelClass }}">Kecamatan <span class="text-body-subtle">(opsional)</span></label>
+                        <select id="district_id" name="district_id"
+                            class="{{ $errors->has('district_id') ? $errorInputClass : $inputClass }}">
+                            <option value="">Pilih kecamatan</option>
+                            @foreach ($districts as $district)
+                                <option value="{{ $district->id }}" @selected((string) old('district_id') === (string) $district->id)>
+                                    {{ $district->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('district_id')
+                            <p class="mt-2 text-sm text-fg-danger-strong">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
                         <label for="password" class="{{ $labelClass }}">Kata Sandi</label>
                         <input type="password" id="password" name="password"
                             class="{{ $errors->has('password') ? $errorInputClass : $inputClass }}"

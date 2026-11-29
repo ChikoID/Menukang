@@ -66,6 +66,23 @@
                     <p class="mt-2 text-sm text-fg-danger-strong">{{ $message }}</p>
                 @enderror
             </div>
+
+            <div class="sm:col-span-2">
+                <label for="district_id" class="{{ $labelClass }}">Kecamatan <span class="font-normal text-body">(opsional)</span></label>
+                <select id="district_id" name="district_id"
+                    class="{{ $errors->has('district_id') ? $errorInputClass : $inputClass }}">
+                    <option value="">Pilih kecamatan</option>
+                    @foreach ($districts as $district)
+                        <option value="{{ $district->id }}"
+                            @selected((string) old('district_id', $user?->district_id) === (string) $district->id)>
+                            {{ $district->name }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('district_id')
+                    <p class="mt-2 text-sm text-fg-danger-strong">{{ $message }}</p>
+                @enderror
+            </div>
         </div>
     </div>
 

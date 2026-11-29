@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\District;
 use App\Models\User;
 use App\Models\Worker;
 use App\Models\WorkerType;
@@ -15,6 +16,7 @@ class RegisterController extends Controller
     public function showRegistrationForm(): View
     {
         return view('auth.register', [
+            'districts' => District::query()->orderBy('name')->get(['id', 'name']),
             'workerTypes' => WorkerType::query()->orderBy('name')->get(['id', 'name']),
         ]);
     }
@@ -26,6 +28,7 @@ class RegisterController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'phone' => ['nullable', 'string', 'max:20'],
             'address' => ['nullable', 'string'],
+            'district_id' => ['nullable', 'integer', 'exists:districts,id'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'role' => ['required', 'string', 'in:tukang,pelanggan'],
             'worker_type_id' => ['required_if:role,tukang', 'nullable', 'exists:worker_types,id'],
@@ -41,6 +44,8 @@ class RegisterController extends Controller
             'email.email' => 'Masukkan alamat email yang valid.',
             'email.max' => 'Alamat email tidak boleh lebih dari 255 karakter.',
             'email.unique' => 'Alamat email sudah terdaftar.',
+            'district_id.integer' => 'Kecamatan yang dipilih tidak valid.',
+            'district_id.exists' => 'Kecamatan yang dipilih tidak valid.',
             'password.required' => 'Kata sandi wajib diisi.',
             'password.string' => 'Kata sandi harus berupa teks.',
             'password.min' => 'Kata sandi harus memiliki minimal 8 karakter.',
@@ -64,6 +69,7 @@ class RegisterController extends Controller
             'password' => $validated['password'],
             'phone' => $validated['phone'] ?? null,
             'address' => $validated['address'] ?? null,
+            'district_id' => $validated['district_id'] ?? null,
             'role' => $validated['role'],
         ]);
 

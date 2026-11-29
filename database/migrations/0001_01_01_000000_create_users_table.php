@@ -22,6 +22,7 @@ return new class extends Migration
             $table->string('role')->default('user');
             $table->text('address')->nullable();
             $table->string('photo')->nullable();
+            $table->foreignId('district_id')->nullable()->constrained()->nullOnDelete();
 
             $table->rememberToken();
             $table->timestamps();
