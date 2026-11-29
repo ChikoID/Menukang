@@ -135,8 +135,7 @@
                     @empty
                         <tr class="bg-neutral-primary">
                             <td colspan="6" class="px-6 py-10 text-center">
-                                <i class="fa-solid fa-users-slash mb-2 text-2xl" aria-hidden="true"></i>
-                                <p>Tidak ada pengguna yang ditemukan.</p>
+                                <x-empty-state />
                             </td>
                         </tr>
                     @endforelse

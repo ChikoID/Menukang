@@ -4,7 +4,7 @@
     'message' => 'Data yang kamu cari belum tersedia.',
 ])
 
-<div {{ $attributes->merge(['class' => 'flex flex-col items-center justify-center px-6 py-12 text-center']) }}>
+<div {{ $attributes->merge(['class' => 'flex flex-col items-center justify-center px-6 py-4 text-center']) }}>
     <div class="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-brand-softer">
         <i class="{{ $icon }} text-3xl text-brand" aria-hidden="true"></i>
     </div>

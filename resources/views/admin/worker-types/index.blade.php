@@ -11,7 +11,9 @@
         <div>
             <nav class="mb-2 flex" aria-label="Breadcrumb">
                 <ol class="inline-flex items-center gap-1.5 text-sm font-medium text-body">
-                    <li><a href="{{ route('admin.dashboard') }}" class="inline-flex items-center gap-1.5 hover:text-fg-brand"><i class="fa-solid fa-house text-xs" aria-hidden="true"></i> Dashboard</a></li>
+                    <li><a href="{{ route('admin.dashboard') }}"
+                            class="inline-flex items-center gap-1.5 hover:text-fg-brand"><i class="fa-solid fa-house text-xs"
+                                aria-hidden="true"></i> Dashboard</a></li>
                     <li aria-hidden="true"><i class="fa-solid fa-chevron-right text-2xs"></i></li>
                     <li class="text-heading" aria-current="page">Jenis Tukang</li>
                 </ol>
@@ -34,7 +36,8 @@
                     <i class="fa-solid fa-magnifying-glass text-sm" aria-hidden="true"></i>
                 </div>
                 <label for="search" class="sr-only">Cari jenis tukang</label>
-                <input type="search" id="search" name="search" value="{{ $search }}" placeholder="Cari jenis tukang..."
+                <input type="search" id="search" name="search" value="{{ $search }}"
+                    placeholder="Cari jenis tukang..."
                     class="block w-full rounded-base border border-default-medium bg-neutral-secondary-medium py-2.5 ps-9 pe-3 text-sm text-heading shadow-xs placeholder:text-body focus:border-brand focus:ring-brand">
             </div>
 
@@ -65,10 +68,12 @@
                 </thead>
                 <tbody>
                     @forelse ($workerTypes as $workerType)
-                        <tr class="border-b border-default bg-neutral-primary last:border-b-0 hover:bg-neutral-secondary-soft">
+                        <tr
+                            class="border-b border-default bg-neutral-primary last:border-b-0 hover:bg-neutral-secondary-soft">
                             <th scope="row" class="whitespace-nowrap px-6 py-4">
                                 <div class="flex items-center gap-3">
-                                    <span class="flex size-9 shrink-0 items-center justify-center rounded-base bg-success-soft text-fg-success">
+                                    <span
+                                        class="flex size-9 shrink-0 items-center justify-center rounded-base bg-success-soft text-fg-success">
                                         <i class="fa-solid fa-toolbox" aria-hidden="true"></i>
                                     </span>
                                     <span class="font-medium text-heading">{{ $workerType->name }}</span>
@@ -78,34 +83,41 @@
                                 <p class="line-clamp-2">{{ $workerType->description ?? '-' }}</p>
                             </td>
                             <td class="whitespace-nowrap px-6 py-4">
-                                <span class="inline-flex items-center gap-1.5 rounded-sm bg-neutral-tertiary px-2 py-0.5 text-xs font-medium text-heading">
-                                    <i class="fa-solid fa-helmet-safety" aria-hidden="true"></i> {{ $workerType->workers_count }}
+                                <span
+                                    class="inline-flex items-center gap-1.5 rounded-sm bg-neutral-tertiary px-2 py-0.5 text-xs font-medium text-heading">
+                                    <i class="fa-solid fa-helmet-safety" aria-hidden="true"></i>
+                                    {{ $workerType->workers_count }}
                                 </span>
                             </td>
                             <td class="px-6 py-4">
                                 <div class="flex items-center justify-end gap-1">
                                     <a href="{{ route('admin.worker-types.show', $workerType) }}" title="Detail"
                                         class="inline-flex size-8 items-center justify-center rounded-base text-body hover:bg-neutral-tertiary hover:text-heading">
-                                        <i class="fa-solid fa-eye" aria-hidden="true"></i><span class="sr-only">Detail</span>
+                                        <i class="fa-solid fa-eye" aria-hidden="true"></i><span
+                                            class="sr-only">Detail</span>
                                     </a>
                                     <a href="{{ route('admin.worker-types.edit', $workerType) }}" title="Edit"
                                         class="inline-flex size-8 items-center justify-center rounded-base text-body hover:bg-neutral-tertiary hover:text-fg-brand">
-                                        <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i><span class="sr-only">Edit</span>
+                                        <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i><span
+                                            class="sr-only">Edit</span>
                                     </a>
                                     @if ($workerType->workers_count === 0)
-                                        <form method="POST" action="{{ route('admin.worker-types.destroy', $workerType) }}"
-                                            onsubmit="return confirm(@js('Hapus jenis tukang '.$workerType->name.'?'))">
+                                        <form method="POST"
+                                            action="{{ route('admin.worker-types.destroy', $workerType) }}"
+                                            onsubmit="return confirm(@js('Hapus jenis tukang ' . $workerType->name . '?'))">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" title="Hapus"
                                                 class="inline-flex size-8 items-center justify-center rounded-base text-body hover:bg-danger-soft hover:text-fg-danger">
-                                                <i class="fa-solid fa-trash" aria-hidden="true"></i><span class="sr-only">Hapus</span>
+                                                <i class="fa-solid fa-trash" aria-hidden="true"></i><span
+                                                    class="sr-only">Hapus</span>
                                             </button>
                                         </form>
                                     @else
                                         <span title="Masih digunakan oleh tukang"
                                             class="inline-flex size-8 cursor-not-allowed items-center justify-center rounded-base text-fg-disabled">
-                                            <i class="fa-solid fa-trash" aria-hidden="true"></i><span class="sr-only">Tidak dapat dihapus</span>
+                                            <i class="fa-solid fa-trash" aria-hidden="true"></i><span class="sr-only">Tidak
+                                                dapat dihapus</span>
                                         </span>
                                     @endif
                                 </div>
@@ -114,8 +126,7 @@
                     @empty
                         <tr class="bg-neutral-primary">
                             <td colspan="4" class="px-6 py-10 text-center">
-                                <i class="fa-solid fa-toolbox mb-2 text-2xl" aria-hidden="true"></i>
-                                <p>Belum ada jenis tukang.</p>
+                                <x-empty-state />
                             </td>
                         </tr>
                     @endforelse
