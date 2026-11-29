@@ -95,8 +95,8 @@
                         <dd class="font-medium text-heading">{{ $user->worker->workerType?->name ?? '-' }}</dd>
                     </div>
                     <div>
-                        <dt class="mb-1 text-body">Area Layanan</dt>
-                        <dd class="font-medium text-heading">{{ $user->worker->service_area ?? '-' }}</dd>
+                        <dt class="mb-1 text-body">Kecamatan Layanan</dt>
+                        <dd class="font-medium text-heading">{{ $user->worker->districts->pluck('name')->join(', ') ?: '-' }}</dd>
                     </div>
                     <div>
                         <dt class="mb-1 text-body">Pengalaman</dt>
@@ -115,6 +115,27 @@
                     <div class="sm:col-span-2 lg:col-span-4">
                         <dt class="mb-1 text-body">Deskripsi</dt>
                         <dd class="font-medium text-heading">{{ $user->worker->description ?? '-' }}</dd>
+                    </div>
+                    <div class="sm:col-span-2 lg:col-span-4">
+                        <dt class="mb-1 text-body">Verifikasi</dt>
+                        <dd class="flex flex-wrap items-center gap-3">
+                            @if ($user->worker->verified_at)
+                                <span class="rounded-sm bg-success-soft px-2 py-0.5 text-xs font-medium text-fg-success-strong">
+                                    Disetujui {{ $user->worker->verified_at->format('d M Y, H:i') }}
+                                </span>
+                            @else
+                                <span class="rounded-sm bg-warning-soft px-2 py-0.5 text-xs font-medium text-fg-warning">
+                                    Menunggu persetujuan
+                                </span>
+                                <form method="POST" action="{{ route('admin.workers.verify', $user->worker) }}">
+                                    @csrf
+                                    <button type="submit"
+                                        class="inline-flex items-center gap-2 rounded-base bg-success px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-success-strong focus:outline-none focus:ring-4 focus:ring-success-medium">
+                                        <i class="fa-solid fa-check" aria-hidden="true"></i> Setujui
+                                    </button>
+                                </form>
+                            @endif
+                        </dd>
                     </div>
                 </dl>
             </div>

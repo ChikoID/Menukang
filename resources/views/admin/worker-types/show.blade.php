@@ -65,7 +65,7 @@
                     <thead class="border-y border-default bg-neutral-secondary-soft text-sm text-body">
                         <tr>
                             <th scope="col" class="px-6 py-3 font-medium">Nama</th>
-                            <th scope="col" class="px-6 py-3 font-medium">Area Layanan</th>
+                            <th scope="col" class="px-6 py-3 font-medium">Kecamatan Layanan</th>
                             <th scope="col" class="px-6 py-3 font-medium">Pengalaman</th>
                             <th scope="col" class="px-6 py-3 font-medium">Status</th>
                         </tr>
@@ -83,7 +83,7 @@
                                         <span class="text-body">-</span>
                                     @endif
                                 </th>
-                                <td class="px-6 py-4">{{ $worker->service_area ?? '-' }}</td>
+                                <td class="px-6 py-4">{{ $worker->districts->pluck('name')->join(', ') ?: '-' }}</td>
                                 <td class="whitespace-nowrap px-6 py-4">{{ $worker->experience_years ?? 0 }} tahun</td>
                                 <td class="px-6 py-4">
                                     @if ($worker->status === 'active')

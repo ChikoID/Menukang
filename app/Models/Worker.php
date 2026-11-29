@@ -6,9 +6,10 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['user_id', 'worker_type_id', 'service_area', 'experience_years', 'description', 'status'])]
+#[Fillable(['user_id', 'worker_type_id', 'experience_years', 'description', 'status'])]
 class Worker extends Model
 {
     use HasFactory, Notifiable;
@@ -16,6 +17,7 @@ class Worker extends Model
     protected $casts = [
         'experience_years' => 'integer',
         'status' => 'string',
+        'verified_at' => 'datetime',
     ];
 
     /**
@@ -32,5 +34,14 @@ class Worker extends Model
     public function workerType(): BelongsTo
     {
         return $this->belongsTo(WorkerType::class);
+    }
+
+    /**
+     * @return BelongsToMany<District, $this>
+     */
+    public function districts(): BelongsToMany
+    {
+        return $this->belongsToMany(District::class)
+            ->withPivot('service_radius_km');
     }
 }

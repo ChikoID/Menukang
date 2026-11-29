@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\District;
 use App\Models\User;
 use App\Models\WorkerType;
 use Illuminate\Database\Seeder;
@@ -20,6 +21,13 @@ class UserSeeder extends Seeder
             $workerTypeIds = WorkerType::query()->pluck('id');
         }
 
+        $districtIds = District::query()->pluck('id');
+
+        if ($districtIds->isEmpty()) {
+            $this->call(DistrictSeeder::class);
+            $districtIds = District::query()->pluck('id');
+        }
+
         $faker = fake('id_ID');
 
         for ($index = 0; $index < 100; $index++) {
@@ -33,12 +41,13 @@ class UserSeeder extends Seeder
             ]);
 
             if ($role === 'tukang') {
-                $user->worker()->create([
+                $worker = $user->worker()->create([
                     'worker_type_id' => $workerTypeIds->random(),
-                    'service_area' => $faker->city(),
                     'experience_years' => $faker->numberBetween(1, 20),
                     'description' => $faker->sentence(),
                 ]);
+
+                $worker->districts()->sync([$districtIds->random()]);
             }
         }
     }

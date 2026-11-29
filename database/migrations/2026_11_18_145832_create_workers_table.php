@@ -15,10 +15,10 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->foreignId('worker_type_id')->constrained()->onDelete('cascade');
-            $table->string('service_area')->nullable();
             $table->integer('experience_years')->nullable();
             $table->text('description')->nullable();
             $table->enum('status', ['active', 'inactive'])->default('active');
+            $table->timestamp('verified_at')->nullable();
             $table->timestamps();
         });
     }

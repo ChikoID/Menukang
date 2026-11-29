@@ -6,6 +6,8 @@
     $inputClass = 'block w-full rounded-base border border-default-medium bg-neutral-secondary-medium px-3 py-2.5 text-sm text-heading shadow-xs placeholder:text-body focus:border-brand focus:ring-brand';
     $errorInputClass = 'block w-full rounded-base border border-danger-subtle bg-danger-soft px-3 py-2.5 text-sm text-fg-danger-strong shadow-xs placeholder:text-fg-danger-strong focus:border-danger focus:ring-danger';
     $labelClass = 'mb-2.5 block text-sm font-medium text-heading';
+    $selectedDistricts = old('districts', []);
+    $selectedDistricts = is_array($selectedDistricts) ? $selectedDistricts : [];
 @endphp
 
 @section('content')
@@ -76,7 +78,7 @@
                     </div>
 
                     <div>
-                        <label for="district_id" class="{{ $labelClass }}">Kecamatan <span class="text-body-subtle">(opsional)</span></label>
+                        <label for="district_id" class="{{ $labelClass }}">Kecamatan Domisili <span class="text-body-subtle">(opsional)</span></label>
                         <select id="district_id" name="district_id"
                             class="{{ $errors->has('district_id') ? $errorInputClass : $inputClass }}">
                             <option value="">Pilih kecamatan</option>
@@ -113,6 +115,27 @@
                     @if (old('role', 'pelanggan') !== 'tukang') hidden @endif>
                     <legend class="px-2 text-sm font-semibold text-heading">Data Tukang</legend>
 
+                    <div>
+                        <span class="{{ $labelClass }}">Kecamatan Layanan</span>
+                        <p class="mb-3 text-sm text-body">Pilih minimal satu kecamatan tempat Anda melayani.</p>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            @foreach ($districts as $district)
+                                <label class="flex cursor-pointer items-center gap-3 rounded-base border border-default-medium bg-neutral-secondary-medium px-3 py-2.5 text-sm text-heading">
+                                    <input type="checkbox" name="districts[]" value="{{ $district->id }}"
+                                        class="size-4 rounded border-default-medium text-fg-brand focus:ring-2 focus:ring-brand-soft"
+                                        @checked(in_array($district->id, $selectedDistricts))>
+                                    <span>{{ $district->name }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                        @error('districts')
+                            <p class="mt-2 text-sm text-fg-danger-strong">{{ $message }}</p>
+                        @enderror
+                        @error('districts.*')
+                            <p class="mt-2 text-sm text-fg-danger-strong">{{ $message }}</p>
+                        @enderror
+                    </div>
+
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div>
                             <label for="worker_type_id" class="{{ $labelClass }}">Jenis Tukang</label>
@@ -139,16 +162,6 @@
                                 <p class="mt-2 text-sm text-fg-danger-strong">{{ $message }}</p>
                             @enderror
                         </div>
-                    </div>
-
-                    <div>
-                        <label for="service_area" class="{{ $labelClass }}">Area Layanan</label>
-                        <input type="text" id="service_area" name="service_area" value="{{ old('service_area') }}"
-                            class="{{ $errors->has('service_area') ? $errorInputClass : $inputClass }}"
-                            placeholder="Contoh: Jakarta Selatan, Depok">
-                        @error('service_area')
-                            <p class="mt-2 text-sm text-fg-danger-strong">{{ $message }}</p>
-                        @enderror
                     </div>
 
                     <div>

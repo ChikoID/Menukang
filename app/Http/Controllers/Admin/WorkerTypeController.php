@@ -48,7 +48,7 @@ class WorkerTypeController extends Controller
     public function show(WorkerType $workerType): View
     {
         return view('admin.worker-types.show', [
-            'workerType' => $workerType->load('workers.user:id,name,email,phone')->loadCount('workers'),
+            'workerType' => $workerType->load(['workers.user:id,name,email,phone', 'workers.districts'])->loadCount('workers'),
         ]);
     }
 

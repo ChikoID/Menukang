@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\District;
 use App\Models\User;
 use App\Models\Worker;
 use App\Models\WorkerType;
@@ -22,10 +23,16 @@ class WorkerFactory extends Factory
         return [
             'user_id' => User::factory(),
             'worker_type_id' => WorkerType::factory(),
-            'service_area' => fake()->city(),
             'experience_years' => fake()->numberBetween(0, 40),
             'description' => fake()->sentence(),
             'status' => fake()->randomElement(['active', 'inactive']),
         ];
+    }
+
+    public function configure(): static
+    {
+        return $this->afterCreating(function (Worker $worker): void {
+            $worker->districts()->attach(District::factory()->create());
+        });
     }
 }

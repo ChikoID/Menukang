@@ -30,8 +30,8 @@
             <h2 class="mb-4 text-lg font-semibold text-heading">Profil Tukang</h2>
             <dl class="grid gap-4 text-sm sm:grid-cols-2">
                 <div>
-                    <dt class="text-body">Area Layanan</dt>
-                    <dd class="font-medium text-heading">{{ $worker->service_area }}</dd>
+                    <dt class="text-body">Kecamatan Layanan</dt>
+                    <dd class="font-medium text-heading">{{ $worker->districts->pluck('name')->join(', ') ?: '-' }}</dd>
                 </div>
                 <div>
                     <dt class="text-body">No. Telepon</dt>

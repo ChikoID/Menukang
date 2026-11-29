@@ -47,7 +47,7 @@ class DashboardController extends Controller
     {
         return view('dashboard.tukang', [
             'worker' => Worker::query()
-                ->with('workerType:id,name')
+                ->with(['workerType:id,name', 'districts'])
                 ->where('user_id', $request->user()->id)
                 ->first(),
         ]);

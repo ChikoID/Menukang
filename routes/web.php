@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\PriceReferenceController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WorkerTypeController;
+use App\Http\Controllers\Admin\WorkerVerificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
@@ -28,6 +29,7 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth', 'roles:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('dashboard', [DashboardController::class, 'admin'])->name('dashboard');
     Route::resource('users', UserController::class);
+    Route::post('workers/{worker}/verify', [WorkerVerificationController::class, 'verify'])->name('workers.verify');
     Route::resource('worker-types', WorkerTypeController::class);
     Route::resource('price-references', PriceReferenceController::class);
 });

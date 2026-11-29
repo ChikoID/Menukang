@@ -22,7 +22,7 @@ class UserController extends Controller
      *
      * @var list<string>
      */
-    private const WORKER_FIELDS = ['worker_type_id', 'service_area', 'experience_years', 'description', 'status'];
+    private const WORKER_FIELDS = ['worker_type_id', 'experience_years', 'description', 'status'];
 
     /**
      * List users, optionally filtered by `search` (name/email) and `role`.
@@ -65,7 +65,8 @@ class UserController extends Controller
             $user = User::create($request->safe()->only(['name', 'email', 'phone', 'address', 'district_id', 'password', 'role']));
 
             if ($user->role === 'tukang') {
-                $user->worker()->create($this->workerData($request));
+                $worker = $user->worker()->create($this->workerData($request));
+                $worker->districts()->sync($request->validated('districts'));
             }
         });
 
@@ -75,14 +76,14 @@ class UserController extends Controller
     public function show(User $user): View
     {
         return view('admin.users.show', [
-            'user' => $user->load('worker.workerType:id,name'),
+            'user' => $user->load(['worker.workerType:id,name', 'worker.districts']),
         ]);
     }
 
     public function edit(User $user): View
     {
         return view('admin.users.edit', [
-            'user' => $user->load('worker'),
+            'user' => $user->load('worker.districts'),
             'districts' => $this->districtOptions(),
             'workerTypes' => $this->workerTypeOptions(),
         ]);
@@ -104,7 +105,8 @@ class UserController extends Controller
             $user->update($userData);
 
             if ($user->role === 'tukang') {
-                $user->worker()->updateOrCreate([], $this->workerData($request));
+                $worker = $user->worker()->updateOrCreate([], $this->workerData($request));
+                $worker->districts()->sync($request->validated('districts'));
             } else {
                 $user->worker()->delete();
             }
