@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['user_id', 'worker_type_id', 'experience_years', 'description', 'status'])]
@@ -43,5 +44,13 @@ class Worker extends Model
     {
         return $this->belongsToMany(District::class)
             ->withPivot('service_radius_km');
+    }
+
+    /**
+     * @return HasMany<Portfolio, $this>
+     */
+    public function portfolios(): HasMany
+    {
+        return $this->hasMany(Portfolio::class);
     }
 }

@@ -15,6 +15,7 @@
         ],
         'tukang' => [
             ['label' => 'Dashboard', 'route' => 'tukang.dashboard', 'active' => 'tukang.dashboard', 'icon' => 'fa-solid fa-chart-pie'],
+            ['label' => 'Portofolio', 'route' => 'tukang.portfolios.index', 'active' => 'tukang.portfolios.*', 'icon' => 'fa-solid fa-images'],
         ],
         'pelanggan' => [
             ['label' => 'Dashboard', 'route' => 'pelanggan.dashboard', 'active' => 'pelanggan.dashboard', 'icon' => 'fa-solid fa-chart-pie'],

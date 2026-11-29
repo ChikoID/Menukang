@@ -2,6 +2,7 @@
     'name' => 'photo',
     'label' => 'Upload Foto',
     'accept' => 'image/png,image/jpeg,image/jpg,image/webp',
+    'required' => false,
 ])
 
 @php
@@ -44,7 +45,7 @@
         </div>
 
         <input id="{{ $id }}" type="file" name="{{ $name }}" accept="{{ $accept }}"
-            class="hidden">
+            class="hidden" @if ($required) required @endif>
     </label>
 
     @error($name)

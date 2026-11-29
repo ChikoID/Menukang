@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Tukang\PortfolioController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -39,6 +40,7 @@ Route::middleware(['auth', 'roles:admin'])->prefix('admin')->name('admin.')->gro
 
 Route::middleware(['auth', 'roles:tukang'])->prefix('tukang')->name('tukang.')->group(function () {
     Route::get('dashboard', [DashboardController::class, 'tukang'])->name('dashboard');
+    Route::resource('portfolios', PortfolioController::class);
 });
 
 Route::middleware(['auth', 'roles:pelanggan'])->prefix('pelanggan')->name('pelanggan.')->group(function () {
