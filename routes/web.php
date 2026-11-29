@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\PriceReferenceController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WorkerTypeController;
 use App\Http\Controllers\Auth\LoginController;
@@ -28,6 +29,7 @@ Route::middleware(['auth', 'roles:admin'])->prefix('admin')->name('admin.')->gro
     Route::get('dashboard', [DashboardController::class, 'admin'])->name('dashboard');
     Route::resource('users', UserController::class);
     Route::resource('worker-types', WorkerTypeController::class);
+    Route::resource('price-references', PriceReferenceController::class);
 });
 
 Route::middleware(['auth', 'roles:tukang'])->prefix('tukang')->name('tukang.')->group(function () {

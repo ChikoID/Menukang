@@ -20,4 +20,12 @@ class WorkerType extends Model
     {
         return $this->hasMany(Worker::class);
     }
+
+    /**
+     * @return HasMany<PriceReference, $this>
+     */
+    public function priceReferences(): HasMany
+    {
+        return $this->hasMany(PriceReference::class);
+    }
 }
