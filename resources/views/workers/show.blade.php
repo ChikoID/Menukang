@@ -49,11 +49,19 @@
             </div>
 
             <div class="flex flex-col gap-2">
-                {{-- TODO Chiko: route('orders.create', $worker) --}}
-                <a href="#"
-                    class="inline-flex items-center justify-center gap-2 rounded-base bg-brand px-5 py-3 text-sm font-semibold text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">
-                    <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Ajukan Pekerjaan
-                </a>
+                {{-- Tamu diarahkan ke halaman masuk oleh middleware auth; hanya pelanggan yang boleh memesan (OrderPolicy). --}}
+                @if (auth()->guest() || auth()->user()->can('create', \App\Models\Order::class))
+                    <a href="{{ route('orders.create', $worker) }}"
+                        class="inline-flex items-center justify-center gap-2 rounded-base bg-brand px-5 py-3 text-sm font-semibold text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">
+                        <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Ajukan Pekerjaan
+                    </a>
+                @else
+                    <span aria-disabled="true" title="Hanya akun pelanggan yang dapat mengajukan pekerjaan"
+                        class="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-base bg-neutral-tertiary px-5 py-3 text-sm font-semibold text-fg-disabled">
+                        <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Ajukan Pekerjaan
+                    </span>
+                    <p class="text-center text-xs text-body">Hanya akun pelanggan yang dapat mengajukan pekerjaan.</p>
+                @endif
                 <a href="{{ route('workers.index') }}"
                     class="inline-flex items-center justify-center gap-2 rounded-base border border-default-medium bg-neutral-secondary-medium px-5 py-2.5 text-sm font-medium text-heading hover:bg-neutral-tertiary-medium">
                     <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Kembali ke Daftar

@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 #[Fillable([
     'customer_id', 'worker_id', 'price_reference_id',
-    'title', 'description',
+    'title', 'description', 'details',
     'address', 'district_id', 'latitude', 'longitude', 'contact_name', 'contact_phone',
     'scheduled_date', 'agreed_price', 'down_payment', 'material_by',
     'status', 'cancellation_reason',
@@ -51,6 +51,7 @@ class Order extends Model
     {
         return [
             'status' => OrderStatus::class,
+            'details' => 'array',
             'latitude' => 'float',
             'longitude' => 'float',
             'scheduled_date' => 'date',

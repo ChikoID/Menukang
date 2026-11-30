@@ -19,6 +19,8 @@ return new class extends Migration
 
             $table->string('title');
             $table->text('description');
+            // Isian khusus per jenis tukang (lihat App\Support\OrderDetailFields), disimpan sebagai JSON.
+            $table->json('details')->nullable();
 
             // Lokasi pekerjaan: boleh alamat orang lain yang dipesankan (lihat contact_*).
             $table->text('address');

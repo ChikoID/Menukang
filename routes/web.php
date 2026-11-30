@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\WorkerVerificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Tukang\PortfolioController;
 use App\Http\Controllers\WorkerController;
@@ -31,6 +32,11 @@ Route::middleware(['auth'])->group(function () {
     Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Pesanan: membuat dibatasi untuk pelanggan, melihat untuk pemesan/tukang/admin (OrderPolicy).
+    Route::get('workers/{worker}/orders/create', [OrderController::class, 'create'])->name('orders.create');
+    Route::post('workers/{worker}/orders', [OrderController::class, 'store'])->name('orders.store');
+    Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
 });
 
 Route::middleware(['auth', 'roles:admin'])->prefix('admin')->name('admin.')->group(function () {
