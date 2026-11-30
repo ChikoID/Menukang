@@ -85,6 +85,45 @@ class OrderPolicy
     }
 
     /**
+     * The customer records a payment (DP, instalment, or settlement) once the price is agreed,
+     * as long as something is still left to pay.
+     */
+    public function recordPayment(User $user, Order $order): bool
+    {
+        return $order->isPlacedBy($user)
+            && in_array($order->status, [OrderStatus::Agreed, OrderStatus::Processing], true)
+            && $order->payableAmount() > 0;
+    }
+
+    /**
+     * The assigned worker confirms that the money arrived (fills payments.confirmed_at).
+     */
+    public function confirmPayment(User $user, Order $order): bool
+    {
+        return $order->isAssignedTo($user)
+            && in_array($order->status, [OrderStatus::Agreed, OrderStatus::Processing], true);
+    }
+
+    /**
+     * The assigned worker starts the agreed work.
+     */
+    public function startWork(User $user, Order $order): bool
+    {
+        return $order->isAssignedTo($user) && $order->status === OrderStatus::Agreed;
+    }
+
+    /**
+     * The assigned worker marks the work completed, only when nothing is left to pay
+     * (confirmed payments cover the agreed price).
+     */
+    public function complete(User $user, Order $order): bool
+    {
+        return $order->isAssignedTo($user)
+            && $order->status === OrderStatus::Processing
+            && $order->remainingAmount() === 0;
+    }
+
+    /**
      * Only the customer, only once the work is completed. "Only once" is enforced by
      * StoreReviewRequest (unique:reviews,order_id) and the unique index on reviews.order_id.
      */

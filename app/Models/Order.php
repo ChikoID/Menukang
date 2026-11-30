@@ -122,6 +122,46 @@ class Order extends Model
     }
 
     /**
+     * @return HasMany<Payment, $this>
+     */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->latest();
+    }
+
+    /**
+     * Rupiah paid and confirmed by the worker. Expects `payments` to be loaded or loads it.
+     */
+    public function paidAmount(): int
+    {
+        return (int) $this->payments->filter->isConfirmed()->sum('amount');
+    }
+
+    /**
+     * Rupiah recorded by the customer but not yet confirmed by the worker.
+     */
+    public function pendingPaymentAmount(): int
+    {
+        return (int) $this->payments->reject->isConfirmed()->sum('amount');
+    }
+
+    /**
+     * Agreed price minus confirmed payments. The order can only be completed when this is 0.
+     */
+    public function remainingAmount(): int
+    {
+        return max(0, (int) $this->agreed_price - $this->paidAmount());
+    }
+
+    /**
+     * The most the customer can still record now: remaining minus payments awaiting confirmation.
+     */
+    public function payableAmount(): int
+    {
+        return max(0, $this->remainingAmount() - $this->pendingPaymentAmount());
+    }
+
+    /**
      * Whether a survey note still waits for the customer's tick, which locks the offer.
      */
     public function offerLockedByNotes(): bool

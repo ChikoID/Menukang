@@ -130,7 +130,8 @@
                             @endif
                         </div>
 
-                        <x-price-summary :details="$offer->priceSummaryDetails()" :total="$offer->total()" :dp="$offer->down_payment" :paid="0" />
+                        {{-- "Total Dibayar" hanya menghitung pembayaran yang sudah dikonfirmasi tukang. --}}
+                        <x-price-summary :details="$offer->priceSummaryDetails()" :total="$offer->total()" :dp="$offer->down_payment" :paid="$order->paidAmount()" />
 
                         <dl class="mt-4 grid gap-4 text-sm sm:grid-cols-2">
                             <div>
@@ -215,6 +216,178 @@
                             class="inline-flex shrink-0 items-center justify-center gap-2 rounded-base bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">
                             <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i> Buat Penawaran
                         </a>
+                    </section>
+                @endif
+
+                {{-- Pembayaran & pengerjaan: setelah harga disepakati. Selesai hanya jika sisa = 0. --}}
+                @if ($order->agreed_price !== null)
+                    @php
+                        $paidAmount = $order->paidAmount();
+                        $pendingAmount = $order->pendingPaymentAmount();
+                        $remainingAmount = $order->remainingAmount();
+                        $payableAmount = $order->payableAmount();
+                        $suggestedAmount = $paidAmount === 0 && $pendingAmount === 0 && $order->down_payment > 0
+                            ? min($order->down_payment, $payableAmount)
+                            : $payableAmount;
+                        $canConfirm = auth()->user()->can('confirmPayment', $order);
+                    @endphp
+
+                    <section id="pembayaran" class="scroll-mt-20 rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs sm:p-6">
+                        <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <h2 class="text-lg font-semibold text-heading">Pembayaran &amp; Pengerjaan</h2>
+                                <p class="mt-1 text-sm text-body">Pembayaran dihitung lunas setelah dikonfirmasi tukang.</p>
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-xs font-medium {{ $remainingAmount === 0 ? 'bg-success-soft text-fg-success-strong' : 'bg-warning-soft text-fg-warning' }}">
+                                <i class="fa-solid {{ $remainingAmount === 0 ? 'fa-circle-check' : 'fa-hourglass-half' }}" aria-hidden="true"></i>
+                                {{ $remainingAmount === 0 ? 'Lunas' : 'Sisa '.rupiah($remainingAmount) }}
+                            </span>
+                        </div>
+
+                        @if (! $offer)
+                            {{-- Kesepakatan tanpa rincian penawaran: tetap tampilkan ringkasan. --}}
+                            <x-price-summary :details="[]" :total="$order->agreed_price" :dp="(int) $order->down_payment" :paid="$paidAmount" class="mb-4" />
+                        @endif
+
+                        @if ($pendingAmount > 0)
+                            <p class="mb-4 text-sm text-body">
+                                <i class="fa-solid fa-clock me-1 text-fg-warning" aria-hidden="true"></i>
+                                {{ rupiah($pendingAmount) }} menunggu konfirmasi tukang.
+                            </p>
+                        @endif
+
+                        {{-- Riwayat pembayaran --}}
+                        @if ($order->payments->isEmpty())
+                            <p class="text-sm text-body">Belum ada pembayaran tercatat.</p>
+                        @else
+                            <ul role="list" class="flex flex-col gap-3">
+                                @foreach ($order->payments as $payment)
+                                    <li class="flex flex-col gap-3 rounded-base border border-default bg-neutral-primary p-4 sm:flex-row sm:items-center">
+                                        @if ($payment->proof_path)
+                                            <a href="{{ Storage::disk('public')->url($payment->proof_path) }}" target="_blank" rel="noopener" class="shrink-0">
+                                                <img src="{{ Storage::disk('public')->url($payment->proof_path) }}" alt="Bukti pembayaran {{ rupiah($payment->amount) }}"
+                                                    class="h-16 w-24 rounded-sm object-cover">
+                                            </a>
+                                        @endif
+                                        <div class="min-w-0 flex-1 text-sm">
+                                            <p class="font-semibold text-heading">{{ rupiah($payment->amount) }} &middot; <span class="font-normal text-body">{{ $payment->methodLabel() }}</span></p>
+                                            <p class="text-xs text-body">Dicatat {{ $payment->created_at?->format('d M Y, H:i') }}</p>
+                                            @if ($payment->note)
+                                                <p class="mt-1 text-body">{{ $payment->note }}</p>
+                                            @endif
+                                        </div>
+                                        @if ($payment->isConfirmed())
+                                            <span class="inline-flex items-center gap-1.5 self-start rounded-sm bg-success-soft px-2.5 py-1 text-xs font-medium text-fg-success-strong sm:self-center">
+                                                <i class="fa-solid fa-circle-check" aria-hidden="true"></i> Dikonfirmasi {{ $payment->confirmed_at->format('d M Y') }}
+                                            </span>
+                                        @elseif ($canConfirm)
+                                            <form method="POST" action="{{ route('orders.payments.confirm', [$order, $payment]) }}"
+                                                onsubmit="return confirm(@js('Konfirmasi Anda sudah menerima '.rupiah($payment->amount).'? Setelah dikonfirmasi, pembayaran tidak bisa diubah.'))">
+                                                @csrf
+                                                <button type="submit"
+                                                    class="inline-flex items-center gap-2 rounded-base bg-brand px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">
+                                                    <i class="fa-solid fa-check" aria-hidden="true"></i> Konfirmasi Diterima
+                                                </button>
+                                            </form>
+                                        @else
+                                            <span class="inline-flex items-center gap-1.5 self-start rounded-sm bg-warning-soft px-2.5 py-1 text-xs font-medium text-fg-warning sm:self-center">
+                                                <i class="fa-solid fa-clock" aria-hidden="true"></i> Menunggu konfirmasi
+                                            </span>
+                                        @endif
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+
+                        {{-- Pelanggan mencatat pembayaran --}}
+                        @can('recordPayment', $order)
+                            <form method="POST" action="{{ route('orders.payments.store', $order) }}" enctype="multipart/form-data"
+                                class="mt-5 flex flex-col gap-4 border-t border-default pt-5">
+                                @csrf
+                                <h3 class="text-sm font-semibold text-heading">Catat Pembayaran</h3>
+
+                                <div class="grid gap-4 sm:grid-cols-2">
+                                    <div>
+                                        <label for="amount" class="mb-2.5 block text-sm font-medium text-heading">Nominal</label>
+                                        <div class="relative">
+                                            <span class="pointer-events-none absolute inset-y-0 inset-s-0 flex items-center ps-3 text-sm text-body">Rp</span>
+                                            <input type="number" id="amount" name="amount" min="1" max="{{ $payableAmount }}" required
+                                                value="{{ old('amount', $suggestedAmount) }}"
+                                                class="block w-full rounded-base border {{ $errors->has('amount') ? 'border-danger-subtle bg-danger-soft' : 'border-default-medium bg-neutral-secondary-medium' }} px-3 py-2.5 ps-10 text-sm text-heading shadow-xs focus:border-brand focus:ring-brand">
+                                        </div>
+                                        <p class="mt-2 text-xs text-body">Maksimal {{ rupiah($payableAmount) }}{{ $paidAmount === 0 && $order->down_payment > 0 ? ' · DP yang disepakati '.rupiah($order->down_payment) : '' }}</p>
+                                        @error('amount')
+                                            <p class="mt-2 text-sm text-fg-danger-strong">{{ $message }}</p>
+                                        @enderror
+                                    </div>
+
+                                    <div>
+                                        <label for="method" class="mb-2.5 block text-sm font-medium text-heading">Metode</label>
+                                        <select id="method" name="method" required
+                                            class="block w-full rounded-base border {{ $errors->has('method') ? 'border-danger-subtle bg-danger-soft' : 'border-default-medium bg-neutral-secondary-medium' }} px-3 py-2.5 text-sm text-heading shadow-xs focus:border-brand focus:ring-brand">
+                                            @foreach (\App\Models\Payment::METHODS as $methodValue => $methodLabel)
+                                                <option value="{{ $methodValue }}" @selected(old('method', 'transfer') === $methodValue)>{{ $methodLabel }}</option>
+                                            @endforeach
+                                        </select>
+                                        @error('method')
+                                            <p class="mt-2 text-sm text-fg-danger-strong">{{ $message }}</p>
+                                        @enderror
+                                    </div>
+
+                                    <div class="sm:col-span-2">
+                                        <x-photo-upload name="proof" label="Bukti pembayaran (wajib untuk transfer dan dompet digital)" />
+                                    </div>
+
+                                    <div class="sm:col-span-2">
+                                        <label for="note" class="mb-2.5 block text-sm font-medium text-heading">Catatan <span class="font-normal text-body">(opsional)</span></label>
+                                        <input type="text" id="note" name="note" maxlength="500" value="{{ old('note') }}" placeholder="Contoh: DP via BRI a.n. Siti"
+                                            class="block w-full rounded-base border border-default-medium bg-neutral-secondary-medium px-3 py-2.5 text-sm text-heading shadow-xs placeholder:text-body focus:border-brand focus:ring-brand">
+                                    </div>
+                                </div>
+
+                                <div class="flex justify-end">
+                                    <button type="submit"
+                                        class="inline-flex items-center gap-2 rounded-base bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">
+                                        <i class="fa-solid fa-money-bill-wave" aria-hidden="true"></i> Catat Pembayaran
+                                    </button>
+                                </div>
+                            </form>
+                        @endcan
+
+                        {{-- Tukang: mulai kerjakan dan tandai selesai (hanya jika sisa = 0) --}}
+                        @if ($order->isAssignedTo(auth()->user()) && in_array($order->status, [\App\Enums\OrderStatus::Agreed, \App\Enums\OrderStatus::Processing], true))
+                            <div class="mt-5 flex flex-col gap-3 border-t border-default pt-5 sm:flex-row sm:items-center sm:justify-between">
+                                @error('complete')
+                                    <p class="text-sm text-fg-danger-strong">{{ $message }}</p>
+                                @enderror
+
+                                @if ($order->status === \App\Enums\OrderStatus::Agreed)
+                                    <p class="text-sm text-body">Kesepakatan sudah tercatat. Mulai pekerjaan saat Anda tiba di lokasi.</p>
+                                    <form method="POST" action="{{ route('orders.start', $order) }}">
+                                        @csrf
+                                        <button type="submit"
+                                            class="inline-flex items-center gap-2 rounded-base bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">
+                                            <i class="fa-solid fa-person-digging" aria-hidden="true"></i> Mulai Kerjakan
+                                        </button>
+                                    </form>
+                                @else
+                                    <p class="text-sm text-body">
+                                        @if ($remainingAmount === 0)
+                                            Pembayaran sudah lunas. Tandai selesai setelah pelanggan memeriksa hasil pekerjaan.
+                                        @else
+                                            Pesanan bisa diselesaikan setelah sisa pembayaran {{ rupiah($remainingAmount) }} lunas dan dikonfirmasi.
+                                        @endif
+                                    </p>
+                                    <form method="POST" action="{{ route('orders.complete', $order) }}">
+                                        @csrf
+                                        <button type="submit" @disabled($remainingAmount !== 0)
+                                            class="inline-flex items-center gap-2 rounded-base bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium disabled:cursor-not-allowed disabled:bg-neutral-tertiary disabled:text-fg-disabled">
+                                            <i class="fa-solid {{ $remainingAmount === 0 ? 'fa-flag-checkered' : 'fa-lock' }}" aria-hidden="true"></i> Tandai Selesai
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                        @endif
                     </section>
                 @endif
 

@@ -10,6 +10,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\OrderOfferController;
+use App\Http\Controllers\OrderProgressController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\Tukang\PortfolioController;
@@ -44,6 +46,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('orders/{order}/offer/edit', [OfferController::class, 'edit'])->name('orders.offer.edit');
     Route::put('orders/{order}/offer', [OfferController::class, 'update'])->name('orders.offer.update');
     Route::post('orders/{order}/offer/accept', [OrderOfferController::class, 'accept'])->name('orders.offer.accept');
+    Route::post('orders/{order}/payments', [PaymentController::class, 'store'])->name('orders.payments.store');
+    Route::post('orders/{order}/payments/{payment}/confirm', [PaymentController::class, 'confirm'])->name('orders.payments.confirm');
+    Route::post('orders/{order}/start', [OrderProgressController::class, 'start'])->name('orders.start');
+    Route::post('orders/{order}/complete', [OrderProgressController::class, 'complete'])->name('orders.complete');
 });
 
 Route::middleware(['auth', 'roles:admin'])->prefix('admin')->name('admin.')->group(function () {
