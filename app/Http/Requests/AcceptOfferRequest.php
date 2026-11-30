@@ -3,7 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Models\Order;
+use App\Models\TechnicalNote;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -29,7 +31,7 @@ class AcceptOfferRequest extends FormRequest
             'acknowledged.*' => [
                 'integer',
                 'distinct',
-                Rule::in($this->order()->survey->technicalNotes->modelKeys()),
+                Rule::in($this->technicalNotes()->modelKeys()),
             ],
         ];
     }
@@ -48,7 +50,7 @@ class AcceptOfferRequest extends FormRequest
                 }
 
                 $ticked = array_map('intval', (array) $this->input('acknowledged', []));
-                $missing = $this->order()->survey->technicalNotes
+                $missing = $this->technicalNotes()
                     ->filter(fn ($note): bool => ! $note->isAcknowledged() && ! in_array($note->id, $ticked, true));
 
                 if ($missing->isNotEmpty()) {
@@ -78,6 +80,16 @@ class AcceptOfferRequest extends FormRequest
         /** @var Order $order */
         $order = $this->route('order');
 
-        return $order->loadMissing('survey.technicalNotes');
+        return $order->loadMissing(['offer.items', 'survey.technicalNotes']);
+    }
+
+    /**
+     * Technical notes of the order's survey; empty when there was no survey.
+     *
+     * @return Collection<int, TechnicalNote>
+     */
+    public function technicalNotes(): Collection
+    {
+        return $this->order()->survey?->technicalNotes ?? new Collection;
     }
 }

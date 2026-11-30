@@ -61,15 +61,27 @@ class OrderPolicy
     }
 
     /**
-     * The customer may accept the worker's offer while the order is approved and an offer exists.
-     * The lock on unacknowledged technical notes is enforced by AcceptOfferRequest: every note
-     * must be ticked in the same submit.
+     * The assigned worker writes or revises the itemised offer while the request is open.
+     * Once the customer approved it, the agreement can no longer be changed.
+     */
+    public function makeOffer(User $user, Order $order): bool
+    {
+        return $order->isAssignedTo($user)
+            && in_array($order->status, [OrderStatus::Pending, OrderStatus::Approved], true)
+            && $order->offer?->isApproved() !== true;
+    }
+
+    /**
+     * The customer may approve the worker's offer while the order is approved and an unapproved
+     * offer exists. The lock on unacknowledged technical notes is enforced by AcceptOfferRequest:
+     * every note must be ticked in the same submit.
      */
     public function acceptOffer(User $user, Order $order): bool
     {
         return $order->isPlacedBy($user)
             && $order->status === OrderStatus::Approved
-            && $order->survey?->hasOffer() === true;
+            && $order->offer !== null
+            && ! $order->offer->isApproved();
     }
 
     /**

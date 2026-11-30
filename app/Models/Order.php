@@ -112,6 +112,24 @@ class Order extends Model
     }
 
     /**
+     * The worker's itemised price offer; locked once the customer approves it.
+     *
+     * @return HasOne<Offer, $this>
+     */
+    public function offer(): HasOne
+    {
+        return $this->hasOne(Offer::class);
+    }
+
+    /**
+     * Whether a survey note still waits for the customer's tick, which locks the offer.
+     */
+    public function offerLockedByNotes(): bool
+    {
+        return $this->survey?->hasUnacknowledgedNotes() === true;
+    }
+
+    /**
      * @return HasOne<Review, $this>
      */
     public function review(): HasOne

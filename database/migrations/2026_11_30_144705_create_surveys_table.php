@@ -21,12 +21,7 @@ return new class extends Migration
             $table->unsignedInteger('fee')->default(0);
             $table->boolean('fee_deducted')->default(false);
             $table->text('findings')->nullable();
-
-            // Penawaran tukang setelah survei; terkunci sampai semua saran teknis dicentang pelanggan.
-            $table->unsignedInteger('quoted_price')->nullable();
-            $table->unsignedInteger('quoted_down_payment')->nullable();
-            $table->string('material_by', 20)->nullable();
-            $table->unsignedSmallInteger('estimated_days')->nullable();
+            // Penawaran harga ada di tabel offers; persetujuannya terkunci sampai semua saran teknis survei ini dicentang.
             $table->timestamps();
         });
     }

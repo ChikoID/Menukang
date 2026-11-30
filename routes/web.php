@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\WorkerVerificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\OfferController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\OrderOfferController;
 use App\Http\Controllers\ProfileController;
@@ -40,6 +41,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('workers/{worker}/orders', [OrderController::class, 'store'])->name('orders.store');
     Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::post('orders/{order}/review', [ReviewController::class, 'store'])->name('orders.review.store');
+    Route::get('orders/{order}/offer/edit', [OfferController::class, 'edit'])->name('orders.offer.edit');
+    Route::put('orders/{order}/offer', [OfferController::class, 'update'])->name('orders.offer.update');
     Route::post('orders/{order}/offer/accept', [OrderOfferController::class, 'accept'])->name('orders.offer.accept');
 });
 
