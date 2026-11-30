@@ -134,21 +134,28 @@
                                         ? $selectedServiceDistrict?->pivot?->service_radius_km
                                         : $worker->districts->max(fn ($district) => $district->pivot->service_radius_km);
                                 @endphp
-                                <x-worker-card
-                                    :photo="$worker->user->photo"
-                                    :name="$worker->user->name"
-                                    :type="$worker->workerType->name"
-                                    :experience="$worker->experience_years ?? 0"
-                                    :district="$worker->districts->pluck('name')->join(', ') ?: '-'"
-                                    :badge="$worker->verified_at ? 'Terverifikasi' : null">
-                                    @if ($serviceRadius !== null)
-                                        @if ($selectedServiceDistrict)
-                                            Jangkauan {{ $selectedServiceDistrict->name }}: {{ $serviceRadius }} km
-                                        @else
-                                            Jangkauan maksimum: {{ $serviceRadius }} km
+                                <div class="flex flex-col gap-3">
+                                    <x-worker-card
+                                        :photo="$worker->user->photo"
+                                        :name="$worker->user->name"
+                                        :type="$worker->workerType->name"
+                                        :experience="$worker->experience_years ?? 0"
+                                        :district="$worker->districts->pluck('name')->join(', ') ?: '-'"
+                                        :badge="$worker->verified_at ? 'Terverifikasi' : null">
+                                        @if ($serviceRadius !== null)
+                                            @if ($selectedServiceDistrict)
+                                                Jangkauan {{ $selectedServiceDistrict->name }}: {{ $serviceRadius }} km
+                                            @else
+                                                Jangkauan maksimum: {{ $serviceRadius }} km
+                                            @endif
                                         @endif
-                                    @endif
-                                </x-worker-card>
+                                    </x-worker-card>
+                                    <a href="{{ route('workers.show', $worker) }}"
+                                        aria-label="Lihat profil {{ $worker->user->name }}"
+                                        class="inline-flex items-center justify-center gap-2 rounded-base border border-brand px-4 py-2.5 text-sm font-medium text-fg-brand hover:bg-brand hover:text-white focus:outline-none focus:ring-4 focus:ring-brand-medium">
+                                        Lihat Profil <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                    </a>
+                                </div>
                             @endforeach
                         </div>
 

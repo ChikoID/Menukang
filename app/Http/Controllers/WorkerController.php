@@ -67,4 +67,15 @@ class WorkerController extends Controller
             ],
         ]);
     }
+
+    public function show(Worker $worker): View
+    {
+        abort_unless($worker->status === 'active', 404);
+
+        $worker->load(['user', 'workerType', 'districts', 'portfolios']);
+
+        return view('workers.show', [
+            'worker' => $worker,
+        ]);
+    }
 }

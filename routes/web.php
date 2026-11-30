@@ -16,6 +16,7 @@ Route::get('/', function () {
     return view('landing.index');
 })->name('home');
 Route::get('workers', [WorkerController::class, 'index'])->name('workers.index');
+Route::get('workers/{worker}', [WorkerController::class, 'show'])->name('workers.show');
 
 Route::middleware(['guest'])->group(function () {
     Route::get('login', [LoginController::class, 'showLoginForm'])->name('login');
