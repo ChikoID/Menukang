@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\Tukang\PortfolioController;
 use App\Http\Controllers\WorkerController;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +38,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('workers/{worker}/orders/create', [OrderController::class, 'create'])->name('orders.create');
     Route::post('workers/{worker}/orders', [OrderController::class, 'store'])->name('orders.store');
     Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('orders/{order}/review', [ReviewController::class, 'store'])->name('orders.review.store');
 });
 
 Route::middleware(['auth', 'roles:admin'])->prefix('admin')->name('admin.')->group(function () {

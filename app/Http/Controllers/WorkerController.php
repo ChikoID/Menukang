@@ -55,6 +55,7 @@ class WorkerController extends Controller
             ->when($request->boolean('verified'), fn (Builder $query) => $query->verified())
             ->when($filterByReach, fn (Builder $query) => $query->reachesLocation($origin['latitude'], $origin['longitude']))
             ->with(['user', 'workerType', 'districts'])
+            ->withAvg('reviews', 'rating')
             ->orderByDesc('verified_at')
             ->orderByDesc('experience_years');
 
@@ -102,10 +103,17 @@ class WorkerController extends Controller
     {
         abort_unless($worker->status === 'active', 404);
 
-        $worker->load(['user', 'workerType', 'districts', 'portfolios']);
+        $worker->load(['user', 'workerType', 'districts', 'portfolios'])
+            ->loadCount('reviews')
+            ->loadAvg('reviews', 'rating');
 
         return view('workers.show', [
             'worker' => $worker,
+            'reviews' => $worker->reviews()
+                ->with(['customer:id,name', 'order:id,title'])
+                ->latest()
+                ->limit(10)
+                ->get(),
             'workerPoint' => $worker->user->hasLocation()
                 ? ['latitude' => $worker->user->latitude, 'longitude' => $worker->user->longitude]
                 : null,

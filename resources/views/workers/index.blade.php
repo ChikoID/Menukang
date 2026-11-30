@@ -226,6 +226,7 @@
                                         :type="$worker->workerType->name"
                                         :experience="$worker->experience_years ?? 0"
                                         :district="$worker->districts->pluck('name')->join(', ') ?: '-'"
+                                        :rating="$worker->reviews_avg_rating ?? 0"
                                         :badge="$worker->verified_at ? 'Terverifikasi' : null">
                                         @if ($distanceKm !== null)
                                             {{-- Tanpa titik lokasi tukang, jarak diukur ke pusat kecamatan layanan terdekat. --}}

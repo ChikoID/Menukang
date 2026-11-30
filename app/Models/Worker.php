@@ -140,6 +140,16 @@ class Worker extends Model
     }
 
     /**
+     * Customer reviews of completed orders.
+     *
+     * @return HasMany<Review, $this>
+     */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    /**
      * @return HasMany<Portfolio, $this>
      */
     public function portfolios(): HasMany

@@ -94,7 +94,7 @@ class OrderController extends Controller
     {
         Gate::authorize('view', $order);
 
-        $order->load(['customer', 'worker.user', 'worker.workerType', 'district', 'priceReference', 'photos']);
+        $order->load(['customer', 'worker.user', 'worker.workerType', 'district', 'priceReference', 'photos', 'review']);
 
         return view('orders.show', [
             'order' => $order,

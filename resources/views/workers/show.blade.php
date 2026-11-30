@@ -36,6 +36,12 @@
                     @endif
                 </div>
                 <p class="text-lg font-medium text-fg-brand">{{ $worker->workerType->name }}</p>
+                @if ($worker->reviews_count > 0)
+                    <a href="#ulasan" class="inline-flex items-center gap-2 self-start hover:underline">
+                        <x-rating-stars :rating="$worker->reviews_avg_rating" />
+                        <span class="text-sm text-body">({{ $worker->reviews_count }} ulasan)</span>
+                    </a>
+                @endif
                 <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-body">
                     <span class="inline-flex items-center gap-2">
                         <i class="fa-solid fa-briefcase text-fg-brand" aria-hidden="true"></i>
@@ -194,13 +200,54 @@
             </aside>
         </section>
 
-        <section class="rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs sm:p-6">
-            <div class="mb-4">
-                <h2 class="text-lg font-semibold text-heading">Ulasan Pelanggan</h2>
-                <p class="mt-1 text-sm text-body">Ulasan pelanggan untuk tukang ini.</p>
+        <section id="ulasan" class="scroll-mt-20 rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs sm:p-6">
+            <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-semibold text-heading">Ulasan Pelanggan</h2>
+                    <p class="mt-1 text-sm text-body">Hanya dari pelanggan yang pesanannya sudah selesai dikerjakan tukang ini.</p>
+                </div>
+                @if ($worker->reviews_count > 0)
+                    <div class="flex items-center gap-3">
+                        <span class="text-3xl font-bold text-heading">{{ number_format((float) $worker->reviews_avg_rating, 1, ',', '.') }}</span>
+                        <div>
+                            <x-rating-stars :rating="$worker->reviews_avg_rating" class="[&>span]:hidden" />
+                            <p class="text-xs text-body">dari {{ $worker->reviews_count }} ulasan</p>
+                        </div>
+                    </div>
+                @endif
             </div>
-            <x-empty-state icon="fa-solid fa-star" title="Belum ada ulasan"
-                message="Ulasan pelanggan akan tampil di sini setelah fitur ulasan tersedia." />
+
+            @if ($reviews->isEmpty())
+                <x-empty-state icon="fa-solid fa-star" title="Belum ada ulasan"
+                    message="Ulasan akan muncul setelah pelanggan menyelesaikan pesanan dengan tukang ini." />
+            @else
+                <ul role="list" class="divide-y divide-default">
+                    @foreach ($reviews as $review)
+                        <li class="flex gap-4 py-4 first:pt-0 last:pb-0">
+                            <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-softer font-semibold text-fg-brand">
+                                {{ mb_strtoupper(mb_substr($review->reviewerDisplayName(), 0, 1)) }}
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <p class="font-medium text-heading">{{ $review->reviewerDisplayName() }}</p>
+                                    <span class="text-xs text-body">{{ $review->created_at?->format('d M Y') }}</span>
+                                </div>
+                                <x-rating-stars :rating="$review->rating" class="mt-1 text-sm" />
+                                @if ($review->order)
+                                    <p class="mt-1 text-xs text-body">Pekerjaan: {{ $review->order->title }}</p>
+                                @endif
+                                @if ($review->comment)
+                                    <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-heading">{{ $review->comment }}</p>
+                                @endif
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+
+                @if ($worker->reviews_count > $reviews->count())
+                    <p class="mt-4 text-sm text-body">Menampilkan {{ $reviews->count() }} ulasan terbaru dari {{ $worker->reviews_count }}.</p>
+                @endif
+            @endif
         </section>
     </div>
 @endsection

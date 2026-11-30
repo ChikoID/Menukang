@@ -61,6 +61,15 @@ class OrderPolicy
     }
 
     /**
+     * Only the customer, only once the work is completed. "Only once" is enforced by
+     * StoreReviewRequest (unique:reviews,order_id) and the unique index on reviews.order_id.
+     */
+    public function review(User $user, Order $order): bool
+    {
+        return $order->isPlacedBy($user) && $order->status === OrderStatus::Completed;
+    }
+
+    /**
      * Either party may cancel before the work starts (e.g. the customer found someone else,
      * or the worker fell ill). Once processing, the order can no longer be cancelled here.
      */
