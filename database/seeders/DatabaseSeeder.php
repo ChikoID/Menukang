@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
             AdminSeeder::class,
             WorkerTypeSeeder::class,
             DistrictSeeder::class,
-            UserSeeder::class,
+            DemoSeeder::class,
         ]);
     }
 }

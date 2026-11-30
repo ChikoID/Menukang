@@ -120,7 +120,36 @@ class OrderPolicy
     {
         return $order->isAssignedTo($user)
             && $order->status === OrderStatus::Processing
-            && $order->remainingAmount() === 0;
+            && $order->remainingAmount() === 0
+            && ! $order->changeRequests->contains->isPending();
+    }
+
+    /**
+     * The assigned worker proposes a change (e.g. hidden damage found) after the price was agreed
+     * and before the work is completed.
+     */
+    public function requestChange(User $user, Order $order): bool
+    {
+        return $order->isAssignedTo($user)
+            && in_array($order->status, [OrderStatus::Agreed, OrderStatus::Processing], true);
+    }
+
+    /**
+     * The customer approves or rejects a change while the order is still in progress.
+     */
+    public function respondToChange(User $user, Order $order): bool
+    {
+        return $order->isPlacedBy($user)
+            && in_array($order->status, [OrderStatus::Agreed, OrderStatus::Processing], true);
+    }
+
+    /**
+     * The assigned worker posts progress on the timeline while the job is agreed or running.
+     */
+    public function logProgress(User $user, Order $order): bool
+    {
+        return $order->isAssignedTo($user)
+            && in_array($order->status, [OrderStatus::Agreed, OrderStatus::Processing], true);
     }
 
     /**

@@ -122,6 +122,52 @@ class Order extends Model
     }
 
     /**
+     * Changes proposed by the worker mid-job; approved ones raise agreed_price.
+     *
+     * @return HasMany<ChangeRequest, $this>
+     */
+    public function changeRequests(): HasMany
+    {
+        return $this->hasMany(ChangeRequest::class)->latest();
+    }
+
+    /**
+     * Timeline entries, oldest first.
+     *
+     * @return HasMany<ProgressLog, $this>
+     */
+    public function progressLogs(): HasMany
+    {
+        return $this->hasMany(ProgressLog::class)->oldest()->orderBy('id');
+    }
+
+    /**
+     * Rows for <x-price-summary>: the offer's items, then each approved change request.
+     * Their sum equals agreed_price once the offer is approved.
+     *
+     * @return list<array{name: string, price: int}>
+     */
+    public function priceSummaryDetails(): array
+    {
+        $rows = $this->offer?->priceSummaryDetails() ?? [];
+
+        foreach ($this->changeRequests->filter->isApproved()->sortBy('responded_at') as $changeRequest) {
+            $rows[] = ['name' => 'Perubahan disetujui: '.$changeRequest->title, 'price' => $changeRequest->amount];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Total shown in the price summary: the agreed price once agreed (it includes approved
+     * changes), otherwise the offer's own total.
+     */
+    public function priceSummaryTotal(): int
+    {
+        return $this->agreed_price ?? $this->offer?->total() ?? 0;
+    }
+
+    /**
      * @return HasMany<Payment, $this>
      */
     public function payments(): HasMany

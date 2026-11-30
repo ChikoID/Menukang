@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Enums\OrderStatus;
 use App\Models\Order;
+use App\Models\ProgressLog;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -14,11 +16,14 @@ use Illuminate\Validation\ValidationException;
  */
 class OrderProgressController extends Controller
 {
-    public function start(Order $order): RedirectResponse
+    public function start(Request $request, Order $order): RedirectResponse
     {
         Gate::authorize('startWork', $order);
 
-        $order->update(['status' => OrderStatus::Processing]);
+        DB::transaction(function () use ($request, $order) {
+            $order->update(['status' => OrderStatus::Processing]);
+            ProgressLog::recordSystem($order, 'Pekerjaan dimulai', null, $request->user());
+        });
 
         return redirect()->route('orders.show', $order)->with('success', 'Pekerjaan dimulai.');
     }
@@ -27,13 +32,13 @@ class OrderProgressController extends Controller
      * Completed only when nothing is left to pay. The remaining amount is re-checked inside the
      * transaction with the order row locked, so a payment confirmed meanwhile cannot slip past.
      */
-    public function complete(Order $order): RedirectResponse
+    public function complete(Request $request, Order $order): RedirectResponse
     {
         Gate::authorize('complete', $order);
 
-        DB::transaction(function () use ($order) {
+        DB::transaction(function () use ($request, $order) {
             $locked = Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
-            $locked->load('payments');
+            $locked->load(['payments', 'changeRequests']);
 
             if ($locked->remainingAmount() !== 0) {
                 throw ValidationException::withMessages([
@@ -41,7 +46,14 @@ class OrderProgressController extends Controller
                 ]);
             }
 
+            if ($locked->changeRequests->contains->isPending()) {
+                throw ValidationException::withMessages([
+                    'complete' => 'Pesanan belum bisa diselesaikan: masih ada permintaan perubahan yang menunggu tanggapan pelanggan.',
+                ]);
+            }
+
             $locked->update(['status' => OrderStatus::Completed]);
+            ProgressLog::recordSystem($locked, 'Pesanan selesai', 'Total '.rupiah((int) $locked->agreed_price).' lunas.', $request->user());
         });
 
         return redirect()

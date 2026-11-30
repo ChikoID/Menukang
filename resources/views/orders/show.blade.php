@@ -131,7 +131,8 @@
                         </div>
 
                         {{-- "Total Dibayar" hanya menghitung pembayaran yang sudah dikonfirmasi tukang. --}}
-                        <x-price-summary :details="$offer->priceSummaryDetails()" :total="$offer->total()" :dp="$offer->down_payment" :paid="$order->paidAmount()" />
+                        {{-- Rincian penawaran + perubahan yang disetujui; total = total kesepakatan terbaru. --}}
+                        <x-price-summary :details="$order->priceSummaryDetails()" :total="$order->priceSummaryTotal()" :dp="$offer->down_payment" :paid="$order->paidAmount()" />
 
                         <dl class="mt-4 grid gap-4 text-sm sm:grid-cols-2">
                             <div>
@@ -246,7 +247,7 @@
 
                         @if (! $offer)
                             {{-- Kesepakatan tanpa rincian penawaran: tetap tampilkan ringkasan. --}}
-                            <x-price-summary :details="[]" :total="$order->agreed_price" :dp="(int) $order->down_payment" :paid="$paidAmount" class="mb-4" />
+                            <x-price-summary :details="$order->priceSummaryDetails()" :total="$order->priceSummaryTotal()" :dp="(int) $order->down_payment" :paid="$paidAmount" class="mb-4" />
                         @endif
 
                         @if ($pendingAmount > 0)
@@ -371,8 +372,13 @@
                                         </button>
                                     </form>
                                 @else
+                                    @php
+                                        $hasPendingChange = $order->changeRequests->contains->isPending();
+                                    @endphp
                                     <p class="text-sm text-body">
-                                        @if ($remainingAmount === 0)
+                                        @if ($hasPendingChange)
+                                            Masih ada permintaan perubahan yang menunggu tanggapan pelanggan.
+                                        @elseif ($remainingAmount === 0)
                                             Pembayaran sudah lunas. Tandai selesai setelah pelanggan memeriksa hasil pekerjaan.
                                         @else
                                             Pesanan bisa diselesaikan setelah sisa pembayaran {{ rupiah($remainingAmount) }} lunas dan dikonfirmasi.
@@ -380,9 +386,9 @@
                                     </p>
                                     <form method="POST" action="{{ route('orders.complete', $order) }}">
                                         @csrf
-                                        <button type="submit" @disabled($remainingAmount !== 0)
+                                        <button type="submit" @disabled($remainingAmount !== 0 || $hasPendingChange)
                                             class="inline-flex items-center gap-2 rounded-base bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium disabled:cursor-not-allowed disabled:bg-neutral-tertiary disabled:text-fg-disabled">
-                                            <i class="fa-solid {{ $remainingAmount === 0 ? 'fa-flag-checkered' : 'fa-lock' }}" aria-hidden="true"></i> Tandai Selesai
+                                            <i class="fa-solid {{ $remainingAmount === 0 && ! $hasPendingChange ? 'fa-flag-checkered' : 'fa-lock' }}" aria-hidden="true"></i> Tandai Selesai
                                         </button>
                                     </form>
                                 @endif
@@ -390,6 +396,208 @@
                         @endif
                     </section>
                 @endif
+
+                {{-- Permintaan perubahan: disetujui = total kesepakatan bertambah --}}
+                @php
+                    $canRequestChange = auth()->user()->can('requestChange', $order);
+                    $canRespondToChange = auth()->user()->can('respondToChange', $order);
+                @endphp
+                @if ($order->changeRequests->isNotEmpty() || $canRequestChange)
+                    <section id="perubahan" class="scroll-mt-20 rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs sm:p-6">
+                        <h2 class="mb-1 text-lg font-semibold text-heading">Permintaan Perubahan</h2>
+                        <p class="mb-4 text-sm text-body">
+                            Pekerjaan atau biaya tambahan yang ditemukan di lapangan. Jika disetujui pelanggan, total kesepakatan bertambah.
+                        </p>
+
+                        @error('change')
+                            <p class="mb-3 text-sm text-fg-danger-strong">{{ $message }}</p>
+                        @enderror
+
+                        @if ($order->changeRequests->isNotEmpty())
+                            <ul role="list" class="flex flex-col gap-3">
+                                @foreach ($order->changeRequests as $changeRequest)
+                                    <li class="flex flex-col gap-4 rounded-base border border-default bg-neutral-primary p-4 sm:flex-row">
+                                        @if ($changeRequest->photo_path)
+                                            <a href="{{ Storage::disk('public')->url($changeRequest->photo_path) }}" target="_blank" rel="noopener" class="shrink-0">
+                                                <img src="{{ Storage::disk('public')->url($changeRequest->photo_path) }}" alt="Foto bukti: {{ $changeRequest->title }}"
+                                                    class="h-24 w-full rounded-sm object-cover sm:w-32">
+                                            </a>
+                                        @endif
+                                        <div class="min-w-0 flex-1 text-sm">
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <span class="font-semibold text-heading">{{ $changeRequest->title }}</span>
+                                                <x-status-badge :status="$changeRequest->status" class="text-xs" />
+                                            </div>
+                                            <p class="mt-1 text-lg font-bold text-heading">+ {{ rupiah($changeRequest->amount) }}
+                                                @if ($changeRequest->extra_days)
+                                                    <span class="text-sm font-normal text-body">&middot; +{{ $changeRequest->extra_days }} hari</span>
+                                                @endif
+                                            </p>
+                                            <p class="mt-1 whitespace-pre-line text-body">{{ $changeRequest->reason }}</p>
+                                            <p class="mt-2 text-xs text-body">
+                                                Diajukan {{ $changeRequest->created_at?->format('d M Y, H:i') }}
+                                                @if ($changeRequest->responded_at)
+                                                    &middot; ditanggapi {{ $changeRequest->responded_at->format('d M Y, H:i') }}
+                                                @endif
+                                            </p>
+
+                                            @if ($changeRequest->isPending() && $canRespondToChange)
+                                                <div class="mt-3 flex flex-wrap gap-2">
+                                                    <form method="POST" action="{{ route('orders.change-requests.approve', [$order, $changeRequest]) }}"
+                                                        onsubmit="return confirm(@js('Setujui biaya tambahan '.rupiah($changeRequest->amount).'? Total kesepakatan menjadi '.rupiah((int) $order->agreed_price + $changeRequest->amount).'.'))">
+                                                        @csrf
+                                                        <button type="submit"
+                                                            class="inline-flex items-center gap-2 rounded-base bg-brand px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">
+                                                            <i class="fa-solid fa-check" aria-hidden="true"></i> Setujui
+                                                        </button>
+                                                    </form>
+                                                    <form method="POST" action="{{ route('orders.change-requests.reject', [$order, $changeRequest]) }}">
+                                                        @csrf
+                                                        <button type="submit"
+                                                            class="inline-flex items-center gap-2 rounded-base border border-default-medium bg-neutral-secondary-medium px-4 py-2 text-sm font-medium text-heading hover:bg-danger-soft hover:text-fg-danger">
+                                                            <i class="fa-solid fa-xmark" aria-hidden="true"></i> Tolak
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+
+                        @if ($canRequestChange)
+                            <form method="POST" action="{{ route('orders.change-requests.store', $order) }}" enctype="multipart/form-data"
+                                class="mt-5 flex flex-col gap-4 border-t border-default pt-5">
+                                @csrf
+                                <h3 class="text-sm font-semibold text-heading">Ajukan Perubahan</h3>
+                                <div class="grid gap-4 sm:grid-cols-2">
+                                    <div class="sm:col-span-2">
+                                        <label for="change_title" class="mb-2.5 block text-sm font-medium text-heading">Judul</label>
+                                        <input type="text" id="change_title" name="title" maxlength="255" required value="{{ old('title') }}"
+                                            placeholder="Contoh: Kayu reng atap lapuk perlu diganti"
+                                            class="block w-full rounded-base border border-default-medium bg-neutral-secondary-medium px-3 py-2.5 text-sm text-heading shadow-xs placeholder:text-body focus:border-brand focus:ring-brand">
+                                        @error('title')
+                                            <p class="mt-2 text-sm text-fg-danger-strong">{{ $message }}</p>
+                                        @enderror
+                                    </div>
+                                    <div>
+                                        <label for="change_amount" class="mb-2.5 block text-sm font-medium text-heading">Biaya tambahan</label>
+                                        <div class="relative">
+                                            <span class="pointer-events-none absolute inset-y-0 inset-s-0 flex items-center ps-3 text-sm text-body">Rp</span>
+                                            <input type="number" id="change_amount" name="amount" min="1" step="500" required value="{{ old('amount') }}"
+                                                class="block w-full rounded-base border border-default-medium bg-neutral-secondary-medium px-3 py-2.5 ps-10 text-sm text-heading shadow-xs focus:border-brand focus:ring-brand">
+                                        </div>
+                                        @error('amount')
+                                            <p class="mt-2 text-sm text-fg-danger-strong">{{ $message }}</p>
+                                        @enderror
+                                    </div>
+                                    <div>
+                                        <label for="change_days" class="mb-2.5 block text-sm font-medium text-heading">Tambahan hari <span class="font-normal text-body">(opsional)</span></label>
+                                        <input type="number" id="change_days" name="extra_days" min="1" max="365" value="{{ old('extra_days') }}"
+                                            class="block w-full rounded-base border border-default-medium bg-neutral-secondary-medium px-3 py-2.5 text-sm text-heading shadow-xs focus:border-brand focus:ring-brand">
+                                        @error('extra_days')
+                                            <p class="mt-2 text-sm text-fg-danger-strong">{{ $message }}</p>
+                                        @enderror
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label for="change_reason" class="mb-2.5 block text-sm font-medium text-heading">Alasan</label>
+                                        <textarea id="change_reason" name="reason" rows="3" maxlength="2000" required
+                                            placeholder="Jelaskan temuan di lapangan dan kenapa perlu dikerjakan."
+                                            class="block w-full rounded-base border border-default-medium bg-neutral-secondary-medium px-3 py-2.5 text-sm text-heading shadow-xs placeholder:text-body focus:border-brand focus:ring-brand">{{ old('reason') }}</textarea>
+                                        @error('reason')
+                                            <p class="mt-2 text-sm text-fg-danger-strong">{{ $message }}</p>
+                                        @enderror
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <x-photo-upload name="photo" label="Foto bukti temuan (wajib)" />
+                                    </div>
+                                </div>
+                                <div class="flex justify-end">
+                                    <button type="submit"
+                                        class="inline-flex items-center gap-2 rounded-base bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">
+                                        <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Kirim ke Pelanggan
+                                    </button>
+                                </div>
+                            </form>
+                        @endif
+                    </section>
+                @endif
+
+                {{-- Linimasa (Timeline Flowbite): pengajuan, catatan tukang, dan peristiwa otomatis --}}
+                <section id="linimasa" class="scroll-mt-20 rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs sm:p-6">
+                    <h2 class="mb-5 text-lg font-semibold text-heading">Linimasa Pekerjaan</h2>
+
+                    <ol class="relative ms-3 border-s border-default">
+                        <li class="mb-8 ms-6">
+                            <span class="absolute -inset-s-3 flex size-6 items-center justify-center rounded-full bg-neutral-tertiary ring-8 ring-neutral-primary-soft">
+                                <i class="fa-solid fa-paper-plane text-2xs text-heading" aria-hidden="true"></i>
+                            </span>
+                            <h3 class="mb-1 font-semibold text-heading">Pesanan diajukan</h3>
+                            <time datetime="{{ $order->created_at?->toIso8601String() }}" class="mb-2 block text-sm leading-none text-body">
+                                {{ $order->created_at?->format('d M Y, H:i') }} &middot; {{ $order->customer->name }}
+                            </time>
+                        </li>
+
+                        @foreach ($order->progressLogs as $log)
+                            <li class="{{ $loop->last ? '' : 'mb-8' }} ms-6">
+                                <span class="absolute -inset-s-3 flex size-6 items-center justify-center rounded-full ring-8 ring-neutral-primary-soft {{ $log->isSystem() ? 'bg-neutral-tertiary' : 'bg-brand-softer' }}">
+                                    <i class="fa-solid {{ $log->isSystem() ? 'fa-circle-info text-heading' : 'fa-helmet-safety text-fg-brand' }} text-2xs" aria-hidden="true"></i>
+                                </span>
+                                <h3 class="mb-1 flex flex-wrap items-center gap-2 font-semibold text-heading">
+                                    {{ $log->title }}
+                                    @if ($loop->last && $order->status !== \App\Enums\OrderStatus::Completed)
+                                        <span class="rounded-sm bg-brand-softer px-2 py-0.5 text-xs font-medium text-fg-brand-strong">Terbaru</span>
+                                    @endif
+                                </h3>
+                                <time datetime="{{ $log->created_at?->toIso8601String() }}" class="mb-2 block text-sm leading-none text-body">
+                                    {{ $log->created_at?->format('d M Y, H:i') }}@if ($log->user) &middot; {{ $log->user->name }}@endif
+                                </time>
+                                @if ($log->note)
+                                    <p class="whitespace-pre-line text-sm text-body">{{ $log->note }}</p>
+                                @endif
+                                @if ($log->photo_path)
+                                    <a href="{{ Storage::disk('public')->url($log->photo_path) }}" target="_blank" rel="noopener" class="mt-3 inline-block">
+                                        <img src="{{ Storage::disk('public')->url($log->photo_path) }}" alt="Foto: {{ $log->title }}"
+                                            class="max-h-48 rounded-base border border-default object-cover">
+                                    </a>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ol>
+
+                    @can('logProgress', $order)
+                        <form method="POST" action="{{ route('orders.progress.store', $order) }}" enctype="multipart/form-data"
+                            class="mt-6 flex flex-col gap-4 border-t border-default pt-5">
+                            @csrf
+                            <h3 class="text-sm font-semibold text-heading">Tambah Perkembangan</h3>
+                            <div>
+                                <label for="progress_title" class="mb-2.5 block text-sm font-medium text-heading">Judul</label>
+                                <input type="text" id="progress_title" name="progress_title" maxlength="255" required
+                                    value="{{ old('progress_title') }}" placeholder="Contoh: Rangka atap selesai dipasang"
+                                    class="block w-full rounded-base border border-default-medium bg-neutral-secondary-medium px-3 py-2.5 text-sm text-heading shadow-xs placeholder:text-body focus:border-brand focus:ring-brand">
+                                @error('progress_title')
+                                    <p class="mt-2 text-sm text-fg-danger-strong">{{ $message }}</p>
+                                @enderror
+                            </div>
+                            <div>
+                                <label for="progress_note" class="mb-2.5 block text-sm font-medium text-heading">Catatan <span class="font-normal text-body">(opsional)</span></label>
+                                <textarea id="progress_note" name="progress_note" rows="2" maxlength="2000"
+                                    class="block w-full rounded-base border border-default-medium bg-neutral-secondary-medium px-3 py-2.5 text-sm text-heading shadow-xs focus:border-brand focus:ring-brand">{{ old('progress_note') }}</textarea>
+                                @error('progress_note')
+                                    <p class="mt-2 text-sm text-fg-danger-strong">{{ $message }}</p>
+                                @enderror
+                            </div>
+                            <x-photo-upload name="progress_photo" label="Foto perkembangan (opsional)" />
+                            <div class="flex justify-end">
+                                <button type="submit"
+                                    class="inline-flex items-center gap-2 rounded-base bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">
+                                    <i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah ke Linimasa
+                                </button>
+                            </div>
+                        </form>
+                    @endcan
+                </section>
 
                 {{-- Ulasan: hanya untuk pesanan selesai, satu kali per pesanan --}}
                 @if ($order->review)

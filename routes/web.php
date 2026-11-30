@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\WorkerTypeController;
 use App\Http\Controllers\Admin\WorkerVerificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\ChangeRequestController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\OrderController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\OrderOfferController;
 use App\Http\Controllers\OrderProgressController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProgressLogController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\Tukang\PortfolioController;
 use App\Http\Controllers\WorkerController;
@@ -50,6 +52,10 @@ Route::middleware(['auth'])->group(function () {
     Route::post('orders/{order}/payments/{payment}/confirm', [PaymentController::class, 'confirm'])->name('orders.payments.confirm');
     Route::post('orders/{order}/start', [OrderProgressController::class, 'start'])->name('orders.start');
     Route::post('orders/{order}/complete', [OrderProgressController::class, 'complete'])->name('orders.complete');
+    Route::post('orders/{order}/change-requests', [ChangeRequestController::class, 'store'])->name('orders.change-requests.store');
+    Route::post('orders/{order}/change-requests/{changeRequest}/approve', [ChangeRequestController::class, 'approve'])->name('orders.change-requests.approve');
+    Route::post('orders/{order}/change-requests/{changeRequest}/reject', [ChangeRequestController::class, 'reject'])->name('orders.change-requests.reject');
+    Route::post('orders/{order}/progress', [ProgressLogController::class, 'store'])->name('orders.progress.store');
 });
 
 Route::middleware(['auth', 'roles:admin'])->prefix('admin')->name('admin.')->group(function () {
