@@ -1,6 +1,9 @@
 @props(['status'])
 
 @php
+    // Menerima string ('pending') atau enum string, misalnya App\Enums\OrderStatus.
+    $status = $status instanceof \BackedEnum ? (string) $status->value : (string) $status;
+
     $statuses = [
         'active' => [
             'label' => 'Aktif',
@@ -18,6 +21,10 @@
         'approved' => [
             'label' => 'Disetujui',
             'class' => 'bg-success-soft text-fg-success-strong',
+        ],
+        'agreed' => [
+            'label' => 'Disepakati',
+            'class' => 'bg-brand-softer text-fg-brand-strong',
         ],
 
         'pending' => [

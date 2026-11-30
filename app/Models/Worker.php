@@ -130,6 +130,16 @@ class Worker extends Model
     }
 
     /**
+     * Orders sent to this worker.
+     *
+     * @return HasMany<Order, $this>
+     */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    /**
      * @return HasMany<Portfolio, $this>
      */
     public function portfolios(): HasMany

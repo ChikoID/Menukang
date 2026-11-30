@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Policies;
+
+use App\Enums\OrderStatus;
+use App\Models\Order;
+use App\Models\User;
+
+class OrderPolicy
+{
+    /**
+     * Admins see every order; customers and workers only see a list of their own
+     * (the controller scopes the query).
+     */
+    public function viewAny(User $user): bool
+    {
+        return in_array($user->role, ['admin', 'pelanggan', 'tukang'], true);
+    }
+
+    /**
+     * The customer who placed the order, the worker it was sent to, or an admin.
+     */
+    public function view(User $user, Order $order): bool
+    {
+        return $user->role === 'admin'
+            || $order->isPlacedBy($user)
+            || $order->isAssignedTo($user);
+    }
+
+    /**
+     * Only customers place orders.
+     */
+    public function create(User $user): bool
+    {
+        return $user->role === 'pelanggan';
+    }
+
+    /**
+     * The customer may change the request until the worker has responded.
+     */
+    public function update(User $user, Order $order): bool
+    {
+        return $order->isPlacedBy($user)
+            && in_array($order->status, [OrderStatus::Draft, OrderStatus::Pending], true);
+    }
+
+    /**
+     * Only an unsent draft can be deleted; anything sent is cancelled instead, so it stays on record.
+     */
+    public function delete(User $user, Order $order): bool
+    {
+        return $order->isPlacedBy($user) && $order->status === OrderStatus::Draft;
+    }
+
+    /**
+     * The assigned worker accepts or rejects a pending request.
+     */
+    public function respond(User $user, Order $order): bool
+    {
+        return $order->isAssignedTo($user) && $order->status === OrderStatus::Pending;
+    }
+
+    /**
+     * Either party may cancel before the work starts (e.g. the customer found someone else,
+     * or the worker fell ill). Once processing, the order can no longer be cancelled here.
+     */
+    public function cancel(User $user, Order $order): bool
+    {
+        return ($order->isPlacedBy($user) || $order->isAssignedTo($user))
+            && $order->status->canTransitionTo(OrderStatus::Cancelled);
+    }
+}
