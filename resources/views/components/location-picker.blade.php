@@ -3,6 +3,11 @@
     Klik peta atau geser marker untuk memilih; tombol "Lokasi perangkat" memakai GPS browser.
 
     Contoh: <x-location-picker :latitude="$user->latitude" :longitude="$user->longitude" />
+
+    Prop `bounds` (opsional, ['south','west','north','east']) mengunci peta ke wilayah itu:
+    peta tidak bisa digeser keluar dan titik di luar wilayah ditolak.
+    Setiap titik baru memicu event `location-picker:change` dengan detail { latitude, longitude, source }
+    (source = 'map' atau 'device').
 --}}
 @props([
     'latitude' => null,
@@ -11,6 +16,8 @@
     'longitudeName' => 'longitude',
     'label' => 'Titik Lokasi',
     'help' => 'Klik peta atau geser penanda ke lokasi rumah Anda. Dipakai untuk menghitung jarak ke tukang.',
+    'bounds' => null,
+    'optional' => true,
 ])
 
 @php
@@ -19,10 +26,11 @@
     $hasError = $errors->has($latitudeName) || $errors->has($longitudeName);
 @endphp
 
-<div data-location-picker {{ $attributes->merge(['class' => 'flex flex-col gap-3']) }}>
+<div data-location-picker @if ($bounds) data-location-bounds='@json($bounds)' @endif
+    {{ $attributes->merge(['class' => 'flex flex-col gap-3']) }}>
     <div class="flex flex-wrap items-end justify-between gap-2">
         <div>
-            <p class="text-sm font-medium text-heading">{{ $label }} <span class="font-normal text-body">(opsional)</span></p>
+            <p class="text-sm font-medium text-heading">{{ $label }} @if ($optional)<span class="font-normal text-body">(opsional)</span>@endif</p>
             <p class="mt-1 text-xs text-body">{{ $help }}</p>
         </div>
 

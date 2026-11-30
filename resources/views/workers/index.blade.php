@@ -81,52 +81,90 @@
                 </div>
             </div>
 
-            {{-- Lokasi saya: titik asal jarak dan filter jangkauan --}}
-            <div id="my-location" class="mt-4 flex flex-col gap-3 border-t border-default pt-4 md:flex-row md:items-center md:justify-between">
-                <input type="hidden" name="lat" value="{{ $filters['lat'] }}" data-origin-latitude>
-                <input type="hidden" name="lng" value="{{ $filters['lng'] }}" data-origin-longitude>
+            {{--
+                Lokasi pekerjaan: titik asal jarak dan filter jangkauan. Boleh lokasi sendiri
+                atau alamat orang lain yang ingin dipesankan tukang (dipilih di peta, khusus Pekanbaru).
+            --}}
+            @php
+                $pickerOpen = $filters['lat'] !== '' && $filters['loc'] === 'map';
+            @endphp
+            <div id="job-location" class="mt-4 flex flex-col gap-3 border-t border-default pt-4">
+                <input type="hidden" name="loc" value="{{ $filters['lat'] !== '' ? $filters['loc'] : '' }}" data-origin-source>
 
-                <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-                    <label class="inline-flex cursor-pointer items-center gap-3">
-                        <input type="checkbox" name="reach" value="1"
-                            class="size-4 rounded border-default-medium text-brand focus:ring-brand"
-                            @checked($filters['reach'])>
-                        <span class="text-sm font-medium text-heading">Menjangkau lokasi saya</span>
-                    </label>
+                <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+                        <label class="inline-flex cursor-pointer items-center gap-3">
+                            <input type="checkbox" name="reach" value="1"
+                                class="size-4 rounded border-default-medium text-brand focus:ring-brand"
+                                @checked($filters['reach'])>
+                            <span class="text-sm font-medium text-heading">Menjangkau lokasi pekerjaan</span>
+                        </label>
 
-                    <p class="text-sm text-body" data-origin-status aria-live="polite">
-                        <i class="fa-solid fa-location-dot me-1 text-fg-brand" aria-hidden="true"></i>
-                        @if ($origin === null)
-                            Lokasi Anda belum diketahui.
-                        @elseif ($origin['source'] === 'device')
-                            Memakai lokasi perangkat.
-                        @else
-                            Memakai titik lokasi di <a href="{{ route('profile.edit') }}" class="font-medium text-fg-brand hover:underline">profil Anda</a>.
-                        @endif
-                    </p>
+                        <p class="text-sm text-body" data-origin-status aria-live="polite">
+                            <i class="fa-solid fa-location-dot me-1 text-fg-brand" aria-hidden="true"></i>
+                            @if ($origin === null)
+                                Lokasi pekerjaan belum dipilih.
+                            @else
+                                @if ($origin['source'] === 'map')
+                                    Titik pekerjaan dipilih di peta
+                                @elseif ($origin['source'] === 'device')
+                                    Memakai lokasi perangkat
+                                @else
+                                    Memakai titik di <a href="{{ route('profile.edit') }}" class="font-medium text-fg-brand hover:underline">profil Anda</a>
+                                @endif
+                                @if ($origin['district'] ?? null)
+                                    <span class="font-medium text-heading">(sekitar Kec. {{ $origin['district'] }})</span>
+                                @endif
+                            @endif
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" data-job-location-toggle aria-controls="job-location-panel"
+                            aria-expanded="{{ $pickerOpen ? 'true' : 'false' }}"
+                            class="inline-flex items-center gap-2 rounded-base border border-brand px-4 py-2.5 text-sm font-medium text-fg-brand shadow-xs hover:bg-brand-softer focus:outline-none focus:ring-4 focus:ring-brand-medium">
+                            <i class="fa-solid fa-map-pin" aria-hidden="true"></i> Pilih titik di peta
+                        </button>
+                        <button type="button" data-origin-device
+                            class="inline-flex items-center gap-2 rounded-base border border-default-medium bg-neutral-secondary-medium px-4 py-2.5 text-sm font-medium text-heading shadow-xs hover:bg-neutral-tertiary-medium focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                            <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Pakai lokasi perangkat
+                        </button>
+                    </div>
                 </div>
 
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" data-origin-device
-                        class="inline-flex items-center gap-2 rounded-base border border-default-medium bg-neutral-secondary-medium px-4 py-2.5 text-sm font-medium text-heading shadow-xs hover:bg-neutral-tertiary-medium focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
-                        <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Pakai lokasi perangkat
-                    </button>
-                    @guest
-                        <a href="{{ route('login') }}"
-                            class="inline-flex items-center rounded-base px-4 py-2.5 text-sm font-medium text-fg-brand hover:bg-brand-softer">
-                            Masuk untuk memakai lokasi profil
-                        </a>
-                    @endguest
+                <div id="job-location-panel"
+                    class="{{ $pickerOpen ? '' : 'hidden' }} rounded-base border border-default bg-neutral-primary p-4">
+                    <x-location-picker
+                        latitude-name="lat"
+                        longitude-name="lng"
+                        :latitude="$filters['lat'] !== '' ? $filters['lat'] : null"
+                        :longitude="$filters['lng'] !== '' ? $filters['lng'] : null"
+                        :bounds="$serviceBounds"
+                        :optional="false"
+                        label="Titik Lokasi Pekerjaan (khusus Pekanbaru)"
+                        help="Klik lokasi pekerjaan di peta. Tidak harus lokasi Anda, misalnya rumah keluarga yang ingin Anda pesankan tukang." />
+
+                    <div class="mt-4 flex flex-wrap justify-end gap-2 border-t border-default pt-4">
+                        <button type="submit" name="reach" value="1"
+                            class="inline-flex items-center gap-2 rounded-base bg-brand px-4 py-2.5 text-sm font-medium text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">
+                            <i class="fa-solid fa-magnifying-glass-location" aria-hidden="true"></i> Cari tukang yang menjangkau titik ini
+                        </button>
+                    </div>
                 </div>
             </div>
         </form>
 
-        @if ($reachIgnored)
+        @if ($originOutsideArea)
+            <div role="alert" class="flex items-center gap-3 rounded-base border border-warning-subtle bg-warning-soft p-4 text-sm text-fg-warning">
+                <i class="fa-solid fa-triangle-exclamation shrink-0" aria-hidden="true"></i>
+                <span>Titik lokasi berada di luar wilayah Pekanbaru, jadi tidak dipakai. Klik "Pilih titik di peta" lalu pilih titik di dalam Pekanbaru.</span>
+            </div>
+        @elseif ($reachIgnored)
             <div role="alert" class="flex items-center gap-3 rounded-base border border-warning-subtle bg-warning-soft p-4 text-sm text-fg-warning">
                 <i class="fa-solid fa-triangle-exclamation shrink-0" aria-hidden="true"></i>
                 <span>
-                    Filter "Menjangkau lokasi saya" belum diterapkan karena lokasi Anda belum diketahui.
-                    Klik "Pakai lokasi perangkat"@auth atau atur titik lokasi di <a href="{{ route('profile.edit') }}" class="font-medium underline">profil</a>@endauth.
+                    Filter "Menjangkau lokasi pekerjaan" belum diterapkan karena titik lokasinya belum dipilih.
+                    Klik "Pilih titik di peta" atau "Pakai lokasi perangkat"@auth, atau atur titik lokasi di <a href="{{ route('profile.edit') }}" class="font-medium underline">profil</a>@endauth.
                 </span>
             </div>
         @endif
@@ -191,7 +229,7 @@
                                         :badge="$worker->verified_at ? 'Terverifikasi' : null">
                                         @if ($distanceKm !== null)
                                             {{-- Tanpa titik lokasi tukang, jarak diukur ke pusat kecamatan layanan terdekat. --}}
-                                            {{ $worker->user->hasLocation() ? '' : '± ' }}{{ \App\Support\Haversine::format($distanceKm) }} dari lokasi Anda{{ $serviceRadius !== null ? ' · jangkauan '.$serviceRadius.' km' : '' }}
+                                            {{ $worker->user->hasLocation() ? '' : '± ' }}{{ \App\Support\Haversine::format($distanceKm) }} dari lokasi pekerjaan{{ $serviceRadius !== null ? ' · jangkauan '.$serviceRadius.' km' : '' }}
                                         @elseif ($serviceRadius !== null)
                                             @if ($selectedServiceDistrict)
                                                 Jangkauan {{ $selectedServiceDistrict->name }}: {{ $serviceRadius }} km
@@ -248,14 +286,30 @@
 
 @push('scripts')
     <script>
-        // "Pakai lokasi perangkat": isi lat/lng dari GPS browser, centang filter jangkauan, lalu kirim form.
+        // Lokasi pekerjaan: panel peta, sumber titik (loc), dan tombol cepat lokasi perangkat.
         (() => {
-            const button = document.querySelector('[data-origin-device]');
-            const latitudeInput = document.querySelector('[data-origin-latitude]');
-            const longitudeInput = document.querySelector('[data-origin-longitude]');
-            const statusText = document.querySelector('[data-origin-status]');
+            const section = document.getElementById('job-location');
+            const form = section.closest('form');
+            const panel = document.getElementById('job-location-panel');
+            const toggle = section.querySelector('[data-job-location-toggle]');
+            const deviceButton = section.querySelector('[data-origin-device]');
+            const sourceInput = section.querySelector('[data-origin-source]');
+            const latitudeInput = form.querySelector('input[name="lat"]');
+            const longitudeInput = form.querySelector('input[name="lng"]');
+            const statusText = section.querySelector('[data-origin-status]');
+            const bounds = @json($serviceBounds);
 
-            button?.addEventListener('click', () => {
+            toggle.addEventListener('click', () => {
+                const open = panel.classList.toggle('hidden') === false;
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+
+            // Pemilih peta memberi tahu dari mana titik berasal (klik peta atau GPS di dalam panel).
+            section.addEventListener('location-picker:change', (event) => {
+                sourceInput.value = event.detail.source ?? '';
+            });
+
+            deviceButton.addEventListener('click', () => {
                 if (!navigator.geolocation) {
                     statusText.textContent = 'Browser ini tidak mendukung lokasi perangkat.';
                     return;
@@ -264,13 +318,23 @@
                 statusText.textContent = 'Mengambil lokasi perangkat...';
                 navigator.geolocation.getCurrentPosition(
                     (position) => {
-                        latitudeInput.value = position.coords.latitude.toFixed(7);
-                        longitudeInput.value = position.coords.longitude.toFixed(7);
-                        button.form.querySelector('input[name="reach"]').checked = true;
-                        button.form.submit();
+                        const { latitude, longitude } = position.coords;
+                        const insidePekanbaru = latitude >= bounds.south && latitude <= bounds.north
+                            && longitude >= bounds.west && longitude <= bounds.east;
+
+                        if (!insidePekanbaru) {
+                            statusText.textContent = 'Lokasi perangkat Anda di luar Pekanbaru. Klik "Pilih titik di peta" untuk memilih lokasi pekerjaan.';
+                            return;
+                        }
+
+                        latitudeInput.value = latitude.toFixed(7);
+                        longitudeInput.value = longitude.toFixed(7);
+                        sourceInput.value = 'device';
+                        form.querySelector('input[type="checkbox"][name="reach"]').checked = true;
+                        form.submit();
                     },
                     () => {
-                        statusText.textContent = 'Lokasi perangkat tidak bisa diambil. Izinkan akses lokasi di browser, lalu coba lagi.';
+                        statusText.textContent = 'Lokasi perangkat tidak bisa diambil. Izinkan akses lokasi di browser, atau pilih titik di peta.';
                     },
                     { enableHighAccuracy: true, timeout: 10000 },
                 );
@@ -337,7 +401,7 @@
                         type.style.margin = '2px 0';
                         details.textContent = [
                             worker.districts,
-                            worker.distance ? `${worker.distance} dari lokasi Anda` : null,
+                            worker.distance ? `${worker.distance} dari lokasi pekerjaan` : null,
                             worker.approximate ? 'lokasi perkiraan' : null,
                         ].filter(Boolean).join(' · ');
                         details.style.margin = '0 0 6px';
@@ -362,7 +426,7 @@
                             weight: 3,
                             fillColor: '#174c3c',
                             fillOpacity: 1,
-                        }).addTo(map).bindTooltip('Lokasi Anda', { permanent: true, direction: 'top', offset: [0, -10] });
+                        }).addTo(map).bindTooltip('Lokasi pekerjaan', { permanent: true, direction: 'top', offset: [0, -10] });
                     }
 
                     if (bounds.length > 1) {

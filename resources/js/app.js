@@ -22,6 +22,9 @@ const PEKANBARU_CENTER = [0.5203804, 101.4479099];
 /**
  * Pemilih lokasi untuk <x-location-picker>: klik peta atau geser marker untuk
  * mengisi input latitude/longitude, atau pakai lokasi perangkat.
+ *
+ * Dengan data-location-bounds, peta dikunci ke wilayah itu dan titik di luarnya ditolak.
+ * Setiap titik baru memicu event "location-picker:change" (detail: latitude, longitude, source).
  */
 function initLocationPicker(container) {
     const mapElement = container.querySelector("[data-location-map]");
@@ -32,18 +35,40 @@ function initLocationPicker(container) {
     const useDeviceButton = container.querySelector("[data-location-device]");
     const clearButton = container.querySelector("[data-location-clear]");
 
+    const boundsData = container.dataset.locationBounds ? JSON.parse(container.dataset.locationBounds) : null;
+    const allowedArea = boundsData
+        ? L.latLngBounds([boundsData.south, boundsData.west], [boundsData.north, boundsData.east])
+        : null;
+
     const hasPoint = () => latitudeInput.value !== "" && longitudeInput.value !== "";
     const startPoint = hasPoint()
         ? [Number(latitudeInput.value), Number(longitudeInput.value)]
         : PEKANBARU_CENTER;
 
-    const map = L.map(mapElement).setView(startPoint, hasPoint() ? 15 : 12);
+    const map = L.map(mapElement, allowedArea
+        ? { maxBounds: allowedArea.pad(0.05), maxBoundsViscosity: 1, minZoom: 11 }
+        : {}).setView(startPoint, hasPoint() ? 15 : 12);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(map);
 
+    if (allowedArea) {
+        L.rectangle(allowedArea, {
+            color: "#174c3c",
+            weight: 1.5,
+            dashArray: "6 6",
+            fill: false,
+            interactive: false,
+        }).addTo(map);
+    }
+
     let marker = null;
+    let lastPoint = hasPoint() ? L.latLng(startPoint) : null;
+
+    function isAllowed(latitude, longitude) {
+        return !allowedArea || allowedArea.contains([latitude, longitude]);
+    }
 
     function render() {
         coordinatesText.textContent = hasPoint()
@@ -52,14 +77,25 @@ function initLocationPicker(container) {
         clearButton.classList.toggle("hidden", !hasPoint());
     }
 
-    function setPoint(latitude, longitude, { pan = false } = {}) {
+    function setPoint(latitude, longitude, { pan = false, source = "map" } = {}) {
+        if (!isAllowed(latitude, longitude)) {
+            statusText.textContent = "Titik di luar wilayah layanan (Pekanbaru). Pilih titik di dalam garis putus-putus.";
+
+            if (marker && lastPoint) {
+                marker.setLatLng(lastPoint);
+            }
+
+            return;
+        }
+
         latitudeInput.value = latitude.toFixed(7);
         longitudeInput.value = longitude.toFixed(7);
+        lastPoint = L.latLng(latitude, longitude);
 
         if (marker) {
-            marker.setLatLng([latitude, longitude]);
+            marker.setLatLng(lastPoint);
         } else {
-            marker = L.marker([latitude, longitude], { draggable: true }).addTo(map);
+            marker = L.marker(lastPoint, { draggable: true }).addTo(map);
             marker.on("dragend", () => {
                 const position = marker.getLatLng();
                 setPoint(position.lat, position.lng);
@@ -67,14 +103,26 @@ function initLocationPicker(container) {
         }
 
         if (pan) {
-            map.setView([latitude, longitude], 16);
+            map.setView(lastPoint, 16);
+        }
+
+        if (source === "map") {
+            statusText.textContent = "";
         }
 
         render();
+        container.dispatchEvent(new CustomEvent("location-picker:change", {
+            bubbles: true,
+            detail: { latitude, longitude, source },
+        }));
     }
 
     if (hasPoint()) {
-        setPoint(startPoint[0], startPoint[1]);
+        marker = L.marker(lastPoint, { draggable: true }).addTo(map);
+        marker.on("dragend", () => {
+            const position = marker.getLatLng();
+            setPoint(position.lat, position.lng);
+        });
     }
 
     map.on("click", (event) => setPoint(event.latlng.lat, event.latlng.lng));
@@ -88,8 +136,15 @@ function initLocationPicker(container) {
         statusText.textContent = "Mengambil lokasi perangkat...";
         navigator.geolocation.getCurrentPosition(
             (position) => {
-                setPoint(position.coords.latitude, position.coords.longitude, { pan: true });
-                statusText.textContent = `Lokasi perangkat dipakai (akurasi ±${Math.round(position.coords.accuracy)} m).`;
+                const { latitude, longitude, accuracy } = position.coords;
+
+                if (!isAllowed(latitude, longitude)) {
+                    statusText.textContent = "Lokasi perangkat Anda di luar Pekanbaru. Klik titik tujuan di peta secara manual.";
+                    return;
+                }
+
+                setPoint(latitude, longitude, { pan: true, source: "device" });
+                statusText.textContent = `Lokasi perangkat dipakai (akurasi ±${Math.round(accuracy)} m).`;
             },
             () => {
                 statusText.textContent = "Lokasi perangkat tidak bisa diambil. Klik titik di peta secara manual.";
@@ -103,14 +158,19 @@ function initLocationPicker(container) {
         longitudeInput.value = "";
         marker?.remove();
         marker = null;
+        lastPoint = null;
         statusText.textContent = "";
         render();
+        container.dispatchEvent(new CustomEvent("location-picker:change", {
+            bubbles: true,
+            detail: { latitude: null, longitude: null, source: null },
+        }));
     });
 
     render();
 
-    // The map may start inside a hidden or resized container.
-    window.setTimeout(() => map.invalidateSize(), 100);
+    // The map may start inside a hidden panel; redraw whenever its size changes.
+    new ResizeObserver(() => map.invalidateSize()).observe(mapElement);
 }
 
 document.querySelectorAll("[data-location-picker]").forEach(initLocationPicker);

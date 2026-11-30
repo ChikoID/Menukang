@@ -29,10 +29,21 @@ class WorkerController extends Controller
             'reach' => ['sometimes', 'boolean'],
             'lat' => ['nullable', 'numeric', 'between:-90,90', 'required_with:lng'],
             'lng' => ['nullable', 'numeric', 'between:-180,180', 'required_with:lat'],
+            'loc' => ['nullable', Rule::in(['device', 'map'])],
             'tab' => ['nullable', Rule::in(['list', 'map'])],
         ]);
 
+        $serviceBounds = District::serviceBounds();
         $origin = $this->resolveOrigin($request, $validated);
+        $originOutsideArea = $origin !== null
+            && ! District::boundsContain($serviceBounds, $origin['latitude'], $origin['longitude']);
+
+        if ($originOutsideArea) {
+            $origin = null;
+        } elseif ($origin !== null) {
+            $origin['district'] = District::nearestTo($origin['latitude'], $origin['longitude'])?->name;
+        }
+
         $filterByReach = $request->boolean('reach') && $origin !== null;
 
         /** The list and the map share the same filters. */
@@ -69,6 +80,8 @@ class WorkerController extends Controller
             'districts' => District::query()->orderBy('name')->get(['id', 'name']),
             'mapWorkers' => $mapWorkers,
             'origin' => $origin,
+            'originOutsideArea' => $originOutsideArea,
+            'serviceBounds' => $serviceBounds,
             'distances' => $distances,
             'reachIgnored' => $request->boolean('reach') && $origin === null,
             'tab' => $validated['tab'] ?? 'list',
@@ -80,6 +93,7 @@ class WorkerController extends Controller
                 'reach' => $request->boolean('reach'),
                 'lat' => $request->filled('lat') ? (string) $validated['lat'] : '',
                 'lng' => $request->filled('lng') ? (string) $validated['lng'] : '',
+                'loc' => $validated['loc'] ?? 'map',
             ],
         ]);
     }
@@ -108,11 +122,12 @@ class WorkerController extends Controller
     }
 
     /**
-     * The point distances are measured from: the device location sent as `lat`/`lng`,
+     * The job location distances are measured from: a point sent as `lat`/`lng` (picked on
+     * the map, which may be someone else's address, or the device location; `loc` says which),
      * otherwise the map point saved on the signed-in user's profile.
      *
      * @param  array<string, mixed>  $validated
-     * @return array{latitude: float, longitude: float, source: 'device'|'profile'}|null
+     * @return array{latitude: float, longitude: float, source: 'map'|'device'|'profile'}|null
      */
     private function resolveOrigin(Request $request, array $validated): ?array
     {
@@ -120,7 +135,7 @@ class WorkerController extends Controller
             return [
                 'latitude' => (float) $validated['lat'],
                 'longitude' => (float) $validated['lng'],
-                'source' => 'device',
+                'source' => ($validated['loc'] ?? 'map') === 'device' ? 'device' : 'map',
             ];
         }
 
