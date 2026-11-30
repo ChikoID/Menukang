@@ -102,6 +102,16 @@ class Order extends Model
     }
 
     /**
+     * Site survey by the worker, with technical advice and the price offer.
+     *
+     * @return HasOne<Survey, $this>
+     */
+    public function survey(): HasOne
+    {
+        return $this->hasOne(Survey::class);
+    }
+
+    /**
      * @return HasOne<Review, $this>
      */
     public function review(): HasOne

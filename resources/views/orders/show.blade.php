@@ -56,6 +56,160 @@
                     @endif
                 </section>
 
+                {{-- Survei, saran teknis, dan penawaran. Penawaran terkunci sampai semua saran dicentang. --}}
+                @if ($survey = $order->survey)
+                    @php
+                        $riskClasses = [
+                            'info' => 'bg-brand-softer text-fg-brand-strong',
+                            'warning' => 'bg-warning-soft text-fg-warning',
+                            'danger' => 'bg-danger-soft text-fg-danger-strong',
+                        ];
+                        $notes = $survey->technicalNotes;
+                        $canAccept = auth()->user()->can('acceptOffer', $order);
+                        $acknowledgedCount = $notes->filter->isAcknowledged()->count();
+                    @endphp
+
+                    <section class="rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs sm:p-6">
+                        <h2 class="mb-4 text-lg font-semibold text-heading">Hasil Survei</h2>
+
+                        <dl class="grid gap-4 text-sm sm:grid-cols-3">
+                            <div>
+                                <dt class="text-body">Jadwal survei</dt>
+                                <dd class="font-medium text-heading">{{ $survey->scheduled_at?->format('d M Y, H:i') ?? 'Belum dijadwalkan' }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-body">Dilakukan</dt>
+                                <dd class="font-medium text-heading">{{ $survey->surveyed_at?->format('d M Y, H:i') ?? 'Belum' }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-body">Biaya survei</dt>
+                                <dd class="font-medium text-heading">
+                                    {{ $survey->fee > 0 ? rupiah($survey->fee) : 'Gratis' }}
+                                    @if ($survey->fee > 0 && $survey->fee_deducted)
+                                        <span class="block text-xs font-normal text-body">Dipotong dari biaya pekerjaan jika penawaran diterima</span>
+                                    @endif
+                                </dd>
+                            </div>
+                        </dl>
+
+                        @if ($survey->findings)
+                            <h3 class="mb-1 mt-5 text-sm font-medium text-body">Temuan di lokasi</h3>
+                            <p class="whitespace-pre-line text-sm leading-relaxed text-heading">{{ $survey->findings }}</p>
+                        @endif
+                    </section>
+
+                    @if ($survey->hasOffer())
+                        <section class="rounded-base border {{ $canAccept ? 'border-brand' : 'border-default' }} bg-neutral-primary-soft p-5 shadow-xs sm:p-6">
+                            <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+                                <div>
+                                    <h2 class="text-lg font-semibold text-heading">Penawaran dari {{ $order->worker->user->name }}</h2>
+                                    <p class="mt-1 text-sm text-body">Baca dan centang semua saran teknis sebelum menerima penawaran.</p>
+                                </div>
+                                @if ($order->status === \App\Enums\OrderStatus::Approved)
+                                    <span data-offer-lock-badge
+                                        class="inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-xs font-medium {{ $survey->isOfferLocked() ? 'bg-warning-soft text-fg-warning' : 'bg-success-soft text-fg-success-strong' }}">
+                                        <i class="fa-solid {{ $survey->isOfferLocked() ? 'fa-lock' : 'fa-lock-open' }}" aria-hidden="true"></i>
+                                        <span>{{ $survey->isOfferLocked() ? 'Penawaran terkunci' : 'Siap diterima' }}</span>
+                                    </span>
+                                @endif
+                            </div>
+
+                            <dl class="mb-5 grid gap-4 rounded-base bg-neutral-secondary-soft p-4 text-sm sm:grid-cols-2">
+                                <div>
+                                    <dt class="text-body">Total biaya pekerjaan</dt>
+                                    <dd class="text-2xl font-bold text-heading">{{ rupiah($survey->quoted_price) }}</dd>
+                                    @if ($survey->fee > 0 && $survey->fee_deducted)
+                                        <dd class="text-xs text-body">Biaya survei {{ rupiah($survey->fee) }} dipotong dari total ini</dd>
+                                    @endif
+                                </div>
+                                <div>
+                                    <dt class="text-body">Uang muka (DP)</dt>
+                                    <dd class="text-lg font-semibold text-heading">{{ $survey->quoted_down_payment !== null ? rupiah($survey->quoted_down_payment) : 'Tanpa DP' }}</dd>
+                                    @if ($survey->quoted_down_payment !== null)
+                                        <dd class="text-xs text-body">Sisa {{ rupiah(max(0, $survey->quoted_price - $survey->quoted_down_payment)) }} dibayar setelah pekerjaan selesai</dd>
+                                    @endif
+                                </div>
+                                <div>
+                                    <dt class="text-body">Material ditanggung</dt>
+                                    <dd class="font-medium text-heading">{{ $survey->materialByLabel() ?? 'Belum ditentukan' }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="text-body">Perkiraan lama pengerjaan</dt>
+                                    <dd class="font-medium text-heading">{{ $survey->estimated_days ? $survey->estimated_days.' hari' : 'Belum ditentukan' }}</dd>
+                                </div>
+                            </dl>
+
+                            @if ($canAccept)
+                                <form method="POST" action="{{ route('orders.offer.accept', $order) }}" data-offer-form class="flex flex-col gap-4">
+                                    @csrf
+                            @endif
+
+                            <h3 class="text-sm font-semibold text-heading">
+                                Saran teknis ({{ $notes->count() }})
+                            </h3>
+
+                            @if ($notes->isEmpty())
+                                <p class="text-sm text-body">Tidak ada saran teknis dari tukang untuk pekerjaan ini.</p>
+                            @else
+                                <ul role="list" class="flex flex-col gap-3">
+                                    @foreach ($notes as $note)
+                                        <li class="rounded-base border border-default bg-neutral-primary p-4">
+                                            <label class="flex items-start gap-3 {{ $canAccept && ! $note->isAcknowledged() ? 'cursor-pointer' : '' }}">
+                                                @if ($canAccept && ! $note->isAcknowledged())
+                                                    <input type="checkbox" name="acknowledged[]" value="{{ $note->id }}" data-offer-note
+                                                        @checked(in_array((string) $note->id, (array) old('acknowledged', []), true))
+                                                        class="mt-1 size-4 shrink-0 rounded border-default-medium text-brand focus:ring-brand">
+                                                @else
+                                                    <i class="fa-solid {{ $note->isAcknowledged() ? 'fa-square-check text-fg-success' : 'fa-square text-fg-disabled' }} mt-1 shrink-0" aria-hidden="true"></i>
+                                                @endif
+                                                <span class="min-w-0 flex-1">
+                                                    <span class="flex flex-wrap items-center gap-2">
+                                                        <span class="font-medium text-heading">{{ $note->title }}</span>
+                                                        <span class="rounded-sm px-2 py-0.5 text-xs font-medium {{ $riskClasses[$note->risk_level] ?? 'bg-neutral-tertiary text-heading' }}">{{ $note->riskLabel() }}</span>
+                                                    </span>
+                                                    <span class="mt-1 block whitespace-pre-line text-sm text-body">{{ $note->body }}</span>
+                                                    @if ($note->isAcknowledged())
+                                                        <span class="mt-2 block text-xs text-fg-success-strong">Dicentang pelanggan pada {{ $note->acknowledged_at->format('d M Y, H:i') }}</span>
+                                                    @elseif ($canAccept)
+                                                        <span class="mt-2 block text-xs font-medium text-heading">Saya sudah membaca dan memahami saran ini.</span>
+                                                    @else
+                                                        <span class="mt-2 block text-xs text-body">Belum dicentang pelanggan.</span>
+                                                    @endif
+                                                </span>
+                                            </label>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @endif
+
+                            @if ($canAccept)
+                                    @error('acknowledged')
+                                        <p class="text-sm text-fg-danger-strong">{{ $message }}</p>
+                                    @enderror
+                                    @error('acknowledged.*')
+                                        <p class="text-sm text-fg-danger-strong">{{ $message }}</p>
+                                    @enderror
+
+                                    <div class="flex flex-col-reverse gap-3 border-t border-default pt-4 sm:flex-row sm:items-center sm:justify-between">
+                                        <p class="text-sm text-body" data-offer-progress aria-live="polite">
+                                            {{ $acknowledgedCount }}/{{ $notes->count() }} saran dicentang
+                                        </p>
+                                        <button type="submit" data-offer-accept @disabled($survey->isOfferLocked())
+                                            class="inline-flex items-center justify-center gap-2 rounded-base bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium disabled:cursor-not-allowed disabled:bg-neutral-tertiary disabled:text-fg-disabled">
+                                            <i class="fa-solid {{ $survey->isOfferLocked() ? 'fa-lock' : 'fa-handshake' }}" data-offer-accept-icon aria-hidden="true"></i>
+                                            Terima Penawaran {{ rupiah($survey->quoted_price) }}
+                                        </button>
+                                    </div>
+                                </form>
+                            @elseif ($order->agreed_price !== null)
+                                <p class="mt-4 flex items-center gap-2 border-t border-default pt-4 text-sm font-medium text-fg-success-strong">
+                                    <i class="fa-solid fa-handshake" aria-hidden="true"></i> Penawaran sudah diterima: {{ rupiah($order->agreed_price) }}
+                                </p>
+                            @endif
+                        </section>
+                    @endif
+                @endif
+
                 {{-- Ulasan: hanya untuk pesanan selesai, satu kali per pesanan --}}
                 @if ($order->review)
                     <section class="rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs sm:p-6">
@@ -183,3 +337,43 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        // Penawaran terkunci: tombol "Terima Penawaran" baru aktif setelah semua saran dicentang.
+        // Server (AcceptOfferRequest) memeriksa aturan yang sama.
+        (() => {
+            const form = document.querySelector('[data-offer-form]');
+
+            if (!form) {
+                return;
+            }
+
+            const boxes = [...form.querySelectorAll('[data-offer-note]')];
+            const button = form.querySelector('[data-offer-accept]');
+            const icon = form.querySelector('[data-offer-accept-icon]');
+            const progress = form.querySelector('[data-offer-progress]');
+            const badge = document.querySelector('[data-offer-lock-badge]');
+            const alreadyAcknowledged = {{ $order->survey?->technicalNotes->filter->isAcknowledged()->count() ?? 0 }};
+            const total = {{ $order->survey?->technicalNotes->count() ?? 0 }};
+
+            function update() {
+                const checked = boxes.filter((box) => box.checked).length;
+                const locked = checked < boxes.length;
+
+                button.disabled = locked;
+                icon.className = `fa-solid ${locked ? 'fa-lock' : 'fa-handshake'}`;
+                progress.textContent = `${alreadyAcknowledged + checked}/${total} saran dicentang`;
+
+                if (badge) {
+                    badge.className = `inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-xs font-medium ${locked ? 'bg-warning-soft text-fg-warning' : 'bg-success-soft text-fg-success-strong'}`;
+                    badge.querySelector('i').className = `fa-solid ${locked ? 'fa-lock' : 'fa-lock-open'}`;
+                    badge.querySelector('span').textContent = locked ? 'Penawaran terkunci' : 'Siap diterima';
+                }
+            }
+
+            boxes.forEach((box) => box.addEventListener('change', update));
+            update();
+        })();
+    </script>
+@endpush

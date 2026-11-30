@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\OrderOfferController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\Tukang\PortfolioController;
@@ -39,6 +40,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('workers/{worker}/orders', [OrderController::class, 'store'])->name('orders.store');
     Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::post('orders/{order}/review', [ReviewController::class, 'store'])->name('orders.review.store');
+    Route::post('orders/{order}/offer/accept', [OrderOfferController::class, 'accept'])->name('orders.offer.accept');
 });
 
 Route::middleware(['auth', 'roles:admin'])->prefix('admin')->name('admin.')->group(function () {

@@ -61,6 +61,18 @@ class OrderPolicy
     }
 
     /**
+     * The customer may accept the worker's offer while the order is approved and an offer exists.
+     * The lock on unacknowledged technical notes is enforced by AcceptOfferRequest: every note
+     * must be ticked in the same submit.
+     */
+    public function acceptOffer(User $user, Order $order): bool
+    {
+        return $order->isPlacedBy($user)
+            && $order->status === OrderStatus::Approved
+            && $order->survey?->hasOffer() === true;
+    }
+
+    /**
      * Only the customer, only once the work is completed. "Only once" is enforced by
      * StoreReviewRequest (unique:reviews,order_id) and the unique index on reviews.order_id.
      */
