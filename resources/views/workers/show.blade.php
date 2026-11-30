@@ -140,6 +140,19 @@
             <aside class="flex flex-col gap-5">
                 <section class="rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs sm:p-6">
                     <h2 class="mb-4 text-lg font-semibold text-heading">Area Layanan</h2>
+
+                    @if ($serviceAreas !== [] || $workerPoint !== null)
+                        <div id="service-area-map" class="z-0 mb-4 h-64 w-full overflow-hidden rounded-base border border-default"
+                            aria-label="Peta jangkauan layanan {{ $worker->user->name }}"></div>
+                        <p class="-mt-2 mb-4 text-xs text-body">
+                            Lingkaran = radius layanan dari pusat kecamatan.
+                            @if ($workerPoint !== null)
+                                Penanda = titik lokasi tukang.
+                            @endif
+                            Peta © OpenStreetMap.
+                        </p>
+                    @endif
+
                     <div class="flex flex-col gap-3">
                         @forelse ($worker->districts as $district)
                             <div class="rounded-base border border-default bg-neutral-secondary-soft p-3">
@@ -183,3 +196,62 @@
         </section>
     </div>
 @endsection
+
+@push('scripts')
+    @if ($serviceAreas !== [] || $workerPoint !== null)
+        <script>
+            // Leaflet dimuat oleh resources/js/app.js (module), jadi tunggu sampai halaman selesai dimuat.
+            window.addEventListener('load', () => {
+                const serviceAreas = @json($serviceAreas);
+                const workerPoint = @json($workerPoint);
+                const workerName = @json($worker->user->name);
+                const mapContainer = document.getElementById('service-area-map');
+
+                if (!mapContainer || !window.L) {
+                    return;
+                }
+
+                const map = window.L.map(mapContainer, { scrollWheelZoom: false }).setView([0.5203804, 101.4479099], 12);
+                window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+                }).addTo(map);
+
+                const layers = [];
+
+                // Satu L.circle per kecamatan layanan, berpusat di pusat kecamatan dengan radius layanannya.
+                serviceAreas.forEach((area) => {
+                    const center = [area.latitude, area.longitude];
+
+                    if (area.radius_km) {
+                        layers.push(window.L.circle(center, {
+                            radius: area.radius_km * 1000,
+                            color: '#174c3c',
+                            fillColor: '#174c3c',
+                            fillOpacity: 0.12,
+                            weight: 2,
+                        }).addTo(map).bindTooltip(`${area.name} · radius ${area.radius_km} km`));
+                    } else {
+                        layers.push(window.L.circleMarker(center, {
+                            radius: 7,
+                            color: '#174c3c',
+                            weight: 2,
+                            dashArray: '4 4',
+                            fillOpacity: 0,
+                        }).addTo(map).bindTooltip(`${area.name} · radius belum ditentukan`));
+                    }
+                });
+
+                if (workerPoint) {
+                    layers.push(window.L.marker([workerPoint.latitude, workerPoint.longitude], { title: workerName })
+                        .addTo(map)
+                        .bindTooltip(workerName));
+                }
+
+                if (layers.length > 0) {
+                    map.fitBounds(window.L.featureGroup(layers).getBounds(), { padding: [20, 20], maxZoom: 14 });
+                }
+            });
+        </script>
+    @endif
+@endpush

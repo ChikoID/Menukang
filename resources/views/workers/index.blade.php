@@ -220,23 +220,24 @@
                     @if ($workers->isEmpty())
                         <div class="rounded-base border border-default bg-neutral-primary-soft py-12">
                             <x-empty-state icon="fa-solid fa-map-location-dot" title="Belum ada tukang di peta"
-                                message="Ubah filter untuk melihat kecamatan layanan tukang." />
+                                message="Ubah filter untuk melihat lokasi tukang." />
                         </div>
-                    @elseif ($mapLocations === [])
+                    @elseif ($mapWorkers === [])
                         <div class="rounded-base border border-default bg-neutral-primary-soft py-12">
                             <x-empty-state icon="fa-solid fa-map-location-dot" title="Belum ada tukang di peta"
-                                message="Kecamatan layanan tukang yang cocok belum memiliki titik koordinat." />
+                                message="Tukang yang cocok belum memiliki titik lokasi maupun kecamatan layanan." />
                         </div>
                     @else
+                        <p class="mb-4 text-sm text-body">
+                            Peta menampilkan semua <span class="font-semibold text-heading">{{ count($mapWorkers) }}</span>
+                            tukang hasil filter. Klik penanda untuk melihat profil.
+                        </p>
                         <div class="overflow-hidden rounded-base border border-default bg-neutral-primary-soft shadow-xs">
-                            <div id="workers-map" class="h-128 w-full" aria-label="Peta kecamatan layanan tukang"></div>
+                            <div id="workers-map" class="h-128 w-full" aria-label="Peta lokasi tukang hasil filter"></div>
                             <p class="border-t border-default px-4 py-3 text-xs text-body">
-                                Titik menunjukkan kecamatan layanan, bukan posisi real-time tukang. Lingkaran menandai jangkauan layanan yang tersedia.
-                                Peta © OpenStreetMap.
+                                Penanda menunjukkan titik lokasi tukang, bukan posisi real-time. Tukang yang belum mengatur titik lokasi
+                                ditempatkan di sekitar pusat kecamatan layanannya (ditandai "perkiraan"). Peta © OpenStreetMap.
                             </p>
-                        </div>
-                        <div class="mt-6">
-                            {{ $workers->links() }}
                         </div>
                     @endif
                 </section>
@@ -277,11 +278,11 @@
         })();
     </script>
 
-    @if ($mapLocations !== [])
+    @if ($mapWorkers !== [])
         <script>
             (() => {
-                const origin = {{ \Illuminate\Support\Js::from($origin) }};
-                const locations = {{ \Illuminate\Support\Js::from($mapLocations) }};
+                const origin = @json($origin);
+                const workers = @json($mapWorkers);
                 const mapButton = document.getElementById('map-tab');
                 const listButton = document.getElementById('list-tab');
                 const activeTabInput = document.getElementById('active-worker-tab');
@@ -312,14 +313,7 @@
                         return;
                     }
 
-                    const mapCenter = locations.length
-                        ? [
-                            locations.reduce((sum, location) => sum + location.latitude, 0) / locations.length,
-                            locations.reduce((sum, location) => sum + location.longitude, 0) / locations.length,
-                        ]
-                        : [0.5203804, 101.4479099];
-
-                    map = window.L.map(mapContainer).setView(mapCenter, 12);
+                    map = window.L.map(mapContainer).setView([0.5203804, 101.4479099], 12);
                     window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                         maxZoom: 19,
                         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -327,38 +321,35 @@
 
                     const bounds = [];
 
-                    locations.forEach((location) => {
-                        const coordinates = [location.latitude, location.longitude];
+                    // Satu L.marker per tukang. Popup dibangun dengan textContent agar nama tidak bisa menyisipkan HTML.
+                    workers.forEach((worker) => {
+                        const coordinates = [worker.latitude, worker.longitude];
                         bounds.push(coordinates);
 
-                        const marker = window.L.marker(coordinates).addTo(map);
                         const popup = document.createElement('div');
                         const title = document.createElement('strong');
-                        const workerList = document.createElement('ul');
+                        const type = document.createElement('p');
+                        const details = document.createElement('p');
+                        const link = document.createElement('a');
 
-                        title.textContent = location.name;
-                        workerList.className = 'mt-2 list-inside list-disc';
+                        title.textContent = worker.verified ? `${worker.name} ✓` : worker.name;
+                        type.textContent = worker.type;
+                        type.style.margin = '2px 0';
+                        details.textContent = [
+                            worker.districts,
+                            worker.distance ? `${worker.distance} dari lokasi Anda` : null,
+                            worker.approximate ? 'lokasi perkiraan' : null,
+                        ].filter(Boolean).join(' · ');
+                        details.style.margin = '0 0 6px';
+                        link.href = worker.url;
+                        link.textContent = 'Lihat profil →';
 
-                        location.workers.forEach((worker) => {
-                            const item = document.createElement('li');
-                            const range = worker.radius_km ? ` · Jangkauan ${worker.radius_km} km` : '';
+                        popup.append(title, type, details, link);
 
-                            item.textContent = `${worker.name} — ${worker.type}${range}`;
-                            workerList.appendChild(item);
-
-                            if (worker.radius_km) {
-                                window.L.circle(coordinates, {
-                                    radius: worker.radius_km * 1000,
-                                    color: '#16a34a',
-                                    fillColor: '#22c55e',
-                                    fillOpacity: 0.12,
-                                    weight: 1,
-                                }).addTo(map);
-                            }
-                        });
-
-                        popup.append(title, workerList);
-                        marker.bindPopup(popup);
+                        window.L.marker(coordinates, {
+                            title: worker.name,
+                            opacity: worker.approximate ? 0.75 : 1,
+                        }).addTo(map).bindPopup(popup);
                     });
 
                     if (origin) {
@@ -376,6 +367,8 @@
 
                     if (bounds.length > 1) {
                         map.fitBounds(bounds, { padding: [24, 24] });
+                    } else if (bounds.length === 1) {
+                        map.setView(bounds[0], 15);
                     }
                 }
 

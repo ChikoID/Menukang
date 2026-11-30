@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\District;
 use App\Models\Worker;
 use App\Models\WorkerType;
+use App\Support\Haversine;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -12,6 +13,12 @@ use Illuminate\View\View;
 
 class WorkerController extends Controller
 {
+    /**
+     * Spread (in degrees, about 280 m) for workers placed at a district centre, so
+     * several workers in the same district do not sit on exactly the same pin.
+     */
+    private const APPROXIMATE_PIN_SPREAD = 0.0025;
+
     public function index(Request $request): View
     {
         $validated = $request->validate([
@@ -28,7 +35,8 @@ class WorkerController extends Controller
         $origin = $this->resolveOrigin($request, $validated);
         $filterByReach = $request->boolean('reach') && $origin !== null;
 
-        $workers = Worker::query()
+        /** The list and the map share the same filters. */
+        $filteredWorkers = Worker::query()
             ->active()
             ->when($request->filled('type'), fn (Builder $query) => $query->ofType((int) $validated['type']))
             ->when($request->filled('district'), fn (Builder $query) => $query->servesDistrict((int) $validated['district']))
@@ -37,9 +45,9 @@ class WorkerController extends Controller
             ->when($filterByReach, fn (Builder $query) => $query->reachesLocation($origin['latitude'], $origin['longitude']))
             ->with(['user', 'workerType', 'districts'])
             ->orderByDesc('verified_at')
-            ->orderByDesc('experience_years')
-            ->paginate(12)
-            ->withQueryString();
+            ->orderByDesc('experience_years');
+
+        $workers = (clone $filteredWorkers)->paginate(12)->withQueryString();
 
         /** @var array<int, float|null> $distances Kilometres from the origin, keyed by worker id. */
         $distances = $origin === null ? [] : $workers->getCollection()
@@ -48,30 +56,18 @@ class WorkerController extends Controller
             ])
             ->all();
 
-        $mapLocations = [];
-
-        foreach ($workers as $worker) {
-            foreach ($worker->districts as $district) {
-                $mapLocations[$district->id] ??= [
-                    'name' => $district->name,
-                    'latitude' => (float) $district->latitude,
-                    'longitude' => (float) $district->longitude,
-                    'workers' => [],
-                ];
-
-                $mapLocations[$district->id]['workers'][] = [
-                    'name' => $worker->user->name,
-                    'type' => $worker->workerType->name,
-                    'radius_km' => $district->pivot->service_radius_km,
-                ];
-            }
-        }
+        // The map shows every filtered worker, not only the current page.
+        $mapWorkers = (clone $filteredWorkers)->get()
+            ->map(fn (Worker $worker): ?array => $this->mapMarker($worker, $origin))
+            ->filter()
+            ->values()
+            ->all();
 
         return view('workers.index', [
             'workers' => $workers,
             'workerTypes' => WorkerType::query()->orderBy('name')->get(['id', 'name']),
             'districts' => District::query()->orderBy('name')->get(['id', 'name']),
-            'mapLocations' => array_values($mapLocations),
+            'mapWorkers' => $mapWorkers,
             'origin' => $origin,
             'distances' => $distances,
             'reachIgnored' => $request->boolean('reach') && $origin === null,
@@ -85,6 +81,29 @@ class WorkerController extends Controller
                 'lat' => $request->filled('lat') ? (string) $validated['lat'] : '',
                 'lng' => $request->filled('lng') ? (string) $validated['lng'] : '',
             ],
+        ]);
+    }
+
+    public function show(Worker $worker): View
+    {
+        abort_unless($worker->status === 'active', 404);
+
+        $worker->load(['user', 'workerType', 'districts', 'portfolios']);
+
+        return view('workers.show', [
+            'worker' => $worker,
+            'workerPoint' => $worker->user->hasLocation()
+                ? ['latitude' => $worker->user->latitude, 'longitude' => $worker->user->longitude]
+                : null,
+            'serviceAreas' => $worker->districts
+                ->map(fn (District $district): array => [
+                    'name' => $district->name,
+                    'latitude' => (float) $district->latitude,
+                    'longitude' => (float) $district->longitude,
+                    'radius_km' => $district->pivot->service_radius_km,
+                ])
+                ->values()
+                ->all(),
         ]);
     }
 
@@ -118,14 +137,44 @@ class WorkerController extends Controller
         return null;
     }
 
-    public function show(Worker $worker): View
+    /**
+     * Public data for one worker's map pin: only what the popup shows, never contact details.
+     *
+     * Workers without their own map point are pinned near the centre of their first service
+     * district and marked as approximate. Workers with neither are left off the map.
+     *
+     * @param  array{latitude: float, longitude: float, source: string}|null  $origin
+     * @return array{id: int, name: string, type: string, url: string, verified: bool, districts: string, latitude: float, longitude: float, approximate: bool, distance: string|null}|null
+     */
+    private function mapMarker(Worker $worker, ?array $origin): ?array
     {
-        abort_unless($worker->status === 'active', 404);
+        $user = $worker->user;
+        $firstDistrict = $worker->districts->first();
 
-        $worker->load(['user', 'workerType', 'districts', 'portfolios']);
+        if ($user->hasLocation()) {
+            [$latitude, $longitude, $approximate] = [$user->latitude, $user->longitude, false];
+        } elseif ($firstDistrict !== null) {
+            $angle = deg2rad(fmod($worker->id * 137.508, 360));
+            $latitude = (float) $firstDistrict->latitude + self::APPROXIMATE_PIN_SPREAD * sin($angle);
+            $longitude = (float) $firstDistrict->longitude + self::APPROXIMATE_PIN_SPREAD * cos($angle);
+            $approximate = true;
+        } else {
+            return null;
+        }
 
-        return view('workers.show', [
-            'worker' => $worker,
-        ]);
+        $distanceKm = $origin === null ? null : $worker->distanceFrom($origin['latitude'], $origin['longitude']);
+
+        return [
+            'id' => $worker->id,
+            'name' => $user->name,
+            'type' => $worker->workerType->name,
+            'url' => route('workers.show', $worker),
+            'verified' => $worker->verified_at !== null,
+            'districts' => $worker->districts->pluck('name')->join(', '),
+            'latitude' => round($latitude, 7),
+            'longitude' => round($longitude, 7),
+            'approximate' => $approximate,
+            'distance' => $distanceKm === null ? null : ($approximate ? '± ' : '').Haversine::format($distanceKm),
+        ];
     }
 }
