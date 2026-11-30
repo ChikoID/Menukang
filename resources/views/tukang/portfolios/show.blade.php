@@ -8,9 +8,7 @@
 
 @section('content')
     @php
-        $photoUrl = str_starts_with($portfolio->photo, 'demo/')
-            ? asset('images/' . $portfolio->photo)
-            : asset('storage/' . $portfolio->photo);
+        $photoUrl = photo_url($portfolio->photo);
     @endphp
 
     <div class="mb-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

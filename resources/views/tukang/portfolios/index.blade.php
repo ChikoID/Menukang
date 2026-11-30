@@ -39,9 +39,7 @@
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             @foreach ($portfolios as $portfolio)
                 @php
-                    $photoUrl = str_starts_with($portfolio->photo, 'demo/')
-                        ? asset('images/' . $portfolio->photo)
-                        : asset('storage/' . $portfolio->photo);
+                    $photoUrl = photo_url($portfolio->photo);
                 @endphp
                 <article class="overflow-hidden rounded-base border border-default bg-neutral-primary-soft shadow-xs">
                     <a href="{{ route('tukang.portfolios.show', $portfolio) }}" class="block">

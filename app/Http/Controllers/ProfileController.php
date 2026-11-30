@@ -19,7 +19,7 @@ class ProfileController extends Controller
         return view('profile.edit', [
             'user' => $user,
             'districts' => District::query()->orderBy('name')->get(['id', 'name']),
-            'photoUrl' => $user->photo ? Storage::disk('public')->url($user->photo) : null,
+            'photoUrl' => photo_url($user->photo),
         ]);
     }
 

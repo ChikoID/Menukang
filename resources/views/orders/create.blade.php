@@ -7,9 +7,8 @@
     $errorInputClass = 'block w-full rounded-base border border-danger-subtle bg-danger-soft px-3 py-2.5 text-sm text-fg-danger-strong shadow-xs placeholder:text-fg-danger-strong focus:border-danger focus:ring-danger';
     $labelClass = 'mb-2.5 block text-sm font-medium text-heading';
 
-    $workerPhotoUrl = $worker->user->photo
-        ? (str_starts_with($worker->user->photo, 'demo/') ? asset('images/'.$worker->user->photo) : asset('storage/'.$worker->user->photo))
-        : asset('images/demo/profiles/worker-01.jpg');
+    $workerPhotoUrl = photo_url($worker->user->photo)
+        ?? asset('images/demo/profiles/worker-01.jpg');
 
     $orderingForOthers = old('contact_name') !== null && old('contact_name') !== '';
 @endphp

@@ -9,6 +9,7 @@
     $menusByRole = [
         'admin' => [
             ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'icon' => 'fa-solid fa-chart-pie'],
+            ['label' => 'Pesanan', 'route' => 'admin.orders.index', 'active' => 'admin.orders.*', 'icon' => 'fa-solid fa-clipboard-list'],
             ['label' => 'Pengguna', 'route' => 'admin.users.index', 'active' => 'admin.users.*', 'icon' => 'fa-solid fa-users'],
             ['label' => 'Jenis Tukang', 'route' => 'admin.worker-types.index', 'active' => 'admin.worker-types.*', 'icon' => 'fa-solid fa-toolbox'],
             ['label' => 'Acuan Harga', 'route' => 'admin.price-references.index', 'active' => 'admin.price-references.*', 'icon' => 'fa-solid fa-tags'],

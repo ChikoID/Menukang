@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PriceReferenceController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WorkerTypeController;
@@ -64,6 +65,7 @@ Route::middleware(['auth', 'roles:admin'])->prefix('admin')->name('admin.')->gro
     Route::post('workers/{worker}/verify', [WorkerVerificationController::class, 'verify'])->name('workers.verify');
     Route::resource('worker-types', WorkerTypeController::class);
     Route::resource('price-references', PriceReferenceController::class);
+    Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
 });
 
 Route::middleware(['auth', 'roles:tukang'])->prefix('tukang')->name('tukang.')->group(function () {

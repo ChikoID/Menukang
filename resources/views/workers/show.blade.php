@@ -4,11 +4,8 @@
 
 @section('content')
     @php
-        $profilePhotoUrl = $worker->user->photo
-            ? (str_starts_with($worker->user->photo, 'demo/')
-                ? asset('images/'.$worker->user->photo)
-                : asset('storage/'.$worker->user->photo))
-            : asset('images/demo/profiles/worker-01.jpg');
+        $profilePhotoUrl = photo_url($worker->user->photo)
+            ?? asset('images/demo/profiles/worker-01.jpg');
     @endphp
 
     <div class="mx-auto flex max-w-7xl flex-col gap-6">
@@ -100,9 +97,7 @@
                         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                             @foreach ($worker->portfolios as $portfolio)
                                 @php
-                                    $portfolioPhotoUrl = str_starts_with($portfolio->photo, 'demo/')
-                                        ? asset('images/'.$portfolio->photo)
-                                        : asset('storage/'.$portfolio->photo);
+                                    $portfolioPhotoUrl = photo_url($portfolio->photo);
                                     $modalId = 'portfolio-modal-'.$portfolio->id;
                                 @endphp
 

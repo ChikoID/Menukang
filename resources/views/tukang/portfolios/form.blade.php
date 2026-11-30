@@ -28,9 +28,7 @@
 
         @if ($portfolio?->photo)
             @php
-                $currentPhotoUrl = str_starts_with($portfolio->photo, 'demo/')
-                    ? asset('images/' . $portfolio->photo)
-                    : asset('storage/' . $portfolio->photo);
+                $currentPhotoUrl = photo_url($portfolio->photo);
             @endphp
             <div class="flex flex-col gap-2">
                 <span class="{{ $labelClass }}">Foto saat ini</span>
