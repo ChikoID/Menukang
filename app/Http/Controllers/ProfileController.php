@@ -26,7 +26,7 @@ class ProfileController extends Controller
     public function update(UpdateProfileRequest $request): RedirectResponse
     {
         $user = $request->user();
-        $userData = $request->safe()->only(['name', 'email', 'phone', 'address', 'district_id']);
+        $userData = $request->safe()->only(['name', 'email', 'phone', 'address', 'district_id', 'latitude', 'longitude']);
         $oldPhotoPath = $user->photo;
         $newPhotoPath = null;
 

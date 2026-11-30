@@ -70,6 +70,8 @@ class DemoSeeder extends Seeder
                         'address' => $workerData['address'],
                         'photo' => $workerData['photo'],
                         'district_id' => $district->id,
+                        'latitude' => $workerData['latitude'] ?? null,
+                        'longitude' => $workerData['longitude'] ?? null,
                     ],
                 );
 

@@ -2,10 +2,7 @@
 
 @section('title', 'Cari Tukang')
 
-@push('styles')
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-@endpush
+{{-- Leaflet (JS + CSS) dimuat dari npm lewat resources/js/app.js. --}}
 
 @section('content')
     <div class="mx-auto flex max-w-7xl flex-col gap-6">
@@ -83,7 +80,56 @@
                     </div>
                 </div>
             </div>
+
+            {{-- Lokasi saya: titik asal jarak dan filter jangkauan --}}
+            <div id="my-location" class="mt-4 flex flex-col gap-3 border-t border-default pt-4 md:flex-row md:items-center md:justify-between">
+                <input type="hidden" name="lat" value="{{ $filters['lat'] }}" data-origin-latitude>
+                <input type="hidden" name="lng" value="{{ $filters['lng'] }}" data-origin-longitude>
+
+                <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+                    <label class="inline-flex cursor-pointer items-center gap-3">
+                        <input type="checkbox" name="reach" value="1"
+                            class="size-4 rounded border-default-medium text-brand focus:ring-brand"
+                            @checked($filters['reach'])>
+                        <span class="text-sm font-medium text-heading">Menjangkau lokasi saya</span>
+                    </label>
+
+                    <p class="text-sm text-body" data-origin-status aria-live="polite">
+                        <i class="fa-solid fa-location-dot me-1 text-fg-brand" aria-hidden="true"></i>
+                        @if ($origin === null)
+                            Lokasi Anda belum diketahui.
+                        @elseif ($origin['source'] === 'device')
+                            Memakai lokasi perangkat.
+                        @else
+                            Memakai titik lokasi di <a href="{{ route('profile.edit') }}" class="font-medium text-fg-brand hover:underline">profil Anda</a>.
+                        @endif
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" data-origin-device
+                        class="inline-flex items-center gap-2 rounded-base border border-default-medium bg-neutral-secondary-medium px-4 py-2.5 text-sm font-medium text-heading shadow-xs hover:bg-neutral-tertiary-medium focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                        <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Pakai lokasi perangkat
+                    </button>
+                    @guest
+                        <a href="{{ route('login') }}"
+                            class="inline-flex items-center rounded-base px-4 py-2.5 text-sm font-medium text-fg-brand hover:bg-brand-softer">
+                            Masuk untuk memakai lokasi profil
+                        </a>
+                    @endguest
+                </div>
+            </div>
         </form>
+
+        @if ($reachIgnored)
+            <div role="alert" class="flex items-center gap-3 rounded-base border border-warning-subtle bg-warning-soft p-4 text-sm text-fg-warning">
+                <i class="fa-solid fa-triangle-exclamation shrink-0" aria-hidden="true"></i>
+                <span>
+                    Filter "Menjangkau lokasi saya" belum diterapkan karena lokasi Anda belum diketahui.
+                    Klik "Pakai lokasi perangkat"@auth atau atur titik lokasi di <a href="{{ route('profile.edit') }}" class="font-medium underline">profil</a>@endauth.
+                </span>
+            </div>
+        @endif
 
         <div>
             <div class="border-b border-default">
@@ -133,6 +179,7 @@
                                     $serviceRadius = $filters['district']
                                         ? $selectedServiceDistrict?->pivot?->service_radius_km
                                         : $worker->districts->max(fn ($district) => $district->pivot->service_radius_km);
+                                    $distanceKm = $distances[$worker->id] ?? null;
                                 @endphp
                                 <div class="flex flex-col gap-3">
                                     <x-worker-card
@@ -142,7 +189,10 @@
                                         :experience="$worker->experience_years ?? 0"
                                         :district="$worker->districts->pluck('name')->join(', ') ?: '-'"
                                         :badge="$worker->verified_at ? 'Terverifikasi' : null">
-                                        @if ($serviceRadius !== null)
+                                        @if ($distanceKm !== null)
+                                            {{-- Tanpa titik lokasi tukang, jarak diukur ke pusat kecamatan layanan terdekat. --}}
+                                            {{ $worker->user->hasLocation() ? '' : '± ' }}{{ \App\Support\Haversine::format($distanceKm) }} dari lokasi Anda{{ $serviceRadius !== null ? ' · jangkauan '.$serviceRadius.' km' : '' }}
+                                        @elseif ($serviceRadius !== null)
                                             @if ($selectedServiceDistrict)
                                                 Jangkauan {{ $selectedServiceDistrict->name }}: {{ $serviceRadius }} km
                                             @else
@@ -196,11 +246,41 @@
 @endsection
 
 @push('scripts')
+    <script>
+        // "Pakai lokasi perangkat": isi lat/lng dari GPS browser, centang filter jangkauan, lalu kirim form.
+        (() => {
+            const button = document.querySelector('[data-origin-device]');
+            const latitudeInput = document.querySelector('[data-origin-latitude]');
+            const longitudeInput = document.querySelector('[data-origin-longitude]');
+            const statusText = document.querySelector('[data-origin-status]');
+
+            button?.addEventListener('click', () => {
+                if (!navigator.geolocation) {
+                    statusText.textContent = 'Browser ini tidak mendukung lokasi perangkat.';
+                    return;
+                }
+
+                statusText.textContent = 'Mengambil lokasi perangkat...';
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        latitudeInput.value = position.coords.latitude.toFixed(7);
+                        longitudeInput.value = position.coords.longitude.toFixed(7);
+                        button.form.querySelector('input[name="reach"]').checked = true;
+                        button.form.submit();
+                    },
+                    () => {
+                        statusText.textContent = 'Lokasi perangkat tidak bisa diambil. Izinkan akses lokasi di browser, lalu coba lagi.';
+                    },
+                    { enableHighAccuracy: true, timeout: 10000 },
+                );
+            });
+        })();
+    </script>
+
     @if ($mapLocations !== [])
-        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
         <script>
             (() => {
+                const origin = {{ \Illuminate\Support\Js::from($origin) }};
                 const locations = {{ \Illuminate\Support\Js::from($mapLocations) }};
                 const mapButton = document.getElementById('map-tab');
                 const listButton = document.getElementById('list-tab');
@@ -280,6 +360,19 @@
                         popup.append(title, workerList);
                         marker.bindPopup(popup);
                     });
+
+                    if (origin) {
+                        const originPoint = [origin.latitude, origin.longitude];
+                        bounds.push(originPoint);
+
+                        window.L.circleMarker(originPoint, {
+                            radius: 9,
+                            color: '#ffffff',
+                            weight: 3,
+                            fillColor: '#174c3c',
+                            fillOpacity: 1,
+                        }).addTo(map).bindTooltip('Lokasi Anda', { permanent: true, direction: 'top', offset: [0, -10] });
+                    }
 
                     if (bounds.length > 1) {
                         map.fitBounds(bounds, { padding: [24, 24] });

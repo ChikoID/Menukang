@@ -31,6 +31,8 @@ class UpdateProfileRequest extends FormRequest
             'phone' => ['nullable', 'string', 'max:20'],
             'address' => ['nullable', 'string', 'max:1000'],
             'district_id' => ['nullable', 'integer', Rule::exists('districts', 'id')],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
@@ -48,6 +50,12 @@ class UpdateProfileRequest extends FormRequest
             'email.unique' => 'Alamat email sudah digunakan.',
             'phone.max' => 'Nomor telepon tidak boleh lebih dari 20 karakter.',
             'district_id.exists' => 'Kecamatan yang dipilih tidak valid.',
+            'latitude.numeric' => 'Titik lokasi tidak valid. Pilih ulang di peta.',
+            'latitude.between' => 'Titik lokasi tidak valid. Pilih ulang di peta.',
+            'latitude.required_with' => 'Titik lokasi tidak lengkap. Pilih ulang di peta.',
+            'longitude.numeric' => 'Titik lokasi tidak valid. Pilih ulang di peta.',
+            'longitude.between' => 'Titik lokasi tidak valid. Pilih ulang di peta.',
+            'longitude.required_with' => 'Titik lokasi tidak lengkap. Pilih ulang di peta.',
             'photo.image' => 'Foto profil harus berupa gambar.',
             'photo.mimes' => 'Foto profil harus berformat JPG, JPEG, PNG, atau WEBP.',
             'photo.max' => 'Ukuran foto profil maksimal 2 MB.',

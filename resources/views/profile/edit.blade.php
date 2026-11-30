@@ -92,7 +92,14 @@
                 </div>
             </div>
 
-            <div id="location-picker"></div>
+            <x-location-picker id="location-picker" :latitude="$user->latitude" :longitude="$user->longitude" />
+
+            @if ($user->role === 'tukang')
+                <p class="-mt-2 text-xs text-body">
+                    Untuk tukang, titik ini dipakai sebagai lokasi Anda saat pelanggan melihat jarak.
+                    Jangkauan layanan tetap mengikuti kecamatan layanan dan radiusnya.
+                </p>
+            @endif
         </div>
 
         <div class="mt-6 flex justify-end border-t border-default pt-4">

@@ -23,6 +23,8 @@ return new class extends Migration
             $table->text('address')->nullable();
             $table->string('photo')->nullable();
             $table->foreignId('district_id')->nullable()->constrained()->nullOnDelete();
+            $table->decimal('latitude', 10, 7)->nullable();
+            $table->decimal('longitude', 10, 7)->nullable();
 
             $table->rememberToken();
             $table->timestamps();

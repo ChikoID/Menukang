@@ -48,7 +48,7 @@
                 <span>{{ $district }}</span>
             </div>
 
-            @if ($distance = $slot->toHtml())
+            @if ($distance = trim($slot->toHtml()))
                 <div class="flex items-center gap-2">
                     <i class="fa-solid fa-route w-4 text-gray-400"></i>
                     <span>{{ $distance }}</span>
