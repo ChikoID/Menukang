@@ -19,17 +19,16 @@ Dari pengumpulan data terhadap tukang bangunan dan tukang kebun, ditemukan beber
 
 **Menukang** adalah marketplace C2C (*consumer to consumer*) yang mempertemukan pelanggan dengan tukang secara langsung. Pelanggan dapat mencari tukang berdasarkan jenis keahlian dan lokasi, sedangkan tukang dapat menjangkau pelanggan di luar lingkungan sekitarnya.
 
-### Fitur yang Sudah Tersedia
+Dokumentasi struktur, relasi database, alur request dan fitur, validasi, penyimpanan, konfigurasi, integrasi, batas implementasi, serta deployment tersedia di [DOKUMENTASI-TEKNIS.md](./DOKUMENTASI-TEKNIS.md).
 
-- **Registrasi dan login** dengan tiga peran: **Admin**, **Tukang**, dan **Pelanggan**.
-- **Dashboard terpisah** untuk setiap peran.
-- **Profil tukang**: jenis tukang, area layanan, pengalaman, dan status aktif.
-- **Admin** dapat mengelola data pengguna dan jenis tukang (tambah, lihat, ubah, hapus), lengkap dengan pencarian dan filter.
+### Cakupan fitur dalam kode saat ini
 
-### Fitur yang Direncanakan
-
-- Filter tukang berdasarkan jenis layanan, area, dan kriteria lainnya.
-- Pemetaan lokasi tukang dan pelanggan di wilayah Pekanbaru.
+- **Registrasi, login, dan dashboard berdasarkan role**: Admin, Tukang, dan Pelanggan.
+- **Pencarian tukang** berdasarkan jenis, kecamatan layanan, pengalaman minimum, verifikasi, dan jangkauan lokasi; daftar dan peta menggunakan filter yang sama.
+- **Profil tukang** dengan area layanan, pengalaman, verifikasi, portofolio, rating, dan ulasan.
+- **Alur pesanan** dengan detail pekerjaan, lokasi, foto kondisi, penawaran terperinci, persetujuan kesepakatan, pencatatan/konfirmasi pembayaran manual, progres, perubahan pekerjaan, dan ulasan.
+- **Panel admin** untuk pengguna, jenis tukang, acuan harga, verifikasi tukang, dan pemantauan pesanan.
+- **Batasan saat ini:** beberapa model, termasuk survei dan catatan teknis, belum memiliki alur input web; belum tersedia API atau payment gateway. Rincian lengkap dan batas lain dijelaskan di dokumentasi teknis.
 
 ## Anggota Kelompok
 
@@ -48,7 +47,7 @@ Dari pengumpulan data terhadap tukang bangunan dan tukang kebun, ditemukan beber
 | Backend | Laravel 13 (PHP 8.3 ke atas) |
 | Frontend | Blade, Tailwind CSS 4, Flowbite 4 |
 | Icon | Font Awesome 7 dan Flowbite Icons |
-| Database | MySQL |
+| Database | SQLite (default) atau MySQL |
 | Build tool | Vite |
 
 ---
@@ -141,14 +140,14 @@ Perintah ini membuat semua tabel sekaligus mengisi akun awal:
 php artisan migrate --seed
 ```
 
-Seeder akan membuat akun berikut:
+Seeder utama membuat akun admin dan akun tukang demo dari `database/data/demo.php`:
 
 | Peran | Email | Password |
 |---|---|---|
 | Admin | `admin@menukang.test` | `password` |
-| Pengguna uji (tanpa peran) | `test@example.com` | `password` |
+| Tukang demo | Lihat `database/data/demo.php` | `password` |
 
-> ⚠️ **Penting:** akun di atas hanya untuk keperluan pengembangan. Segera ganti password jika aplikasi dipasang di server yang dapat diakses publik.
+> ⚠️ **Penting:** akun di atas hanya untuk keperluan pengembangan. Seeder utama tidak membuat akun `test@example.com`; `UserSeeder` tersedia tetapi tidak dipanggil oleh `DatabaseSeeder`. Segera ganti password dan jangan gunakan data demo jika aplikasi dipasang di server publik.
 
 Untuk membuat ulang akun admin saja, tanpa mengulang semua seeder, jalankan:
 
