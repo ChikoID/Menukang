@@ -19,25 +19,29 @@
 </head>
 
 <body class="flex min-h-screen flex-col bg-neutral-secondary font-open-sans text-body antialiased">
-    @include('partials.navbar')
+    @unless (View::hasSection('auth-page'))
+        @include('partials.navbar')
+    @endunless
 
     @hasSection('sidebar')
         @yield('sidebar')
     @endif
 
-    <div class="flex flex-1 flex-col pt-16 {{ View::hasSection('sidebar') ? 'sm:ml-64' : '' }}">
+    <div class="flex flex-1 flex-col {{ View::hasSection('auth-page') ? '' : 'pt-16' }} {{ View::hasSection('sidebar') ? 'sm:ml-64' : '' }}">
         {{-- Halaman bisa mengganti class <main> lewat @section('main-class'), misalnya tanpa padding untuk section selebar layar. --}}
         <main class="@yield('main-class', 'flex-1 p-4 sm:p-6')">
             @include('partials.flash')
             @yield('content')
         </main>
 
-        {{-- Halaman bisa memakai footer sendiri lewat @section('footer'). --}}
-        @hasSection('footer')
-            @yield('footer')
-        @else
-            @include('partials.footer')
-        @endif
+        @unless (View::hasSection('auth-page'))
+            {{-- Halaman bisa memakai footer sendiri lewat @section('footer'). --}}
+            @hasSection('footer')
+                @yield('footer')
+            @else
+                @include('partials.footer')
+            @endif
+        @endunless
     </div>
 
     @stack('scripts')
