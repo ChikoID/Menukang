@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['user_id', 'worker_type_id', 'experience_years', 'description', 'status'])]
@@ -155,5 +156,13 @@ class Worker extends Model
     public function portfolios(): HasMany
     {
         return $this->hasMany(Portfolio::class);
+    }
+
+    /**
+     * @return HasOne<Portfolio, $this>
+     */
+    public function latestPortfolio(): HasOne
+    {
+        return $this->hasOne(Portfolio::class)->latestOfMany();
     }
 }

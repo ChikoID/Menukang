@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\ChangeRequestController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\OrderOfferController;
@@ -21,9 +22,7 @@ use App\Http\Controllers\Tukang\PortfolioController;
 use App\Http\Controllers\WorkerController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('landing.index');
-})->name('home');
+Route::get('/', [LandingController::class, 'index'])->name('home');
 Route::get('workers', [WorkerController::class, 'index'])->name('workers.index');
 Route::get('workers/{worker}', [WorkerController::class, 'show'])->name('workers.show');
 
