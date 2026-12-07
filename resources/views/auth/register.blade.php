@@ -5,17 +5,17 @@
 @section('auth-page', 'true')
 
 @php
-    $inputClass = 'block w-full border border-brand/25 bg-transparent px-4 py-3.5 text-sm text-hijau-gelap placeholder:text-neutral-500 transition focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10';
-    $errorInputClass = 'block w-full border border-red-700/60 bg-red-500/5 px-4 py-3.5 text-sm text-hijau-gelap placeholder:text-red-800 transition focus:border-red-700 focus:outline-none focus:ring-4 focus:ring-red-700/10';
+    $inputClass =
+        'block w-full border border-brand/25 bg-transparent px-4 py-3.5 text-sm text-hijau-gelap placeholder:text-neutral-500 transition focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10';
+    $errorInputClass =
+        'block w-full border border-red-700/60 bg-red-500/5 px-4 py-3.5 text-sm text-hijau-gelap placeholder:text-red-800 transition focus:border-red-700 focus:outline-none focus:ring-4 focus:ring-red-700/10';
     $labelClass = 'mb-2 block text-sm font-semibold text-hijau-gelap';
     $selectedDistricts = old('districts', []);
     $selectedDistricts = is_array($selectedDistricts) ? $selectedDistricts : [];
     $detailsHaveErrors = $errors->has('address') || $errors->has('district_id');
-    $accountFieldsHaveErrors = $errors->has('role')
-        || $errors->has('name')
-        || $errors->has('email')
-        || $errors->has('password');
-    $initialRegistrationStep = count($errors->all()) > 0 && ! $accountFieldsHaveErrors ? 2 : 1;
+    $accountFieldsHaveErrors =
+        $errors->has('role') || $errors->has('name') || $errors->has('email') || $errors->has('password');
+    $initialRegistrationStep = count($errors->all()) > 0 && !$accountFieldsHaveErrors ? 2 : 1;
 @endphp
 
 @section('content')
@@ -23,13 +23,12 @@
         <section
             class="relative isolate flex h-48 shrink-0 flex-col justify-end overflow-hidden bg-hijau-gelap px-5 py-4 sm:px-8 lg:h-dvh lg:min-h-0 lg:px-14 lg:py-14 xl:px-20">
             <img src="{{ asset('images/demo/portfolios/portfolio-04.jpg') }}"
-                alt="Dua tukang sedang memotong kayu di ruang kerja"
-                class="absolute inset-0 -z-10 size-full object-cover">
-            <div class="absolute inset-0 -z-10 bg-gradient-to-t from-hijau-gelap via-hijau-gelap/65 to-hijau-gelap/10">
+                alt="Dua tukang sedang memotong kayu di ruang kerja" class="absolute inset-0 -z-10 size-full object-cover">
+            <div class="absolute inset-0 -z-10 bg-linear-to-t from-hijau-gelap via-hijau-gelap/65 to-hijau-gelap/10">
             </div>
 
             <div class="max-w-2xl">
-                <p class="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/85 lg:mb-5 lg:text-[11px]">
+                <p class="mb-2 text-2sx font-bold uppercase tracking-[0.2em] text-white/85 lg:mb-5 lg:text-[11px]">
                     Keahlian bertemu kepercayaan.
                 </p>
                 <h2 class="font-raleway text-2xl font-bold leading-tight text-white sm:text-3xl lg:text-5xl xl:text-6xl">
@@ -40,8 +39,9 @@
 
         <section data-auth-scroll-panel
             class="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain bg-krem px-6 py-8 sm:px-10 lg:h-dvh lg:flex-none lg:px-12 lg:py-12 xl:px-20">
-            <div class="my-auto w-full max-w-md">
-                <p class="mb-5 flex flex-wrap items-center gap-x-3 text-[11px] font-bold uppercase tracking-[0.18em] text-hijau-gelap">
+            <div class="my-auto w-full max-w-md mx-auto">
+                <p
+                    class="mb-5 flex flex-wrap items-center gap-x-3 text-[11px] font-bold uppercase tracking-[0.18em] text-hijau-gelap">
                     <a href="{{ route('home') }}" class="text-brand hover:text-brand-medium">Menukang</a>
                     <span class="text-brand/50" aria-hidden="true">/</span>
                     <span>Selamat datang</span>
@@ -67,13 +67,11 @@
                     </div>
                 </div>
 
-                <form method="POST" action="{{ route('register') }}" data-registration-form
-                    class="flex flex-col gap-5">
+                <form method="POST" action="{{ route('register') }}" data-registration-form class="flex flex-col gap-5">
                     @csrf
 
                     <section data-registration-step="1" aria-labelledby="account-card-title"
-                        @if ($initialRegistrationStep !== 1) hidden @endif
-                        class="flex flex-col gap-5">
+                        @if ($initialRegistrationStep !== 1) hidden @endif class="flex flex-col gap-5">
                         <div class="flex items-start gap-3">
                             <span class="pt-1 text-[11px] font-bold tracking-[0.18em] text-brand"
                                 aria-hidden="true">01</span>
@@ -144,8 +142,7 @@
                     </section>
 
                     <section data-registration-step="2" aria-labelledby="profile-card-title"
-                        @if ($initialRegistrationStep !== 2) hidden @endif
-                        class="flex flex-col gap-5">
+                        @if ($initialRegistrationStep !== 2) hidden @endif class="flex flex-col gap-5">
                         <div class="flex items-start gap-3">
                             <span class="pt-1 text-[11px] font-bold tracking-[0.18em] text-brand"
                                 aria-hidden="true">02</span>
@@ -171,7 +168,8 @@
                         </div>
 
                         <details class="group border-y border-brand/20 py-4" @if ($detailsHaveErrors) open @endif>
-                            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-hijau-gelap">
+                            <summary
+                                class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-hijau-gelap">
                                 Informasi tambahan <span class="font-normal text-neutral-500">(opsional)</span>
                                 <i class="fa-solid fa-chevron-down shrink-0 text-xs transition-transform group-open:rotate-180"
                                     aria-hidden="true"></i>
@@ -205,17 +203,18 @@
                             </div>
                         </details>
 
-                        <fieldset id="worker-fields"
-                            class="flex flex-col gap-5 border border-brand/25 p-4 sm:p-5"
+                        <fieldset id="worker-fields" class="flex flex-col gap-5 border border-brand/25 p-4 sm:p-5"
                             @if (old('role', 'pelanggan') !== 'tukang') hidden @endif>
                             <legend class="px-2 text-sm font-semibold text-hijau-gelap">Data tukang</legend>
 
                             <div>
                                 <span class="{{ $labelClass }}">Kecamatan layanan</span>
-                                <p class="mb-3 text-sm text-neutral-600">Pilih minimal satu kecamatan tempat Anda melayani.</p>
+                                <p class="mb-3 text-sm text-neutral-600">Pilih minimal satu kecamatan tempat Anda melayani.
+                                </p>
                                 <div class="grid gap-3 sm:grid-cols-2">
                                     @foreach ($districts as $district)
-                                        <label class="flex cursor-pointer items-center gap-3 border border-brand/20 bg-transparent px-3 py-2.5 text-sm text-hijau-gelap">
+                                        <label
+                                            class="flex cursor-pointer items-center gap-3 border border-brand/20 bg-transparent px-3 py-2.5 text-sm text-hijau-gelap">
                                             <input type="checkbox" name="districts[]" value="{{ $district->id }}"
                                                 class="size-4 rounded border-brand/40 bg-transparent text-brand focus:ring-2 focus:ring-brand/20"
                                                 @checked(in_array($district->id, $selectedDistricts))>
@@ -264,8 +263,7 @@
                                     Deskripsi keahlian <span class="font-normal text-neutral-500">(opsional)</span>
                                 </label>
                                 <textarea id="description" name="description" rows="3"
-                                    class="{{ $errors->has('description') ? $errorInputClass : $inputClass }}"
-                                    placeholder="Ceritakan keahlian Anda">{{ old('description') }}</textarea>
+                                    class="{{ $errors->has('description') ? $errorInputClass : $inputClass }}" placeholder="Ceritakan keahlian Anda">{{ old('description') }}</textarea>
                                 @error('description')
                                     <p class="mt-2 text-sm text-red-800">{{ $message }}</p>
                                 @enderror
@@ -290,12 +288,13 @@
 
                 <p class="mt-8 text-center text-sm text-neutral-700">
                     Sudah punya akun?
-                    <a href="{{ route('login') }}" class="font-bold text-hijau-gelap underline underline-offset-4 hover:text-brand">
+                    <a href="{{ route('login') }}"
+                        class="font-bold text-hijau-gelap underline underline-offset-4 hover:text-brand">
                         Masuk
                     </a>
                 </p>
 
-                <p class="mt-10 border-t border-brand/20 pt-5 text-xs leading-relaxed text-neutral-500">
+                <p class="mt-10 border-t border-brand/20 pt-5 text-center text-xs leading-relaxed text-neutral-500">
                     Menghubungkan keahlian lokal dengan kebutuhan nyata.
                 </p>
             </div>

@@ -170,9 +170,9 @@
                 <div class="absolute -right-3 -top-3 z-0 hidden size-24 border-r border-t border-brand/40 sm:block"></div>
                 <img src="https://images.unsplash.com/photo-1659930087003-2d64e33181f7?w=1200&fit=crop"
                     alt="Tukang kayu sedang menandai papan sebelum dikerjakan"
-                    class="relative z-10 aspect-[4/3] w-full object-cover shadow-lg sm:aspect-[1.2/1]">
+                    class="relative z-10 aspect-4/3 w-full object-cover shadow-lg sm:aspect-[1.2/1]">
                 <p
-                    class="absolute -right-7 top-2 z-20 hidden text-[10px] font-semibold uppercase tracking-[0.25em] text-brand [writing-mode:vertical-rl] lg:block">
+                    class="absolute -right-7 top-2 z-20 hidden text-2sx font-semibold uppercase tracking-[0.25em] text-brand [writing-mode:vertical-rl] lg:block">
                     Dibangun dengan keterampilan
                 </p>
                 <div
@@ -232,7 +232,7 @@
                         <img src="{{ $service['image'] }}" alt="{{ $service['alt'] }}"
                             class="absolute inset-0 z-0 size-full object-cover transition duration-500 group-hover:scale-105">
                         <span
-                            class="absolute inset-0 z-10 bg-gradient-to-t from-neutral-950/85 via-neutral-950/20 to-transparent"
+                            class="absolute inset-0 z-10 bg-linear-to-t from-neutral-950/85 via-neutral-950/20 to-transparent"
                             aria-hidden="true"></span>
 
                         <div class="relative z-20 flex w-full items-end justify-between gap-5 p-5 sm:p-7">
