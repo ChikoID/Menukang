@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\District;
 use App\Models\Portfolio;
+use App\Models\Review;
 use App\Models\User;
 use App\Models\Worker;
 use App\Models\WorkerType;
@@ -15,6 +16,8 @@ use RuntimeException;
 class DemoSeeder extends Seeder
 {
     private const EXPECTED_ACTIVE_WORKERS = 25;
+
+    private const REVIEWS_PER_WORKER = 3;
 
     /**
      * Create the demo workers, service areas, and portfolio photos.
@@ -105,6 +108,15 @@ class DemoSeeder extends Seeder
                         'photo' => $portfolioPhoto,
                     ],
                 );
+
+                $reviewsToCreate = self::REVIEWS_PER_WORKER - $worker->reviews()->count();
+
+                if ($reviewsToCreate > 0) {
+                    Review::factory()
+                        ->forWorker($worker)
+                        ->count($reviewsToCreate)
+                        ->create();
+                }
             }
         });
     }

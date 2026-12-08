@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\OrderStatus;
 use App\Models\District;
 use App\Models\Worker;
 use App\Models\WorkerType;
@@ -109,6 +110,7 @@ class WorkerController extends Controller
 
         $worker->load(['user', 'workerType', 'districts', 'portfolios'])
             ->loadCount('reviews')
+            ->loadCount(['orders as completed_orders_count' => fn (Builder $query) => $query->where('status', OrderStatus::Completed->value)])
             ->loadAvg('reviews', 'rating');
 
         return view('workers.show', [

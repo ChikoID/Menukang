@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\Review;
+use App\Models\Worker;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -26,5 +27,14 @@ class ReviewFactory extends Factory
             'rating' => fake()->numberBetween(3, 5),
             'comment' => fake()->sentence(12),
         ];
+    }
+
+    public function forWorker(Worker $worker): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'order_id' => Order::factory()
+                ->for($worker)
+                ->status(OrderStatus::Completed),
+        ]);
     }
 }

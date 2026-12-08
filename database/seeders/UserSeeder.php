@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\District;
+use App\Models\Review;
 use App\Models\User;
 use App\Models\WorkerType;
 use Illuminate\Database\Seeder;
@@ -48,6 +49,11 @@ class UserSeeder extends Seeder
                 ]);
 
                 $worker->districts()->sync([$districtIds->random()]);
+
+                Review::factory()
+                    ->forWorker($worker)
+                    ->count(3)
+                    ->create();
             }
         }
     }
