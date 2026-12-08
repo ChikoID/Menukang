@@ -171,10 +171,6 @@
                 <img src="https://images.unsplash.com/photo-1659930087003-2d64e33181f7?w=1200&fit=crop"
                     alt="Tukang kayu sedang menandai papan sebelum dikerjakan"
                     class="relative z-10 aspect-4/3 w-full object-cover shadow-lg sm:aspect-[1.2/1]">
-                <p
-                    class="absolute -right-7 top-2 z-20 hidden text-2sx font-semibold uppercase tracking-[0.25em] text-brand [writing-mode:vertical-rl] lg:block">
-                    Dibangun dengan keterampilan
-                </p>
                 <div
                     class="absolute -bottom-10 left-0 z-20 flex w-full items-center gap-4 bg-brand px-4 py-4 text-white shadow-lg sm:left-6 sm:w-[min(90%,26rem)] sm:px-6 sm:py-5">
                     <span

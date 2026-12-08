@@ -174,3 +174,21 @@ function initLocationPicker(container) {
 }
 
 document.querySelectorAll("[data-location-picker]").forEach(initLocationPicker);
+
+document.querySelectorAll("[data-dropdown-toggle][aria-expanded]").forEach((trigger) => {
+    const dropdown = document.getElementById(trigger.getAttribute("data-dropdown-toggle"));
+
+    if (!dropdown) {
+        return;
+    }
+
+    const syncExpandedState = () => {
+        trigger.setAttribute("aria-expanded", String(!dropdown.classList.contains("hidden")));
+    };
+
+    new MutationObserver(syncExpandedState).observe(dropdown, {
+        attributes: true,
+        attributeFilter: ["class"],
+    });
+    syncExpandedState();
+});

@@ -9,10 +9,10 @@
     $menusByRole = [
         'admin' => [
             ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'icon' => 'fa-solid fa-chart-pie'],
-            ['label' => 'Pesanan', 'route' => 'admin.orders.index', 'active' => 'admin.orders.*', 'icon' => 'fa-solid fa-clipboard-list'],
             ['label' => 'Pengguna', 'route' => 'admin.users.index', 'active' => 'admin.users.*', 'icon' => 'fa-solid fa-users'],
             ['label' => 'Jenis Tukang', 'route' => 'admin.worker-types.index', 'active' => 'admin.worker-types.*', 'icon' => 'fa-solid fa-toolbox'],
             ['label' => 'Acuan Harga', 'route' => 'admin.price-references.index', 'active' => 'admin.price-references.*', 'icon' => 'fa-solid fa-tags'],
+            ['label' => 'Pesanan', 'route' => 'admin.orders.index', 'active' => 'admin.orders.*', 'icon' => 'fa-solid fa-clipboard-list'],
         ],
         'tukang' => [
             ['label' => 'Dashboard', 'route' => 'tukang.dashboard', 'active' => 'tukang.dashboard', 'icon' => 'fa-solid fa-chart-pie'],
@@ -29,20 +29,35 @@
 @endphp
 
 <aside id="app-sidebar" aria-label="Sidebar"
-    class="fixed top-0 left-0 z-40 h-screen w-64 -translate-x-full border-e border-default bg-neutral-primary-soft pt-16 transition-transform sm:translate-x-0">
-    <div class="flex h-full flex-col overflow-y-auto px-3 py-4">
-        <ul class="space-y-2 font-medium">
+    data-drawer-backdrop="true"
+    class="fixed top-0 left-0 z-40 h-screen w-56 -translate-x-full border-e border-[#d1d5cd] bg-brand-softer transition-transform lg:translate-x-0">
+    <div class="flex h-full flex-col overflow-y-auto px-4 py-5">
+        <p class="mb-6 px-3 text-xs font-bold tracking-[0.16em] text-fg-brand">
+            RUANG {{ strtoupper(auth()->user()?->role ?? 'MENU') }}
+        </p>
+
+        <ul class="flex flex-1 flex-col gap-1 font-medium">
             @foreach ($sidebarMenu as $item)
                 @php($isActive = request()->routeIs($item['active']))
                 <li>
                     <a href="{{ route($item['route']) }}" @if ($isActive) aria-current="page" @endif
-                        class="group flex items-center rounded-base px-2 py-1.5 {{ $isActive ? 'bg-neutral-tertiary text-fg-brand' : 'text-body hover:bg-neutral-tertiary hover:text-fg-brand' }}">
-                        <i class="{{ $item['icon'] }} w-5 shrink-0 text-center text-base transition duration-75 {{ $isActive ? 'text-fg-brand' : 'group-hover:text-fg-brand' }}"
+                        class="group flex min-h-11 items-center gap-3 px-3 text-sm transition-colors {{ $isActive ? 'bg-brand text-white' : 'text-fg-brand hover:bg-[#e9e5d9]' }}">
+                        <i class="{{ $item['icon'] }} w-4 shrink-0 text-center text-sm {{ $isActive ? 'text-white' : 'text-fg-brand/70' }}"
                             aria-hidden="true"></i>
-                        <span class="ms-3">{{ $item['label'] }}</span>
+                        <span>{{ $item['label'] }}</span>
                     </a>
                 </li>
             @endforeach
         </ul>
+
+        <form method="POST" action="{{ route('logout') }}" class="mt-4 border-t border-[#d1d5cd] pt-3">
+            @csrf
+            <button type="submit"
+                class="group flex min-h-11 w-full items-center gap-3 px-3 text-left text-sm text-fg-brand transition-colors hover:bg-[#e9e5d9]">
+                <i class="fa-solid fa-arrow-right-from-bracket w-4 shrink-0 text-center text-sm text-fg-brand/70"
+                    aria-hidden="true"></i>
+                <span>Logout</span>
+            </button>
+        </form>
     </div>
 </aside>

@@ -5,6 +5,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <style>
+        html {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        html::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
     <title>
         @hasSection('title')
             @yield('title') -
@@ -18,7 +28,8 @@
     @stack('styles')
 </head>
 
-<body class="flex min-h-screen flex-col bg-neutral-secondary font-open-sans text-body antialiased">
+<body
+    class="flex min-h-screen flex-col font-open-sans text-body antialiased  {{ View::hasSection('sidebar') ? 'bg-brand-softer' : 'bg-neutral-secondary' }}">
     @unless (View::hasSection('auth-page'))
         @include('partials.navbar')
     @endunless
@@ -27,14 +38,15 @@
         @yield('sidebar')
     @endif
 
-    <div class="flex flex-1 flex-col {{ View::hasSection('auth-page') ? '' : 'pt-16' }} {{ View::hasSection('sidebar') ? 'sm:ml-64' : '' }}">
+    <div
+        class="flex flex-1 flex-col {{ View::hasSection('auth-page') ? '' : 'pt-16' }} {{ View::hasSection('sidebar') ? 'lg:ml-56' : '' }}">
         {{-- Halaman bisa mengganti class <main> lewat @section('main-class'), misalnya tanpa padding untuk section selebar layar. --}}
         <main class="@yield('main-class', 'flex-1 p-4 sm:p-6')">
             @include('partials.flash')
             @yield('content')
         </main>
 
-        @unless (View::hasSection('auth-page'))
+        @unless (View::hasSection('auth-page') || View::hasSection('sidebar'))
             {{-- Halaman bisa memakai footer sendiri lewat @section('footer'). --}}
             @hasSection('footer')
                 @yield('footer')
