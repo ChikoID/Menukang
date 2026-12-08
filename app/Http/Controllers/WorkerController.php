@@ -44,7 +44,10 @@ class WorkerController extends Controller
             $origin['district'] = District::nearestTo($origin['latitude'], $origin['longitude'])?->name;
         }
 
-        $filterByReach = $request->boolean('reach') && $origin !== null;
+        $reach = array_key_exists('reach', $validated)
+            ? $request->boolean('reach')
+            : $request->filled('lat') && $request->filled('lng');
+        $filterByReach = $reach && $origin !== null;
 
         /** The list and the map share the same filters. */
         $filteredWorkers = Worker::query()
@@ -85,14 +88,14 @@ class WorkerController extends Controller
             'originOutsideArea' => $originOutsideArea,
             'serviceBounds' => $serviceBounds,
             'distances' => $distances,
-            'reachIgnored' => $request->boolean('reach') && $origin === null,
+            'reachIgnored' => $reach && $origin === null,
             'tab' => $validated['tab'] ?? 'list',
             'filters' => [
                 'type' => $validated['type'] ?? '',
                 'district' => $validated['district'] ?? '',
                 'min_experience' => $validated['min_experience'] ?? '',
                 'verified' => $request->boolean('verified'),
-                'reach' => $request->boolean('reach'),
+                'reach' => $reach,
                 'lat' => $request->filled('lat') ? (string) $validated['lat'] : '',
                 'lng' => $request->filled('lng') ? (string) $validated['lng'] : '',
                 'loc' => $validated['loc'] ?? 'map',

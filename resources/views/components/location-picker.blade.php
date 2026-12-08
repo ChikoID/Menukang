@@ -30,17 +30,17 @@
     {{ $attributes->merge(['class' => 'flex flex-col gap-3']) }}>
     <div class="flex flex-wrap items-end justify-between gap-2">
         <div>
-            <p class="text-sm font-medium text-heading">{{ $label }} @if ($optional)<span class="font-normal text-body">(opsional)</span>@endif</p>
-            <p class="mt-1 text-xs text-body">{{ $help }}</p>
+            <p class="text-base font-semibold text-heading">{{ $label }} @if ($optional)<span class="font-normal text-body">(opsional)</span>@endif</p>
+            <p class="mt-1 text-sm leading-relaxed text-body">{{ $help }}</p>
         </div>
 
         <div class="flex gap-2">
             <button type="button" data-location-device
-                class="inline-flex items-center gap-2 rounded-base border border-default-medium bg-neutral-secondary-medium px-3 py-2 text-sm font-medium text-heading shadow-xs hover:bg-neutral-tertiary-medium focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                class="inline-flex min-h-12 items-center justify-center gap-2 rounded-base border border-default-medium bg-neutral-secondary-medium px-4 py-3 text-base font-medium text-heading shadow-xs hover:bg-neutral-tertiary-medium focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
                 <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Lokasi perangkat
             </button>
             <button type="button" data-location-clear
-                class="hidden items-center gap-2 rounded-base px-3 py-2 text-sm font-medium text-body hover:bg-danger-soft hover:text-fg-danger [&:not(.hidden)]:inline-flex">
+                class="hidden min-h-12 items-center justify-center gap-2 rounded-base border border-default-medium px-4 py-3 text-base font-medium text-body hover:bg-danger-soft hover:text-fg-danger focus:outline-none focus:ring-4 focus:ring-neutral-tertiary [&:not(.hidden)]:inline-flex">
                 <i class="fa-solid fa-xmark" aria-hidden="true"></i> Hapus titik
             </button>
         </div>
@@ -52,12 +52,12 @@
     <input type="hidden" name="{{ $latitudeName }}" value="{{ $latitudeValue }}" data-location-latitude>
     <input type="hidden" name="{{ $longitudeName }}" value="{{ $longitudeValue }}" data-location-longitude>
 
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-base">
         <span class="text-body">
             <i class="fa-solid fa-location-dot me-1 text-fg-brand" aria-hidden="true"></i>
             Koordinat: <span data-location-text class="font-medium text-heading">{{ $latitudeValue !== null && $latitudeValue !== '' ? $latitudeValue.', '.$longitudeValue : 'Belum dipilih' }}</span>
         </span>
-        <span data-location-status class="text-xs text-body" aria-live="polite"></span>
+        <span data-location-status class="text-sm text-body" aria-live="polite"></span>
     </div>
 
     @if ($hasError)
