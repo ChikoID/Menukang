@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('title', ($offer ? 'Ubah' : 'Buat').' Penawaran: '.$order->title)
+@section('main-class', 'flex-1 bg-krem')
+@include('partials.public-navbar-sections')
 
 @php
     $inputClass = 'block w-full rounded-base border border-default-medium bg-neutral-secondary-medium px-3 py-2.5 text-sm text-heading shadow-xs placeholder:text-body focus:border-brand focus:ring-brand';
@@ -15,7 +17,7 @@
 @endphp
 
 @section('content')
-    <div class="mx-auto flex max-w-5xl flex-col gap-6">
+    <div class="order-page mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <nav aria-label="Breadcrumb">
             <ol class="inline-flex flex-wrap items-center gap-1.5 text-sm font-medium text-body">
                 <li><a href="{{ route('orders.show', $order) }}" class="hover:text-fg-brand">Pesanan #{{ $order->id }}</a></li>

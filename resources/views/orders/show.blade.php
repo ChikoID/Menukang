@@ -1,9 +1,11 @@
 @extends('layouts.app')
 
 @section('title', 'Pesanan #'.$order->id)
+@section('main-class', 'flex-1 bg-krem')
+@include('partials.public-navbar-sections')
 
 @section('content')
-    <div class="mx-auto flex max-w-5xl flex-col gap-6">
+    <div class="order-page mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <header class="flex flex-col gap-3 rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs sm:flex-row sm:items-start sm:justify-between sm:p-6">
             <div>
                 <p class="text-sm text-body">Pesanan #{{ $order->id }} &middot; diajukan {{ $order->created_at?->format('d M Y, H:i') }}</p>

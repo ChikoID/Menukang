@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Orders;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreChangeRequestRequest;
 use App\Models\ChangeRequest;
 use App\Models\Order;

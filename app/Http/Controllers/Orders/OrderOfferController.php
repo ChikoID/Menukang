@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Orders;
 
 use App\Enums\OrderStatus;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\AcceptOfferRequest;
 use App\Models\Order;
 use Illuminate\Http\RedirectResponse;

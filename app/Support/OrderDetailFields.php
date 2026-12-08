@@ -190,17 +190,4 @@ class OrderDetailFields
 
         return $rows;
     }
-
-    /**
-     * Example photos (paths under public/images) showing what a useful object photo
-     * and surroundings photo look like for this kind of job.
-     *
-     * @return array{object: string, surroundings: string}
-     */
-    public static function examplePhotos(?WorkerType $workerType): array
-    {
-        return self::categoryOf($workerType) === 'kebun'
-            ? ['object' => 'examples/garden-example-02.jpg', 'surroundings' => 'examples/garden-example-01.jpg']
-            : ['object' => 'examples/construction-example-02.jpg', 'surroundings' => 'examples/construction-example-01.jpg'];
-    }
 }

@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Orders;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreProgressLogRequest;
 use App\Models\Order;
 use App\Models\ProgressLog;

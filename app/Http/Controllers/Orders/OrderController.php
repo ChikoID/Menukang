@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Orders;
 
 use App\Enums\OrderStatus;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreOrderRequest;
 use App\Models\District;
 use App\Models\Order;
@@ -34,7 +35,6 @@ class OrderController extends Controller
             'worker' => $worker,
             'customer' => $request->user(),
             'detailFields' => OrderDetailFields::for($worker->workerType),
-            'examplePhotos' => OrderDetailFields::examplePhotos($worker->workerType),
             'districts' => District::query()->orderBy('name')->get(['id', 'name']),
             'priceReferences' => PriceReference::query()
                 ->where('worker_type_id', $worker->worker_type_id)

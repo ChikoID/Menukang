@@ -12,7 +12,7 @@
 
 <ul role="list" class="flex flex-col gap-3">
     @foreach ($notes as $note)
-        <li class="rounded-base border border-default bg-neutral-primary p-4">
+        <li class="border border-brand/20 bg-white/50 p-4">
             <label class="flex items-start gap-3 {{ $interactive && ! $note->isAcknowledged() ? 'cursor-pointer' : '' }}">
                 @if ($interactive && ! $note->isAcknowledged())
                     <input type="checkbox" name="acknowledged[]" value="{{ $note->id }}" data-offer-note
