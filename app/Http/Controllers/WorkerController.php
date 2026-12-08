@@ -54,7 +54,8 @@ class WorkerController extends Controller
             ->when($request->filled('min_experience'), fn (Builder $query) => $query->minExperience((int) $validated['min_experience']))
             ->when($request->boolean('verified'), fn (Builder $query) => $query->verified())
             ->when($filterByReach, fn (Builder $query) => $query->reachesLocation($origin['latitude'], $origin['longitude']))
-            ->with(['user', 'workerType', 'districts'])
+            ->with(['user', 'workerType', 'districts', 'latestPortfolio:id,worker_id,title,photo'])
+            ->withCount('reviews')
             ->withAvg('reviews', 'rating')
             ->orderByDesc('verified_at')
             ->orderByDesc('experience_years');

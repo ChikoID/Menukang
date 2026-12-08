@@ -29,3 +29,29 @@ it('keeps the public navigation actions available to guests', function (): void 
         ->assertSee('Daftar')
         ->assertDontSee('profile-dropdown');
 });
+
+it('shows public navigation links and login actions to guests on the workers page', function (): void {
+    $this->get(route('workers.index'))
+        ->assertOk()
+        ->assertSee('Beranda')
+        ->assertSee('Cari Tukang')
+        ->assertSee('Cara Kerja')
+        ->assertSee('Tentang Kami')
+        ->assertSee('Masuk')
+        ->assertSee('Daftar')
+        ->assertDontSee('profile-dropdown');
+});
+
+it('shows the profile menu to authenticated users on the workers page', function (): void {
+    $customer = User::factory()->create([
+        'role' => 'customer',
+    ]);
+
+    $this->actingAs($customer)
+        ->get(route('workers.index'))
+        ->assertOk()
+        ->assertSee('profile-dropdown')
+        ->assertSee($customer->name)
+        ->assertSee('Logout')
+        ->assertDontSee('Masuk');
+});

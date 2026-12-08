@@ -1,24 +1,82 @@
 @extends('layouts.app')
 
 @section('title', 'Cari Tukang')
+@section('main-class', 'flex-1 bg-krem')
+
+@section('navbar-menu')
+    <ul class="flex flex-col gap-1 py-3 text-sm font-normal md:flex-row md:gap-8 md:py-0">
+        <li>
+            <a href="{{ route('home') }}"
+                class="block px-3 py-2 text-neutral-700 transition hover:text-brand md:px-0 md:py-0">
+                Beranda
+            </a>
+        </li>
+        <li>
+            <a href="{{ route('workers.index') }}" aria-current="page"
+                class="block px-3 py-2 font-semibold text-brand md:px-0 md:py-0">
+                Cari Tukang
+            </a>
+        </li>
+        <li>
+            <a href="{{ route('home') }}#cara-kerja"
+                class="block px-3 py-2 text-neutral-700 transition hover:text-brand md:px-0 md:py-0">
+                Cara Kerja
+            </a>
+        </li>
+        <li>
+            <a href="{{ route('home') }}#tentang"
+                class="block px-3 py-2 text-neutral-700 transition hover:text-brand md:px-0 md:py-0">
+                Tentang Kami
+            </a>
+        </li>
+    </ul>
+@endsection
+
+@section('navbar-actions')
+    <span class="inline-flex items-center gap-2 whitespace-nowrap text-sm text-neutral-600">
+        <i class="fa-solid fa-location-dot text-neutral-700" aria-hidden="true"></i>
+        Pekanbaru
+    </span>
+    <span class="hidden h-5 w-px shrink-0 bg-neutral-300 md:block" aria-hidden="true"></span>
+
+    @guest
+        <a href="{{ route('login') }}"
+            class="whitespace-nowrap px-1 py-2 text-sm font-bold text-neutral-800 transition hover:text-brand">
+            Masuk
+        </a>
+        <a href="{{ route('register') }}"
+            class="inline-flex items-center justify-center gap-3 whitespace-nowrap bg-brand px-5 py-3 text-sm font-bold text-white transition hover:bg-brand-medium">
+            Daftar
+            <x-lucide-arrow-right class="h-4 w-4" />
+        </a>
+    @endguest
+@endsection
 
 {{-- Leaflet (JS + CSS) dimuat dari npm lewat resources/js/app.js. --}}
 
 @section('content')
-    <div class="mx-auto flex max-w-7xl flex-col gap-6">
-        <header class="flex flex-col gap-2">
-            <h1 class="text-2xl font-bold text-heading sm:text-3xl">Cari Tukang</h1>
-            <p class="text-sm text-body">Temukan tukang aktif sesuai jenis pekerjaan dan area layanan Anda.</p>
+    <div class="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+        <header class="flex flex-col gap-4">
+            <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-brand">
+                Direktori <span class="px-2 text-brand/40">/</span> Mitra lokal Pekanbaru
+            </p>
+            <h1 class="max-w-5xl font-raleway text-4xl font-extrabold leading-[1.05] tracking-tight text-hijau-gelap sm:text-6xl lg:text-7xl">
+                Keahlian yang kamu cari.
+                <span class="block font-normal italic">Lebih dekat dari dugaan</span>
+            </h1>
+            <p class="max-w-2xl text-base leading-relaxed text-neutral-600 sm:text-lg">
+                Temukan orang yang tepat untuk rencana besarmu, atau perbaikan kecilmu.
+            </p>
         </header>
 
         <form method="GET" action="{{ route('workers.index') }}"
-            class="rounded-base border border-default bg-neutral-primary-soft p-4 shadow-xs sm:p-5">
+            class="border border-brand/25 bg-white/40 p-4 sm:p-5">
             <input id="active-worker-tab" type="hidden" name="tab" value="{{ $tab }}">
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                     <label for="type" class="mb-2 block text-sm font-medium text-heading">Jenis Tukang</label>
                     <select id="type" name="type"
-                        class="block w-full rounded-base border border-default-medium bg-neutral-secondary-medium px-3 py-2.5 text-sm text-heading shadow-xs focus:border-brand focus:ring-brand">
+                        class="block w-full border border-brand/30 bg-krem px-3 py-2.5 text-sm text-hijau-gelap focus:border-brand focus:ring-brand/20">
                         <option value="">Semua jenis</option>
                         @foreach ($workerTypes as $workerType)
                             <option value="{{ $workerType->id }}" @selected((string) $filters['type'] === (string) $workerType->id)>
@@ -34,7 +92,7 @@
                 <div>
                     <label for="district" class="mb-2 block text-sm font-medium text-heading">Kecamatan Layanan</label>
                     <select id="district" name="district"
-                        class="block w-full rounded-base border border-default-medium bg-neutral-secondary-medium px-3 py-2.5 text-sm text-heading shadow-xs focus:border-brand focus:ring-brand">
+                        class="block w-full border border-brand/30 bg-krem px-3 py-2.5 text-sm text-hijau-gelap focus:border-brand focus:ring-brand/20">
                         <option value="">Semua kecamatan</option>
                         @foreach ($districts as $district)
                             <option value="{{ $district->id }}" @selected((string) $filters['district'] === (string) $district->id)>
@@ -52,9 +110,9 @@
                     <div class="relative">
                         <input type="number" id="min_experience" name="min_experience" min="0" max="80"
                             value="{{ $filters['min_experience'] }}"
-                            class="block w-full rounded-base border border-default-medium bg-neutral-secondary-medium px-3 py-2.5 pe-14 text-sm text-heading shadow-xs placeholder:text-body focus:border-brand focus:ring-brand"
+                            class="block w-full border border-brand/30 bg-krem px-3 py-2.5 pe-14 text-sm text-hijau-gelap placeholder:text-neutral-500 focus:border-brand focus:ring-brand/20"
                             placeholder="Semua">
-                        <span class="pointer-events-none absolute inset-y-0 inset-e-3 flex items-center text-sm text-body">tahun</span>
+                        <span class="pointer-events-none absolute inset-y-0 inset-e-3 flex items-center text-sm text-neutral-600">tahun</span>
                     </div>
                     @error('min_experience')
                         <p class="mt-1 text-sm text-fg-danger-strong">{{ $message }}</p>
@@ -64,17 +122,17 @@
                 <div class="flex flex-col justify-end gap-3">
                     <label class="inline-flex cursor-pointer items-center gap-3">
                         <input type="checkbox" name="verified" value="1"
-                            class="size-4 rounded border-default-medium text-brand focus:ring-brand"
+                            class="size-4 border-brand/40 text-brand focus:ring-brand/30"
                             @checked($filters['verified'])>
                         <span class="text-sm font-medium text-heading">Tukang terverifikasi saja</span>
                     </label>
                     <div class="flex gap-2">
                         <button type="submit"
-                            class="inline-flex items-center gap-2 rounded-base bg-brand px-4 py-2.5 text-sm font-medium text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">
+                        class="inline-flex items-center gap-2 bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-medium focus:outline-none focus:ring-4 focus:ring-brand/25">
                             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Terapkan
                         </button>
                         <a href="{{ route('workers.index', ['tab' => $tab]) }}"
-                            class="inline-flex items-center rounded-base border border-default-medium bg-neutral-secondary-medium px-4 py-2.5 text-sm font-medium text-heading hover:bg-neutral-tertiary-medium">
+                        class="inline-flex items-center border border-brand/30 px-4 py-2.5 text-sm font-semibold text-hijau-gelap transition hover:bg-white/60">
                             Reset
                         </a>
                     </div>
@@ -88,14 +146,14 @@
             @php
                 $pickerOpen = $filters['lat'] !== '' && $filters['loc'] === 'map';
             @endphp
-            <div id="job-location" class="mt-4 flex flex-col gap-3 border-t border-default pt-4">
+            <div id="job-location" class="mt-4 flex flex-col gap-3 border-t border-brand/20 pt-4">
                 <input type="hidden" name="loc" value="{{ $filters['lat'] !== '' ? $filters['loc'] : '' }}" data-origin-source>
 
                 <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
                         <label class="inline-flex cursor-pointer items-center gap-3">
                             <input type="checkbox" name="reach" value="1"
-                                class="size-4 rounded border-default-medium text-brand focus:ring-brand"
+                                class="size-4 border-brand/40 text-brand focus:ring-brand/30"
                                 @checked($filters['reach'])>
                             <span class="text-sm font-medium text-heading">Menjangkau lokasi pekerjaan</span>
                         </label>
@@ -122,18 +180,18 @@
                     <div class="flex flex-wrap gap-2">
                         <button type="button" data-job-location-toggle aria-controls="job-location-panel"
                             aria-expanded="{{ $pickerOpen ? 'true' : 'false' }}"
-                            class="inline-flex items-center gap-2 rounded-base border border-brand px-4 py-2.5 text-sm font-medium text-fg-brand shadow-xs hover:bg-brand-softer focus:outline-none focus:ring-4 focus:ring-brand-medium">
+                            class="inline-flex items-center gap-2 border border-brand/35 px-4 py-2.5 text-sm font-semibold text-hijau-gelap transition hover:bg-white/60 focus:outline-none focus:ring-4 focus:ring-brand/20">
                             <i class="fa-solid fa-map-pin" aria-hidden="true"></i> Pilih titik di peta
                         </button>
                         <button type="button" data-origin-device
-                            class="inline-flex items-center gap-2 rounded-base border border-default-medium bg-neutral-secondary-medium px-4 py-2.5 text-sm font-medium text-heading shadow-xs hover:bg-neutral-tertiary-medium focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                            class="inline-flex items-center gap-2 border border-brand/20 px-4 py-2.5 text-sm font-medium text-hijau-gelap transition hover:bg-white/60 focus:outline-none focus:ring-4 focus:ring-brand/20">
                             <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Pakai lokasi perangkat
                         </button>
                     </div>
                 </div>
 
                 <div id="job-location-panel"
-                    class="{{ $pickerOpen ? '' : 'hidden' }} rounded-base border border-default bg-neutral-primary p-4">
+                    class="{{ $pickerOpen ? '' : 'hidden' }} border border-brand/20 bg-white/40 p-4">
                     <x-location-picker
                         latitude-name="lat"
                         longitude-name="lng"
@@ -144,9 +202,9 @@
                         label="Titik Lokasi Pekerjaan (khusus Pekanbaru)"
                         help="Klik lokasi pekerjaan di peta. Tidak harus lokasi Anda, misalnya rumah keluarga yang ingin Anda pesankan tukang." />
 
-                    <div class="mt-4 flex flex-wrap justify-end gap-2 border-t border-default pt-4">
+                    <div class="mt-4 flex flex-wrap justify-end gap-2 border-t border-brand/20 pt-4">
                         <button type="submit" name="reach" value="1"
-                            class="inline-flex items-center gap-2 rounded-base bg-brand px-4 py-2.5 text-sm font-medium text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">
+                            class="inline-flex items-center gap-2 bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-medium focus:outline-none focus:ring-4 focus:ring-brand/25">
                             <i class="fa-solid fa-magnifying-glass-location" aria-hidden="true"></i> Cari tukang yang menjangkau titik ini
                         </button>
                     </div>
@@ -170,45 +228,42 @@
         @endif
 
         <div>
-            <div class="border-b border-default">
-                <ul id="worker-tabs" class="-mb-px flex flex-wrap text-center text-sm font-medium" data-tabs-toggle="#worker-tabs-content"
-                    data-tabs-active-classes="border-brand text-fg-brand"
-                    data-tabs-inactive-classes="border-transparent text-body hover:border-default-medium hover:text-heading"
+            <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <p class="text-base text-body">
+                    <span class="font-semibold text-heading">{{ $workers->total() }}</span> tukang siap membantu
+                </p>
+                <ul id="worker-tabs" class="inline-flex self-start border border-brand/30 text-sm font-medium"
+                    data-tabs-toggle="#worker-tabs-content"
+                    data-tabs-active-classes="bg-brand text-white"
+                    data-tabs-inactive-classes="bg-transparent text-hijau-gelap hover:bg-white/50"
                     role="tablist">
                     <li role="presentation">
                         <button id="list-tab" data-tabs-target="#list-panel" type="button" role="tab"
                             aria-controls="list-panel" aria-selected="{{ $tab === 'list' ? 'true' : 'false' }}"
-                            class="inline-flex items-center gap-2 rounded-t-base border-b-2 px-5 py-3">
+                            class="inline-flex items-center gap-2 border-e border-brand/30 px-5 py-3 transition {{ $tab === 'list' ? 'bg-brand text-white' : 'bg-transparent text-hijau-gelap hover:bg-white/50' }}">
                             <i class="fa-solid fa-list" aria-hidden="true"></i> Daftar
                         </button>
                     </li>
                     <li role="presentation">
                         <button id="map-tab" data-tabs-target="#map-panel" type="button" role="tab"
                             aria-controls="map-panel" aria-selected="{{ $tab === 'map' ? 'true' : 'false' }}"
-                            class="inline-flex items-center gap-2 rounded-t-base border-b-2 px-5 py-3">
-                            <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Peta
+                            class="inline-flex items-center gap-2 px-5 py-3 transition {{ $tab === 'map' ? 'bg-brand text-white' : 'bg-transparent text-hijau-gelap hover:bg-white/50' }}">
+                            <i class="fa-solid fa-location-dot" aria-hidden="true"></i> Peta
                         </button>
                     </li>
                 </ul>
             </div>
 
-            <div id="worker-tabs-content" class="pt-5">
+            <div id="worker-tabs-content">
                 <section id="list-panel" role="tabpanel" aria-labelledby="list-tab"
                     class="@if ($tab !== 'list') hidden @endif">
-                    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-                        <p class="text-sm text-body">
-                            Menampilkan <span class="font-semibold text-heading">{{ $workers->total() }}</span> tukang aktif
-                            yang cocok dengan filter.
-                        </p>
-                    </div>
-
                     @if ($workers->isEmpty())
                         <div class="rounded-base border border-default bg-neutral-primary-soft py-12">
                             <x-empty-state icon="fa-solid fa-magnifying-glass" title="Tukang tidak ditemukan"
                                 message="Coba ubah filter jenis tukang, kecamatan, pengalaman, atau verifikasi." />
                         </div>
                     @else
-                        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
                             @foreach ($workers as $worker)
                                 @php
                                     $selectedServiceDistrict = $filters['district']
@@ -218,33 +273,83 @@
                                         ? $selectedServiceDistrict?->pivot?->service_radius_km
                                         : $worker->districts->max(fn ($district) => $district->pivot->service_radius_km);
                                     $distanceKm = $distances[$worker->id] ?? null;
+                                    $latestPortfolio = $worker->latestPortfolio;
+                                    $workerPhoto =
+                                        photo_url($latestPortfolio?->photo ?? $worker->user->photo) ??
+                                        asset('images/demo/profiles/worker-01.jpg');
                                 @endphp
-                                <div class="flex flex-col gap-3">
-                                    <x-worker-card
-                                        :photo="$worker->user->photo"
-                                        :name="$worker->user->name"
-                                        :type="$worker->workerType->name"
-                                        :experience="$worker->experience_years ?? 0"
-                                        :district="$worker->districts->pluck('name')->join(', ') ?: '-'"
-                                        :rating="$worker->reviews_avg_rating ?? 0"
-                                        :badge="$worker->verified_at ? 'Terverifikasi' : null">
-                                        @if ($distanceKm !== null)
-                                            {{-- Tanpa titik lokasi tukang, jarak diukur ke pusat kecamatan layanan terdekat. --}}
-                                            {{ $worker->user->hasLocation() ? '' : '± ' }}{{ \App\Support\Haversine::format($distanceKm) }} dari lokasi pekerjaan{{ $serviceRadius !== null ? ' · jangkauan '.$serviceRadius.' km' : '' }}
-                                        @elseif ($serviceRadius !== null)
-                                            @if ($selectedServiceDistrict)
-                                                Jangkauan {{ $selectedServiceDistrict->name }}: {{ $serviceRadius }} km
-                                            @else
-                                                Jangkauan maksimum: {{ $serviceRadius }} km
-                                            @endif
-                                        @endif
-                                    </x-worker-card>
+                                <article class="group overflow-hidden border border-brand/35 transition hover:border-brand/70">
                                     <a href="{{ route('workers.show', $worker) }}"
                                         aria-label="Lihat profil {{ $worker->user->name }}"
-                                        class="inline-flex items-center justify-center gap-2 rounded-base border border-brand px-4 py-2.5 text-sm font-medium text-fg-brand hover:bg-brand hover:text-white focus:outline-none focus:ring-4 focus:ring-brand-medium">
-                                        Lihat Profil <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                        class="relative block aspect-[1.6/1] overflow-hidden bg-brand-softer focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/40">
+                                        <img src="{{ $workerPhoto }}"
+                                            alt="{{ $latestPortfolio?->title ?? 'Foto ' . $worker->user->name }}"
+                                            class="size-full object-cover transition duration-500 group-hover:scale-105">
+
+                                        @if ($worker->verified_at)
+                                            <span
+                                                class="absolute bottom-3 left-3 inline-flex items-center gap-2 border border-brand/20 bg-krem px-3 py-2 text-sm font-semibold text-hijau-gelap shadow-sm">
+                                                <i class="fa-solid fa-shield-halved text-brand" aria-hidden="true"></i>
+                                                Terverifikasi
+                                            </span>
+                                        @endif
                                     </a>
-                                </div>
+
+                                    <div class="p-4 sm:p-5">
+                                        <div class="flex flex-wrap items-center justify-between gap-3">
+                                            <p class="text-xs font-bold uppercase tracking-wide text-brand">
+                                                {{ $worker->workerType->name }}
+                                            </p>
+
+                                            @if ($worker->reviews_count > 0)
+                                                <p class="inline-flex items-center gap-1.5 text-sm font-semibold text-hijau-gelap"
+                                                    aria-label="Rating {{ number_format((float) $worker->reviews_avg_rating, 1) }} dari 5, {{ $worker->reviews_count }} ulasan">
+                                                    <i class="fa-solid fa-star text-brand" aria-hidden="true"></i>
+                                                    {{ number_format((float) $worker->reviews_avg_rating, 1) }}
+                                                    <span class="font-normal text-neutral-500">({{ $worker->reviews_count }})</span>
+                                                </p>
+                                            @else
+                                                <p class="text-sm text-neutral-500">Belum ada ulasan</p>
+                                            @endif
+                                        </div>
+
+                                        <h2 class="mt-4 font-raleway text-xl font-bold text-hijau-gelap sm:text-2xl">
+                                            <a href="{{ route('workers.show', $worker) }}"
+                                                class="rounded-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/40">
+                                                {{ $worker->user->name }}
+                                            </a>
+                                        </h2>
+
+                                        <p class="mt-2 text-sm text-neutral-600">
+                                            {{ $worker->experience_years ?? 0 }} tahun pengalaman
+                                            <span class="px-1 text-neutral-400" aria-hidden="true">&middot;</span>
+                                            {{ $worker->districts->pluck('name')->join(', ') ?: '-' }}
+                                        </p>
+
+                                        @if ($distanceKm !== null)
+                                            <p class="mt-1 text-xs text-neutral-500">
+                                                {{ $worker->user->hasLocation() ? '' : '± ' }}{{ \App\Support\Haversine::format($distanceKm) }}
+                                                dari lokasi pekerjaan{{ $serviceRadius !== null ? ' · jangkauan '.$serviceRadius.' km' : '' }}
+                                            </p>
+                                        @elseif ($serviceRadius !== null)
+                                            <p class="mt-1 text-xs text-neutral-500">
+                                                @if ($selectedServiceDistrict)
+                                                    Jangkauan {{ $selectedServiceDistrict->name }}: {{ $serviceRadius }} km
+                                                @else
+                                                    Jangkauan maksimum: {{ $serviceRadius }} km
+                                                @endif
+                                            </p>
+                                        @endif
+
+                                        <a href="{{ route('workers.show', $worker) }}"
+                                            class="mt-5 flex items-center justify-between gap-4 border-t border-neutral-300 pt-4 text-sm font-medium text-neutral-700 transition hover:text-brand">
+                                            <span class="line-clamp-1">
+                                                {{ $latestPortfolio?->title ?? ($worker->description ?? 'Lihat profil tukang') }}
+                                            </span>
+                                            <i class="fa-solid fa-arrow-right shrink-0" aria-hidden="true"></i>
+                                        </a>
+                                    </div>
+                                </article>
                             @endforeach
                         </div>
 
@@ -283,6 +388,10 @@
             </div>
         </div>
     </div>
+@endsection
+
+@section('footer')
+    @include('partials.brand-footer')
 @endsection
 
 @push('scripts')
