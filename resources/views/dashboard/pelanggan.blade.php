@@ -1,146 +1,117 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard Pelanggan')
+@section('title', 'Beranda pelanggan')
+@section('main-class', 'flex-1 bg-krem')
+@include('partials.customer-navbar-sections')
 
-@section('sidebar')
-    @include('partials.sidebar')
+@section('footer')
+    @include('partials.brand-footer')
 @endsection
 
-@php
-    /** @var list<array{label: string, value: string, hint: string, icon: string, iconClass: string}> $statCards */
-    $statCards = [
-        ['label' => 'Pesanan Aktif', 'value' => number_format($activeOrders), 'hint' => 'Menunggu s.d. diproses', 'icon' => 'fa-solid fa-person-digging', 'iconClass' => 'bg-brand-softer text-fg-brand'],
-        ['label' => 'Pesanan Selesai', 'value' => number_format($completedOrders), 'hint' => 'Sepanjang waktu', 'icon' => 'fa-solid fa-flag-checkered', 'iconClass' => 'bg-success-soft text-fg-success'],
-        ['label' => 'Total Dibayar', 'value' => rupiah($totalPaid), 'hint' => 'Sudah dikonfirmasi tukang', 'icon' => 'fa-solid fa-wallet', 'iconClass' => 'bg-neutral-tertiary text-heading'],
-        ['label' => 'Tukang Aktif', 'value' => number_format($totalWorkers), 'hint' => 'Siap menerima pesanan', 'icon' => 'fa-solid fa-helmet-safety', 'iconClass' => 'bg-warning-soft text-fg-warning'],
-    ];
-
-    /** @var list<array{show: bool, text: string, icon: string}> $actions */
-    $actions = [
-        ['show' => $offersToApproveCount > 0, 'text' => number_format($offersToApproveCount).' penawaran menunggu persetujuan Anda', 'icon' => 'fa-solid fa-file-invoice-dollar'],
-        ['show' => $changesToAnswerCount > 0, 'text' => number_format($changesToAnswerCount).' permintaan perubahan biaya menunggu tanggapan Anda', 'icon' => 'fa-solid fa-code-compare'],
-        ['show' => $reviewsToGiveCount > 0, 'text' => number_format($reviewsToGiveCount).' pesanan selesai belum Anda ulas', 'icon' => 'fa-solid fa-star'],
-    ];
-    $visibleActions = array_values(array_filter($actions, fn (array $action): bool => $action['show']));
-@endphp
-
 @section('content')
-    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-            <h1 class="text-2xl font-semibold text-heading">Halo, {{ auth()->user()->name }}</h1>
-            <p class="text-body">Ringkasan pesanan dan pembayaran Anda.</p>
-        </div>
-        <a href="{{ route('workers.index') }}"
-            class="inline-flex items-center justify-center gap-2 rounded-base bg-brand px-4 py-2.5 text-sm font-medium text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">
-            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Cari Tukang
-        </a>
-    </div>
+    @php
+        $customerName = explode(' ', trim(auth()->user()->name), 2)[0];
+    @endphp
 
-    <div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        @foreach ($statCards as $card)
-            <div class="flex items-center justify-between gap-3 rounded-base border border-default bg-neutral-primary-soft p-4 shadow-xs sm:p-6">
-                <div class="min-w-0">
-                    <p class="text-sm font-medium text-body">{{ $card['label'] }}</p>
-                    <p class="truncate text-2xl font-bold text-heading sm:text-3xl">{{ $card['value'] }}</p>
-                    <p class="text-xs text-body">{{ $card['hint'] }}</p>
-                </div>
-                <span class="flex size-12 shrink-0 items-center justify-center rounded-base {{ $card['iconClass'] }}">
-                    <i class="{{ $card['icon'] }} text-xl" aria-hidden="true"></i>
-                </span>
-            </div>
-        @endforeach
-    </div>
-
-    <div class="mb-6 grid gap-4 xl:grid-cols-3">
-        {{-- Pesanan saya --}}
-        <section id="pesanan" class="scroll-mt-20 overflow-hidden rounded-base border border-default bg-neutral-primary-soft shadow-xs xl:col-span-2">
-            <div class="flex items-center justify-between gap-3 p-4 sm:px-6">
-                <h2 class="text-lg font-semibold text-heading">Pesanan Saya</h2>
-                <span class="text-sm text-body">{{ number_format($myOrders->total()) }} pesanan</span>
+    <div class="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        <section>
+            <div class="flex items-start justify-between gap-4 text-sm text-neutral-500">
+                <p>Semua kebutuhanmu ada di sini</p>
+                <time datetime="{{ now()->toDateString() }}" class="shrink-0">
+                    {{ now()->locale('id')->translatedFormat('j F Y') }}
+                </time>
             </div>
 
-            @if ($myOrders->isEmpty())
-                <div class="border-t border-default p-6">
-                    <x-empty-state icon="fa-solid fa-clipboard-list" title="Belum ada pesanan"
-                        message="Cari tukang sesuai kebutuhan Anda, lalu ajukan pekerjaan dari profil tukang.">
-                        <a href="{{ route('workers.index') }}" class="text-sm font-medium text-fg-brand hover:underline">Cari Tukang</a>
-                    </x-empty-state>
+            <div class="mt-6 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <p class="text-sm font-medium text-neutral-600">Apa yang ingin kamu perbaiki hari ini?</p>
+                    <h1 class="mt-2 font-raleway text-3xl font-extrabold tracking-tight text-hijau-gelap sm:text-4xl">
+                        Selamat datang, {{ $customerName }}.
+                    </h1>
+                    <p class="mt-3 max-w-2xl text-base leading-relaxed text-neutral-600">
+                        Kami bantu kamu melihat pekerjaan dan menemukan tukang dengan lebih mudah.
+                    </p>
                 </div>
-            @else
-                <ul role="list" class="divide-y divide-default border-t border-default">
-                    @foreach ($myOrders as $order)
-                        <li>
-                            <a href="{{ route('orders.show', $order) }}" class="flex items-start justify-between gap-4 px-4 py-3 hover:bg-neutral-secondary-soft sm:px-6">
-                                <div class="min-w-0">
-                                    <p class="truncate font-medium text-heading">{{ $order->title }}</p>
-                                    <p class="truncate text-sm text-body">
-                                        {{ $order->worker?->user?->name }}
-                                        @if ($order->worker?->workerType)
-                                            &middot; {{ $order->worker->workerType->name }}
-                                        @endif
-                                        &middot; {{ $order->created_at?->format('d M Y') }}
-                                    </p>
-                                </div>
-                                <div class="flex shrink-0 flex-col items-end gap-1">
-                                    <x-status-badge :status="$order->status" class="text-xs" />
-                                    @if ($order->agreed_price !== null)
-                                        <span class="text-xs font-medium text-heading">{{ rupiah($order->agreed_price) }}</span>
-                                    @endif
-                                </div>
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-
-                @if ($myOrders->hasPages())
-                    <div class="border-t border-default p-4">
-                        {{ $myOrders->fragment('pesanan')->onEachSide(1)->links() }}
-                    </div>
-                @endif
-            @endif
-        </section>
-
-        {{-- Perlu tindakan --}}
-        <section class="rounded-base border border-default bg-neutral-primary-soft p-4 shadow-xs sm:p-6">
-            <h2 class="mb-3 text-lg font-semibold text-heading">Perlu Tindakan</h2>
-            @if ($visibleActions === [])
-                <p class="flex items-center gap-2 text-sm text-body">
-                    <i class="fa-solid fa-circle-check text-fg-success" aria-hidden="true"></i> Tidak ada yang menunggu Anda saat ini.
-                </p>
-            @else
-                <ul class="flex flex-col gap-3">
-                    @foreach ($visibleActions as $action)
-                        <li>
-                            <a href="#pesanan" class="flex items-start gap-3 rounded-base bg-warning-soft p-3 text-sm text-fg-warning hover:opacity-90">
-                                <i class="{{ $action['icon'] }} mt-0.5 shrink-0" aria-hidden="true"></i>
-                                <span>{{ $action['text'] }}</span>
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
-        </section>
-    </div>
-
-    {{-- Jenis layanan --}}
-    <section class="rounded-base border border-default bg-neutral-primary-soft p-4 shadow-xs sm:p-6">
-        <h2 class="mb-4 text-lg font-semibold text-heading">Jenis Layanan</h2>
-
-        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            @forelse ($workerTypes as $workerType)
-                <a href="{{ route('workers.index', ['type' => $workerType->id]) }}" class="rounded-base border border-default bg-neutral-primary p-4 hover:border-brand">
-                    <h3 class="font-semibold text-heading">{{ $workerType->name }}</h3>
-                    <p class="mt-1 line-clamp-3 text-sm text-body">{{ $workerType->description ?? 'Belum ada deskripsi.' }}</p>
+                <a href="{{ route('workers.index') }}"
+                    class="ui-btn ui-btn-primary shrink-0">
+                    Cari tukang
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
                 </a>
-            @empty
-                <p class="text-sm text-body">Belum ada jenis layanan.</p>
-            @endforelse
-        </div>
-
-        @if ($workerTypes->hasPages())
-            <div class="mt-6 border-t border-default pt-4">
-                {{ $workerTypes->links() }}
             </div>
-        @endif
-    </section>
+        </section>
+
+        <section aria-label="Ringkasan pesanan">
+            <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+                @foreach ([
+                    ['label' => 'Menunggu respons', 'value' => $waitingResponseCount],
+                    ['label' => 'Perlu kesepakatan', 'value' => $needsAgreementCount],
+                    ['label' => 'Pekerjaan aktif', 'value' => $activeOrders],
+                    ['label' => 'Selesai', 'value' => $completedOrders],
+                ] as $stat)
+                    <div class="border border-brand/20 bg-white/50 p-4 sm:p-5">
+                        <dt class="text-sm text-neutral-600">{{ $stat['label'] }}</dt>
+                        <dd class="mt-3 font-raleway text-3xl font-bold text-hijau-gelap">{{ number_format($stat['value']) }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+        </section>
+
+        <section class="grid gap-5 border border-brand bg-brand p-5 text-white sm:grid-cols-[1fr_auto] sm:items-center sm:p-7">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-[0.16em] text-white/70">Langkah berikutnya</p>
+                <p class="mt-4 max-w-3xl text-sm leading-relaxed text-white/95">
+                    @if ($nextActionOrder)
+                        @if ($nextActionType === 'offer')
+                            Penawaran untuk {{ $nextActionOrder->title }} sudah tersedia. Tinjau rinciannya sebelum menyepakati.
+                        @elseif ($nextActionType === 'change')
+                            Ada permintaan pekerjaan tambahan untuk {{ $nextActionOrder->title }}. Tinjau sebelum menyetujui.
+                        @else
+                            Pekerjaan {{ $nextActionOrder->title }} sudah selesai. Bagikan pengalamanmu melalui ulasan.
+                        @endif
+                    @else
+                        Semua pesananmu aman. Cari tukang tepercaya saat ada kebutuhan berikutnya.
+                    @endif
+                </p>
+            </div>
+            <div class="flex flex-col gap-3 sm:min-w-60">
+                <h2 class="font-raleway text-xl font-bold">
+                    {{ $nextActionOrder ? 'Ada yang perlu kamu lihat' : 'Siap untuk pekerjaan berikutnya?' }}
+                </h2>
+                <a href="{{ $nextActionOrder ? route('orders.show', $nextActionOrder) : route('workers.index') }}"
+                    class="inline-flex min-h-12 items-center justify-between gap-4 bg-krem px-5 py-3 text-sm font-bold text-hijau-gelap transition hover:bg-white focus:outline-none focus:ring-4 focus:ring-white/40">
+                    {{ $nextActionOrder ? 'Buka rincian pekerjaan' : 'Cari tukang' }}
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+        </section>
+
+        <section>
+            <div class="mb-4 flex items-center justify-between gap-4">
+                <h2 class="font-raleway text-xl font-bold text-hijau-gelap">Pekerjaan terbaru</h2>
+                <a href="{{ route('pelanggan.orders.index') }}"
+                    class="shrink-0 text-sm font-semibold text-hijau-gelap underline decoration-brand/40 underline-offset-4 transition hover:text-brand">
+                    Lihat semua
+                </a>
+            </div>
+
+            @if ($recentOrders->isEmpty())
+                <div class="border border-brand/20 bg-white/50 p-5 sm:p-6">
+                    <h3 class="font-raleway text-lg font-bold text-hijau-gelap">Belum ada pekerjaan</h3>
+                    <p class="mt-2 max-w-xl text-sm leading-relaxed text-neutral-600">
+                        Cari tukang sesuai kebutuhanmu, lalu ajukan pekerjaan dari halaman profil mereka.
+                    </p>
+                    <a href="{{ route('workers.index') }}"
+                        class="ui-btn ui-btn-outline mt-5">
+                        Cari tukang <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+            @else
+                <ul role="list" class="flex flex-col gap-4">
+                    @foreach ($recentOrders as $order)
+                        @include('orders.partials.customer-card', ['order' => $order, 'position' => $loop->iteration])
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+    </div>
 @endsection

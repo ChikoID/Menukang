@@ -4,7 +4,7 @@
 @php
     $baseClass = 'flex h-10 items-center justify-center border border-brand/25 text-sm font-medium transition focus:outline-none focus-visible:z-10 focus-visible:ring-4 focus-visible:ring-brand/20';
     $linkClass = $baseClass . ' bg-krem text-hijau-gelap hover:bg-white/70 hover:text-brand';
-    $disabledClass = $baseClass . ' cursor-not-allowed bg-brand-softer text-neutral-500';
+    $disabledClass = $baseClass . ' cursor-not-allowed bg-krem text-neutral-500';
     $activeClass = $baseClass . ' border-brand bg-brand text-white';
 @endphp
 

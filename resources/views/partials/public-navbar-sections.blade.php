@@ -32,7 +32,7 @@
         <i class="fa-solid fa-location-dot text-neutral-700" aria-hidden="true"></i>
         Pekanbaru
     </span>
-    <span class="hidden h-5 w-px shrink-0 bg-neutral-300 md:block" aria-hidden="true"></span>
+    <span class="hidden h-5 w-px shrink-0 bg-brand/20 md:block" aria-hidden="true"></span>
 
     @guest
         <a href="{{ route('login') }}"
@@ -40,7 +40,7 @@
             Masuk
         </a>
         <a href="{{ route('register') }}"
-            class="inline-flex items-center justify-center gap-3 whitespace-nowrap bg-brand px-5 py-3 text-sm font-bold text-white transition hover:bg-brand-medium">
+            class="ui-btn ui-btn-primary whitespace-nowrap">
             Daftar
             <x-lucide-arrow-right class="h-4 w-4" />
         </a>

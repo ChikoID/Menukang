@@ -4,16 +4,16 @@
     'message' => 'Data yang kamu cari belum tersedia.',
 ])
 
-<div {{ $attributes->merge(['class' => 'flex flex-col items-center justify-center px-6 py-4 text-center']) }}>
-    <div class="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-brand-softer">
-        <i class="{{ $icon }} text-3xl text-brand" aria-hidden="true"></i>
+<div {{ $attributes->merge(['class' => 'flex flex-col items-center justify-center px-6 py-6 text-center']) }}>
+    <div class="mb-5 flex size-14 items-center justify-center border border-brand/20 bg-brand/5 text-brand">
+        <i class="{{ $icon }} text-2xl" aria-hidden="true"></i>
     </div>
 
-    <h3 class="mb-2 text-xl font-bold text-heading font-raleway">
+    <h3 class="mb-2 font-raleway text-lg font-bold text-hijau-gelap">
         {{ $title }}
     </h3>
 
-    <p class="max-w-md text-sm leading-relaxed text-body font-open-sans">
+    <p class="max-w-md text-sm leading-relaxed text-neutral-600">
         {{ $message }}
     </p>
 
@@ -22,5 +22,4 @@
             {{ $slot }}
         </div>
     @endif
-
 </div>

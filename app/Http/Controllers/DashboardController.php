@@ -50,38 +50,43 @@ class DashboardController extends Controller
             ->pluck('total', 'role');
 
         $statusCounts = $this->statusCounts(Order::query());
-        $unconfirmedPayments = Payment::query()->whereNull('confirmed_at');
+        $paymentTotals = $this->paymentTotals(Payment::query());
+        $reviewTotals = Review::query()->toBase()->selectRaw('count(*) as total, avg(rating) as average')->first();
+        $activeWorkerTotals = Worker::query()->active()->toBase()
+            ->selectRaw('count(*) as total, count(verified_at) as verified')
+            ->first();
 
         return view('dashboard.admin', [
             'totalUsers' => (int) $userCountsByRole->sum(),
             'totalTukang' => (int) $userCountsByRole->get('tukang', 0),
             'totalPelanggan' => (int) $userCountsByRole->get('pelanggan', 0),
             'totalWorkerTypes' => WorkerType::query()->count(),
-            'activeWorkers' => Worker::query()->active()->count(),
-            'verifiedWorkers' => Worker::query()->active()->verified()->count(),
+            'activeWorkers' => (int) $activeWorkerTotals->total,
+            'verifiedWorkers' => (int) $activeWorkerTotals->verified,
 
             'statusCounts' => $statusCounts,
             'totalOrders' => (int) $statusCounts->sum(),
             'activeOrders' => $this->sumStatuses($statusCounts, self::ACTIVE_STATUSES),
             'completedOrders' => (int) $statusCounts->get(OrderStatus::Completed->value, 0),
-            'confirmedRevenue' => (int) Payment::query()->whereNotNull('confirmed_at')->sum('amount'),
+            'confirmedRevenue' => $paymentTotals['confirmedAmount'],
             'agreedValue' => (int) Order::query()->whereIn('status', [OrderStatus::Agreed, OrderStatus::Processing, OrderStatus::Completed])->sum('agreed_price'),
 
-            'unconfirmedPaymentCount' => (clone $unconfirmedPayments)->count(),
-            'unconfirmedPaymentAmount' => (int) (clone $unconfirmedPayments)->sum('amount'),
+            'unconfirmedPaymentCount' => $paymentTotals['unconfirmedCount'],
+            'unconfirmedPaymentAmount' => $paymentTotals['unconfirmedAmount'],
             'pendingChangeCount' => ChangeRequest::query()->where('status', ChangeRequest::PENDING)->count(),
-            'reviewCount' => Review::query()->count(),
-            'averageRating' => (float) Review::query()->avg('rating'),
+            'reviewCount' => (int) $reviewTotals->total,
+            'averageRating' => (float) $reviewTotals->average,
 
             'latestOrders' => Order::query()
                 ->with(['customer:id,name', 'worker.user:id,name'])
                 ->latest()
-                ->limit(6)
+                ->limit(4)
                 ->get(),
             'latestUsers' => User::query()
                 ->latest()
-                ->paginate(5, ['id', 'name', 'email', 'role', 'created_at'], 'users_page')
-                ->withQueryString(),
+                ->orderByDesc('id')
+                ->limit(3)
+                ->get(['id', 'name', 'email', 'role', 'created_at']),
         ]);
     }
 
@@ -100,7 +105,9 @@ class DashboardController extends Controller
 
         $orders = Order::query()->where('worker_id', $worker->id);
         $statusCounts = $this->statusCounts(clone $orders);
-        $workerPayments = Payment::query()->whereHas('order', fn (Builder $order) => $order->where('worker_id', $worker->id));
+        $paymentTotals = $this->paymentTotals(
+            Payment::query()->whereHas('order', fn (Builder $order) => $order->where('worker_id', $worker->id)),
+        );
 
         return view('dashboard.tukang', [
             'worker' => $worker,
@@ -108,11 +115,11 @@ class DashboardController extends Controller
             'newRequests' => (int) $statusCounts->get(OrderStatus::Pending->value, 0),
             'activeJobs' => $this->sumStatuses($statusCounts, [OrderStatus::Approved, OrderStatus::Agreed, OrderStatus::Processing]),
             'completedJobs' => (int) $statusCounts->get(OrderStatus::Completed->value, 0),
-            'earnings' => (int) (clone $workerPayments)->whereNotNull('confirmed_at')->sum('amount'),
+            'earnings' => $paymentTotals['confirmedAmount'],
 
             'needOfferCount' => (clone $orders)->whereIn('status', [OrderStatus::Pending, OrderStatus::Approved])->whereDoesntHave('offer')->count(),
-            'unconfirmedPaymentCount' => (clone $workerPayments)->whereNull('confirmed_at')->count(),
-            'unconfirmedPaymentAmount' => (int) (clone $workerPayments)->whereNull('confirmed_at')->sum('amount'),
+            'unconfirmedPaymentCount' => $paymentTotals['unconfirmedCount'],
+            'unconfirmedPaymentAmount' => $paymentTotals['unconfirmedAmount'],
             'readyToStartCount' => (int) $statusCounts->get(OrderStatus::Agreed->value, 0),
 
             'recentOrders' => (clone $orders)
@@ -128,37 +135,51 @@ class DashboardController extends Controller
         $customer = $request->user();
         $orders = Order::query()->where('customer_id', $customer->id);
         $statusCounts = $this->statusCounts(clone $orders);
+        $offersToApprove = (clone $orders)
+            ->where('status', OrderStatus::Approved)
+            ->whereHas('offer', fn (Builder $offer) => $offer->whereNull('approved_at'));
+        $nextActionOrder = (clone $offersToApprove)
+            ->with(['worker.workerType:id,name'])
+            ->latest()
+            ->orderByDesc('id')
+            ->first();
+        $nextActionType = $nextActionOrder === null ? null : 'offer';
+
+        if ($nextActionOrder === null) {
+            $nextActionOrder = (clone $orders)
+                ->whereHas('changeRequests', fn (Builder $changeRequest) => $changeRequest->where('status', ChangeRequest::PENDING))
+                ->with(['worker.workerType:id,name'])
+                ->latest()
+                ->orderByDesc('id')
+                ->first();
+            $nextActionType = $nextActionOrder === null ? null : 'change';
+        }
+
+        if ($nextActionOrder === null) {
+            $nextActionOrder = (clone $orders)
+                ->where('status', OrderStatus::Completed)
+                ->whereDoesntHave('review')
+                ->with(['worker.workerType:id,name'])
+                ->latest()
+                ->orderByDesc('id')
+                ->first();
+            $nextActionType = $nextActionOrder === null ? null : 'review';
+        }
 
         return view('dashboard.pelanggan', [
             'statusCounts' => $statusCounts,
-            'activeOrders' => $this->sumStatuses($statusCounts, self::ACTIVE_STATUSES),
+            'waitingResponseCount' => (int) $statusCounts->get(OrderStatus::Pending->value, 0),
+            'needsAgreementCount' => (clone $offersToApprove)->count(),
+            'activeOrders' => $this->sumStatuses($statusCounts, [OrderStatus::Agreed, OrderStatus::Processing]),
             'completedOrders' => (int) $statusCounts->get(OrderStatus::Completed->value, 0),
-            'totalPaid' => (int) Payment::query()
-                ->whereNotNull('confirmed_at')
-                ->whereHas('order', fn (Builder $order) => $order->where('customer_id', $customer->id))
-                ->sum('amount'),
-
-            'offersToApproveCount' => (clone $orders)
-                ->where('status', OrderStatus::Approved)
-                ->whereHas('offer', fn (Builder $offer) => $offer->whereNull('approved_at'))
-                ->count(),
-            'changesToAnswerCount' => ChangeRequest::query()
-                ->where('status', ChangeRequest::PENDING)
-                ->whereHas('order', fn (Builder $order) => $order->where('customer_id', $customer->id))
-                ->count(),
-            'reviewsToGiveCount' => (clone $orders)->where('status', OrderStatus::Completed)->whereDoesntHave('review')->count(),
-
-            'myOrders' => (clone $orders)
-                ->with(['worker.user:id,name', 'worker.workerType:id,name'])
+            'nextActionOrder' => $nextActionOrder,
+            'nextActionType' => $nextActionType,
+            'recentOrders' => (clone $orders)
+                ->with(['worker.user:id,name', 'worker.workerType:id,name', 'district:id,name', 'offer.items'])
                 ->latest()
-                ->paginate(5, ['*'], 'orders_page')
-                ->withQueryString(),
-
-            'totalWorkers' => Worker::query()->active()->count(),
-            'workerTypes' => WorkerType::query()
-                ->orderBy('name')
-                ->paginate(6, ['id', 'name', 'description'])
-                ->withQueryString(),
+                ->orderByDesc('id')
+                ->limit(2)
+                ->get(),
         ]);
     }
 
@@ -175,6 +196,27 @@ class DashboardController extends Controller
             ->groupBy('status')
             ->pluck('total', 'status')
             ->map(fn ($total): int => (int) $total);
+    }
+
+    /**
+     * Confirmed and unconfirmed payment totals for the given query, in a single aggregate query.
+     *
+     * @param  Builder<Payment>  $payments
+     * @return array{confirmedAmount: int, unconfirmedCount: int, unconfirmedAmount: int}
+     */
+    private function paymentTotals(Builder $payments): array
+    {
+        $totals = $payments->toBase()
+            ->selectRaw('coalesce(sum(case when confirmed_at is not null then amount else 0 end), 0) as confirmed_amount')
+            ->selectRaw('count(*) - count(confirmed_at) as unconfirmed_count')
+            ->selectRaw('coalesce(sum(case when confirmed_at is null then amount else 0 end), 0) as unconfirmed_amount')
+            ->first();
+
+        return [
+            'confirmedAmount' => (int) $totals->confirmed_amount,
+            'unconfirmedCount' => (int) $totals->unconfirmed_count,
+            'unconfirmedAmount' => (int) $totals->unconfirmed_amount,
+        ];
     }
 
     /**

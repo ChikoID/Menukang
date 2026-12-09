@@ -7,17 +7,18 @@
 @endsection
 
 @section('content')
-    <div class="mb-4">
+    <div class="mb-6">
         <nav class="mb-2 flex" aria-label="Breadcrumb">
-            <ol class="inline-flex items-center gap-1.5 text-sm font-medium text-body">
-                <li><a href="{{ route('admin.dashboard') }}" class="inline-flex items-center gap-1.5 hover:text-fg-brand"><i class="fa-solid fa-house text-xs" aria-hidden="true"></i> Dashboard</a></li>
-                <li aria-hidden="true"><i class="fa-solid fa-chevron-right text-2xs"></i></li>
-                <li><a href="{{ route('admin.worker-types.index') }}" class="hover:text-fg-brand">Jenis Tukang</a></li>
-                <li aria-hidden="true"><i class="fa-solid fa-chevron-right text-2xs"></i></li>
-                <li class="text-heading" aria-current="page">Tambah</li>
+            <ol class="inline-flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-neutral-500">
+                <li><a href="{{ route('admin.dashboard') }}" class="transition hover:text-brand">Dashboard</a></li>
+                <li aria-hidden="true">/</li>
+                <li><a href="{{ route('admin.worker-types.index') }}" class="hover:text-brand">Jenis Tukang</a></li>
+                <li aria-hidden="true">/</li>
+                <li class="text-hijau-gelap" aria-current="page">Tambah</li>
             </ol>
         </nav>
-        <h1 class="text-xl font-semibold text-heading sm:text-2xl">Tambah Jenis Tukang</h1>
+        <h1 class="font-raleway text-3xl font-extrabold tracking-tight text-hijau-gelap sm:text-4xl">Tambah Jenis Tukang</h1>
+            <p class="mt-2 max-w-3xl text-sm leading-relaxed text-neutral-600 sm:text-base">Tambahkan kategori keahlian baru.</p>
     </div>
 
     <form method="POST" action="{{ route('admin.worker-types.store') }}">

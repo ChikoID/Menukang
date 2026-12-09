@@ -1,11 +1,14 @@
 @import "tailwindcss";
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source "../../node_modules/flowbite";
 
 @import "flowbite/src/themes/default";
 @plugin "flowbite/plugin";
+
+/* Sembunyikan elemen Alpine (x-cloak) sampai Alpine selesai memprosesnya. */
+[x-cloak] {
+    display: none !important;
+}
 
 @theme {
     --color-fg-brand-subtle: #174c3c;
@@ -36,33 +39,71 @@
     h6 {
         font-family: var(--font-raleway);
     }
+
+    /* Gaya Menukang bersudut siku: kontrol form tidak membulat (kecuali radio). */
+    input:not([type="radio"]),
+    select,
+    textarea {
+        border-radius: 0;
+    }
 }
 
+/*
+ * Kelas dasar tampilan Menukang (krem–hijau). Dipakai di semua halaman supaya bentuk,
+ * border, spacing, dan ukuran font konsisten. Kelas utilitas Tailwind tetap bisa ditambahkan
+ * untuk penyesuaian per elemen (mis. "ui-btn ui-btn-primary w-full", "ui-input ps-10").
+ */
 @layer components {
-    .order-page section.rounded-base.bg-neutral-primary-soft,
-    .order-page header.rounded-base.bg-neutral-primary-soft {
-        @apply rounded-none bg-white/50 shadow-none;
+    /* Tipografi */
+    .ui-eyebrow {
+        @apply text-xs font-bold uppercase tracking-[0.16em] text-brand;
     }
 
-    .order-page section.rounded-base.bg-neutral-primary-soft.border-default,
-    .order-page header.rounded-base.bg-neutral-primary-soft.border-default {
-        @apply border-brand/20;
+    .ui-title {
+        @apply font-raleway text-3xl font-extrabold leading-tight tracking-tight text-hijau-gelap sm:text-4xl;
     }
 
-    .order-page figure.rounded-base,
-    .order-page li.rounded-base {
-        @apply rounded-none border-brand/20 bg-white/50;
+    .ui-lead {
+        @apply max-w-3xl text-sm leading-relaxed text-neutral-600 sm:text-base;
     }
 
-    .order-page a.rounded-base,
-    .order-page button.rounded-base {
-        @apply rounded-none;
+    .ui-heading {
+        @apply font-raleway text-xl font-bold text-hijau-gelap;
     }
 
-    .order-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-    .order-page select,
-    .order-page textarea {
-        border-radius: 0;
+    /* Panel / kartu */
+    .ui-panel {
+        @apply border border-brand/20 bg-white/50;
+    }
+
+    /* Form */
+    .ui-label {
+        @apply mb-2 block text-sm font-semibold text-hijau-gelap;
+    }
+
+    .ui-input {
+        @apply block min-h-12 w-full border border-brand/25 bg-white px-4 py-3 text-base text-hijau-gelap transition placeholder:text-neutral-500 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 disabled:cursor-not-allowed disabled:bg-brand/5 disabled:text-neutral-500;
+    }
+
+    .ui-input-error {
+        @apply border-red-700/60 bg-red-500/5 placeholder:text-red-800 focus:border-red-700 focus:ring-red-700/10;
+    }
+
+    /* Tombol */
+    .ui-btn {
+        @apply inline-flex min-h-12 items-center justify-center gap-2 px-5 py-3 text-sm font-bold transition focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .ui-btn-primary {
+        @apply bg-brand text-white hover:bg-brand-medium focus:ring-brand/20;
+    }
+
+    .ui-btn-outline {
+        @apply border border-brand text-hijau-gelap hover:bg-brand/5 focus:ring-brand/20;
+    }
+
+    .ui-btn-danger {
+        @apply border border-red-700/40 text-red-800 hover:bg-red-500/5 focus:ring-red-700/10;
     }
 }
 

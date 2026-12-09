@@ -37,7 +37,7 @@
         <i class="fa-solid fa-location-dot text-neutral-700" aria-hidden="true"></i>
         Pekanbaru
     </span>
-    <span class="hidden h-5 w-px shrink-0 bg-neutral-300 md:block" aria-hidden="true"></span>
+    <span class="hidden h-5 w-px shrink-0 bg-brand/20 md:block" aria-hidden="true"></span>
 
     @guest
         <a href="{{ route('login') }}"
@@ -45,7 +45,7 @@
             Masuk
         </a>
         <a href="{{ route('register') }}"
-            class="inline-flex items-center justify-center gap-3 whitespace-nowrap bg-brand px-5 py-3 text-sm font-bold text-white transition hover:bg-brand-medium">
+            class="ui-btn ui-btn-primary">
             Daftar
             <x-lucide-arrow-right class="h-4 w-4" />
         </a>
@@ -55,9 +55,21 @@
 {{-- Leaflet (JS + CSS) dimuat dari npm lewat resources/js/app.js. --}}
 
 @section('content')
-    <div class="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+    @php
+        $pickerOpen = $filters['lat'] !== '' && $filters['loc'] === 'map';
+    @endphp
+
+    <div class="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-12 lg:px-8"
+        x-data="workerSearch(@js([
+            'tab' => $tab,
+            'pickerOpen' => $pickerOpen,
+            'source' => $filters['lat'] !== '' ? $filters['loc'] : '',
+            'reach' => (bool) $filters['reach'],
+            'workers' => $mapWorkers,
+            'origin' => $origin,
+        ]))">
         <header class="flex flex-col gap-4">
-            <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-brand">
+            <p class="text-xs font-bold uppercase tracking-[0.16em] text-brand">
                 Direktori <span class="px-2 text-brand/40">/</span> Mitra lokal Pekanbaru
             </p>
             <h1 class="max-w-5xl font-raleway text-4xl font-extrabold leading-[1.05] tracking-tight text-hijau-gelap sm:text-6xl lg:text-7xl">
@@ -71,9 +83,9 @@
 
         <form method="GET" action="{{ route('workers.index') }}"
             class="border border-brand/30 bg-white/50 p-4 sm:p-5">
-            <input id="active-worker-tab" type="hidden" name="tab" value="{{ $tab }}">
+            <input type="hidden" name="tab" value="{{ $tab }}" :value="tab">
             <div class="mb-4 border-b border-brand/20 pb-4">
-                <h2 class="font-raleway text-lg font-bold text-hijau-gelap sm:text-xl">Filter tukang</h2>
+                <h2 class="font-raleway text-xl font-bold text-hijau-gelap sm:text-xl">Filter tukang</h2>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -89,7 +101,7 @@
                         @endforeach
                     </select>
                     @error('type')
-                        <p class="mt-1 text-sm text-fg-danger-strong">{{ $message }}</p>
+                        <p class="mt-1 text-sm text-red-800">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -105,7 +117,7 @@
                         @endforeach
                     </select>
                     @error('district')
-                        <p class="mt-1 text-sm text-fg-danger-strong">{{ $message }}</p>
+                        <p class="mt-1 text-sm text-red-800">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -119,7 +131,7 @@
                         <span class="pointer-events-none absolute inset-y-0 inset-e-4 flex items-center text-base text-neutral-600">tahun</span>
                     </div>
                     @error('min_experience')
-                        <p class="mt-1 text-sm text-fg-danger-strong">{{ $message }}</p>
+                        <p class="mt-1 text-sm text-red-800">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -138,26 +150,23 @@
                 Lokasi pekerjaan: titik asal jarak dan filter jangkauan. Boleh lokasi sendiri
                 atau alamat orang lain yang ingin dipesankan tukang (dipilih di peta, khusus Pekanbaru).
             --}}
-            @php
-                $pickerOpen = $filters['lat'] !== '' && $filters['loc'] === 'map';
-            @endphp
-            <details id="job-location" class="mt-4 border-t border-brand/20 pt-4" @if ($filters['lat'] !== '' || $filters['reach']) open @endif>
+            <details id="job-location" class="mt-4 border-t border-brand/20 pt-4" @location-change="locationChanged($event.detail)" @if ($filters['lat'] !== '' || $filters['reach']) open @endif>
                 <summary class="cursor-pointer text-base font-semibold text-hijau-gelap marker:text-brand focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/20">
                     Lokasi pekerjaan <span class="font-normal text-neutral-600">(opsional)</span>
                 </summary>
-                <input type="hidden" name="loc" value="{{ $filters['lat'] !== '' ? $filters['loc'] : '' }}" data-origin-source>
+                <input type="hidden" name="loc" value="{{ $filters['lat'] !== '' ? $filters['loc'] : '' }}" :value="source">
 
                 <div class="mt-4 flex flex-col gap-4">
                     <input type="hidden" name="reach" value="0">
                     <label class="flex min-h-12 cursor-pointer items-center gap-3 border border-brand/25 bg-krem px-4 py-3 transition hover:border-brand/50 has-checked:border-brand has-checked:bg-brand/5">
-                        <input type="checkbox" name="reach" value="1"
+                        <input type="checkbox" name="reach" value="1" x-model="reach"
                             class="size-5 shrink-0 border-brand/40 text-brand focus:ring-4 focus:ring-brand/20"
                             @checked($filters['reach'])>
                         <span class="text-base font-semibold text-hijau-gelap">Tukang yang menjangkau lokasi ini</span>
                     </label>
 
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <p class="flex items-start gap-2 text-base text-neutral-700" data-origin-status aria-live="polite">
+                        <p class="flex items-start gap-2 text-base text-neutral-700" aria-live="polite">
                             <i class="fa-solid fa-location-dot mt-1 text-brand" aria-hidden="true"></i>
                             <span>
                                 @if ($origin === null)
@@ -178,15 +187,15 @@
                         </p>
 
                         <div>
-                            <button type="button" data-job-location-toggle aria-controls="job-location-panel"
-                                aria-expanded="{{ $pickerOpen ? 'true' : 'false' }}"
-                                class="inline-flex min-h-12 items-center justify-center gap-2 border border-brand/35 px-4 py-3 text-base font-semibold text-hijau-gelap transition hover:bg-white/70 focus:outline-none focus:ring-4 focus:ring-brand/20">
+                            <button type="button" @click="pickerOpen = ! pickerOpen" aria-controls="job-location-panel"
+                                aria-expanded="{{ $pickerOpen ? 'true' : 'false' }}" :aria-expanded="pickerOpen"
+                                class="ui-btn ui-btn-outline">
                                 <i class="fa-solid fa-map-pin" aria-hidden="true"></i> Pilih titik
                             </button>
                         </div>
                     </div>
 
-                    <div id="job-location-panel"
+                    <div id="job-location-panel" :class="{ 'hidden': ! pickerOpen }"
                         class="{{ $pickerOpen ? '' : 'hidden' }} border border-brand/20 bg-white/60 p-4">
                         <x-location-picker
                             latitude-name="lat"
@@ -203,24 +212,24 @@
 
             <div class="mt-4 flex flex-col gap-3 border-t border-brand/20 pt-4 sm:flex-row">
                 <button type="submit"
-                    class="inline-flex min-h-12 w-full items-center justify-center gap-3 bg-brand px-6 py-3 text-base font-bold text-white transition hover:bg-brand-medium focus:outline-none focus:ring-4 focus:ring-brand/25 sm:w-auto">
+                    class="ui-btn ui-btn-primary w-full sm:w-auto">
                     <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                     Cari tukang
                 </button>
                 <a href="{{ route('workers.index', ['tab' => $tab]) }}"
-                    class="inline-flex min-h-12 w-full items-center justify-center border border-brand/35 px-6 py-3 text-base font-semibold text-hijau-gelap transition hover:bg-white/70 focus:outline-none focus:ring-4 focus:ring-brand/20 sm:w-auto">
+                    class="ui-btn ui-btn-outline w-full sm:w-auto">
                     Reset
                 </a>
             </div>
         </form>
 
         @if ($originOutsideArea)
-            <div role="alert" class="flex items-center gap-3 rounded-base border border-warning-subtle bg-warning-soft p-4 text-sm text-fg-warning">
+            <div role="alert" class="flex items-center gap-3 border border-amber-700/25 bg-amber-100/70 p-4 text-sm text-amber-900">
                 <i class="fa-solid fa-triangle-exclamation shrink-0" aria-hidden="true"></i>
                 <span>Lokasi di luar Pekanbaru. Pilih titik di dalam Pekanbaru.</span>
             </div>
         @elseif ($reachIgnored)
-            <div role="alert" class="flex items-center gap-3 rounded-base border border-warning-subtle bg-warning-soft p-4 text-sm text-fg-warning">
+            <div role="alert" class="flex items-center gap-3 border border-amber-700/25 bg-amber-100/70 p-4 text-sm text-amber-900">
                 <i class="fa-solid fa-triangle-exclamation shrink-0" aria-hidden="true"></i>
                 <span>Pilih titik pekerjaan untuk memakai filter jangkauan.</span>
             </div>
@@ -228,25 +237,25 @@
 
         <div>
             <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <p class="text-base text-body">
-                    <span class="font-semibold text-heading">{{ $workers->total() }}</span> tukang siap membantu
+                <p class="text-base text-neutral-600">
+                    <span class="font-semibold text-hijau-gelap">{{ $workers->total() }}</span> tukang siap membantu
                 </p>
-                <ul id="worker-tabs" class="inline-flex self-start border border-brand/30 text-sm font-medium"
-                    data-tabs-toggle="#worker-tabs-content"
-                    data-tabs-active-classes="bg-brand text-white"
-                    data-tabs-inactive-classes="bg-transparent text-hijau-gelap hover:bg-white/50"
-                    role="tablist">
+                <ul id="worker-tabs" class="inline-flex self-start border border-brand/30 text-sm font-medium" role="tablist">
                     <li role="presentation">
-                        <button id="list-tab" data-tabs-target="#list-panel" type="button" role="tab"
+                        <button id="list-tab" @click="selectTab('list')" type="button" role="tab"
                             aria-controls="list-panel" aria-selected="{{ $tab === 'list' ? 'true' : 'false' }}"
-                            class="inline-flex items-center gap-2 border-e border-brand/30 px-5 py-3 transition {{ $tab === 'list' ? 'bg-brand text-white' : 'bg-transparent text-hijau-gelap hover:bg-white/50' }}">
+                            :aria-selected="tab === 'list'"
+                            :class="tab === 'list' ? 'bg-brand text-white' : 'bg-transparent text-hijau-gelap hover:bg-white/50'"
+                            class="inline-flex items-center gap-2 border-e border-brand/30 px-5 py-3 transition">
                             <i class="fa-solid fa-list" aria-hidden="true"></i> Daftar
                         </button>
                     </li>
                     <li role="presentation">
-                        <button id="map-tab" data-tabs-target="#map-panel" type="button" role="tab"
+                        <button id="map-tab" @click="selectTab('map')" type="button" role="tab"
                             aria-controls="map-panel" aria-selected="{{ $tab === 'map' ? 'true' : 'false' }}"
-                            class="inline-flex items-center gap-2 px-5 py-3 transition {{ $tab === 'map' ? 'bg-brand text-white' : 'bg-transparent text-hijau-gelap hover:bg-white/50' }}">
+                            :aria-selected="tab === 'map'"
+                            :class="tab === 'map' ? 'bg-brand text-white' : 'bg-transparent text-hijau-gelap hover:bg-white/50'"
+                            class="inline-flex items-center gap-2 px-5 py-3 transition">
                             <i class="fa-solid fa-location-dot" aria-hidden="true"></i> Peta
                         </button>
                     </li>
@@ -255,9 +264,9 @@
 
             <div id="worker-tabs-content">
                 <section id="list-panel" role="tabpanel" aria-labelledby="list-tab"
-                    class="@if ($tab !== 'list') hidden @endif">
+                    x-show="tab === 'list'" @if ($tab !== 'list') x-cloak @endif>
                     @if ($workers->isEmpty())
-                        <div class="rounded-base border border-default bg-neutral-primary-soft py-12">
+                        <div class="border border-brand/20 bg-white/50 py-12">
                             <x-empty-state icon="fa-solid fa-magnifying-glass" title="Tukang tidak ditemukan"
                                 message="Coba ubah filter jenis tukang, kecamatan, pengalaman, atau verifikasi." />
                         </div>
@@ -280,14 +289,14 @@
                                 <article class="group overflow-hidden border border-brand/35 transition hover:border-brand/70">
                                     <a href="{{ route('workers.show', $worker) }}"
                                         aria-label="Lihat profil {{ $worker->user->name }}"
-                                        class="relative block aspect-[1.6/1] overflow-hidden bg-brand-softer focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/40">
+                                        class="relative block aspect-[1.6/1] overflow-hidden bg-brand/10 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/40">
                                         <img src="{{ $workerPhoto }}"
                                             alt="{{ $latestPortfolio?->title ?? 'Foto ' . $worker->user->name }}"
                                             class="size-full object-cover transition duration-500 group-hover:scale-105">
 
                                         @if ($worker->verified_at)
                                             <span
-                                                class="absolute bottom-3 left-3 inline-flex items-center gap-2 border border-brand/20 bg-krem px-3 py-2 text-sm font-semibold text-hijau-gelap shadow-sm">
+                                                class="absolute bottom-3 left-3 inline-flex items-center gap-2 border border-brand/20 bg-krem px-3 py-2 text-sm font-semibold text-hijau-gelap">
                                                 <i class="fa-solid fa-shield-halved text-brand" aria-hidden="true"></i>
                                                 Terverifikasi
                                             </span>
@@ -314,7 +323,7 @@
 
                                         <h2 class="mt-4 font-raleway text-xl font-bold text-hijau-gelap sm:text-2xl">
                                             <a href="{{ route('workers.show', $worker) }}"
-                                                class="rounded-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/40">
+                                                class="focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/40">
                                                 {{ $worker->user->name }}
                                             </a>
                                         </h2>
@@ -341,7 +350,7 @@
                                         @endif
 
                                         <a href="{{ route('workers.show', $worker) }}"
-                                            class="mt-5 flex items-center justify-between gap-4 border-t border-neutral-300 pt-4 text-sm font-medium text-neutral-700 transition hover:text-brand">
+                                            class="mt-5 flex items-center justify-between gap-4 border-t border-brand/20 pt-4 text-sm font-medium text-neutral-700 transition hover:text-brand">
                                             <span class="line-clamp-1">
                                                 {{ $latestPortfolio?->title ?? ($worker->description ?? 'Lihat profil tukang') }}
                                             </span>
@@ -359,25 +368,25 @@
                 </section>
 
                 <section id="map-panel" role="tabpanel" aria-labelledby="map-tab"
-                    class="@if ($tab !== 'map') hidden @endif">
+                    x-show="tab === 'map'" @if ($tab !== 'map') x-cloak @endif>
                     @if ($workers->isEmpty())
-                        <div class="rounded-base border border-default bg-neutral-primary-soft py-12">
+                        <div class="border border-brand/20 bg-white/50 py-12">
                             <x-empty-state icon="fa-solid fa-map-location-dot" title="Belum ada tukang di peta"
                                 message="Ubah filter untuk melihat lokasi tukang." />
                         </div>
                     @elseif ($mapWorkers === [])
-                        <div class="rounded-base border border-default bg-neutral-primary-soft py-12">
+                        <div class="border border-brand/20 bg-white/50 py-12">
                             <x-empty-state icon="fa-solid fa-map-location-dot" title="Belum ada tukang di peta"
                                 message="Tukang yang cocok belum memiliki titik lokasi maupun kecamatan layanan." />
                         </div>
                     @else
-                        <p class="mb-4 text-sm text-body">
-                            Peta menampilkan semua <span class="font-semibold text-heading">{{ count($mapWorkers) }}</span>
+                        <p class="mb-4 text-sm text-neutral-600">
+                            Peta menampilkan semua <span class="font-semibold text-hijau-gelap">{{ count($mapWorkers) }}</span>
                             tukang hasil filter. Klik penanda untuk melihat profil.
                         </p>
-                        <div class="overflow-hidden rounded-base border border-default bg-neutral-primary-soft shadow-xs">
-                            <div id="workers-map" class="h-128 w-full" aria-label="Peta lokasi tukang hasil filter"></div>
-                            <p class="border-t border-default px-4 py-3 text-xs text-body">
+                        <div class="overflow-hidden border border-brand/20 bg-white/50">
+                            <div x-ref="workersMap" class="h-128 w-full" aria-label="Peta lokasi tukang hasil filter"></div>
+                            <p class="border-t border-brand/20 px-4 py-3 text-xs text-neutral-600">
                                 Penanda menunjukkan titik lokasi tukang, bukan posisi real-time. Tukang yang belum mengatur titik lokasi
                                 ditempatkan di sekitar pusat kecamatan layanannya (ditandai "perkiraan"). Peta © OpenStreetMap.
                             </p>
@@ -392,137 +401,3 @@
 @section('footer')
     @include('partials.brand-footer')
 @endsection
-
-@push('scripts')
-    <script>
-        // Lokasi pekerjaan: buka panel peta dan catat sumber titik.
-        (() => {
-            const section = document.getElementById('job-location');
-            const panel = document.getElementById('job-location-panel');
-            const toggle = section.querySelector('[data-job-location-toggle]');
-            const sourceInput = section.querySelector('[data-origin-source]');
-            const reachInput = section.querySelector('input[name="reach"]');
-
-            toggle.addEventListener('click', () => {
-                const open = panel.classList.toggle('hidden') === false;
-                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-            });
-
-            // Pemilih peta memberi tahu dari mana titik berasal (klik peta atau GPS di dalam panel).
-            section.addEventListener('location-picker:change', (event) => {
-                sourceInput.value = event.detail.source ?? '';
-                reachInput.checked = event.detail.latitude !== null && event.detail.longitude !== null;
-            });
-        })();
-    </script>
-
-    @if ($mapWorkers !== [])
-        <script>
-            (() => {
-                const origin = @json($origin);
-                const workers = @json($mapWorkers);
-                const mapButton = document.getElementById('map-tab');
-                const listButton = document.getElementById('list-tab');
-                const activeTabInput = document.getElementById('active-worker-tab');
-                const mapContainer = document.getElementById('workers-map');
-                let map;
-
-                function syncTab(tab) {
-                    activeTabInput.value = tab;
-
-                    const url = new URL(window.location.href);
-                    url.searchParams.set('tab', tab);
-                    window.history.replaceState({}, '', url);
-
-                    document.querySelectorAll('#worker-tabs-content nav[aria-label="Navigasi halaman"] a')
-                        .forEach((link) => {
-                            const pageUrl = new URL(link.href);
-                            pageUrl.searchParams.set('tab', tab);
-                            link.href = pageUrl.toString();
-                        });
-                }
-
-                function showMap() {
-                    if (!mapContainer || !window.L || map) {
-                        if (map) {
-                            window.setTimeout(() => map.invalidateSize(), 50);
-                        }
-
-                        return;
-                    }
-
-                    map = window.L.map(mapContainer).setView([0.5203804, 101.4479099], 12);
-                    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                        maxZoom: 19,
-                        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-                    }).addTo(map);
-
-                    const bounds = [];
-
-                    // Satu L.marker per tukang. Popup dibangun dengan textContent agar nama tidak bisa menyisipkan HTML.
-                    workers.forEach((worker) => {
-                        const coordinates = [worker.latitude, worker.longitude];
-                        bounds.push(coordinates);
-
-                        const popup = document.createElement('div');
-                        const title = document.createElement('strong');
-                        const type = document.createElement('p');
-                        const details = document.createElement('p');
-                        const link = document.createElement('a');
-
-                        title.textContent = worker.verified ? `${worker.name} ✓` : worker.name;
-                        type.textContent = worker.type;
-                        type.style.margin = '2px 0';
-                        details.textContent = [
-                            worker.districts,
-                            worker.distance ? `${worker.distance} dari lokasi pekerjaan` : null,
-                            worker.approximate ? 'lokasi perkiraan' : null,
-                        ].filter(Boolean).join(' · ');
-                        details.style.margin = '0 0 6px';
-                        link.href = worker.url;
-                        link.textContent = 'Lihat profil →';
-
-                        popup.append(title, type, details, link);
-
-                        window.L.marker(coordinates, {
-                            title: worker.name,
-                            opacity: worker.approximate ? 0.75 : 1,
-                        }).addTo(map).bindPopup(popup);
-                    });
-
-                    if (origin) {
-                        const originPoint = [origin.latitude, origin.longitude];
-                        bounds.push(originPoint);
-
-                        window.L.circleMarker(originPoint, {
-                            radius: 9,
-                            color: '#ffffff',
-                            weight: 3,
-                            fillColor: '#174c3c',
-                            fillOpacity: 1,
-                        }).addTo(map).bindTooltip('Lokasi pekerjaan', { permanent: true, direction: 'top', offset: [0, -10] });
-                    }
-
-                    if (bounds.length > 1) {
-                        map.fitBounds(bounds, { padding: [24, 24] });
-                    } else if (bounds.length === 1) {
-                        map.setView(bounds[0], 15);
-                    }
-                }
-
-                mapButton?.addEventListener('click', () => {
-                    syncTab('map');
-                    window.setTimeout(showMap, 50);
-                });
-
-                listButton?.addEventListener('click', () => {
-                    syncTab('list');
-                });
-
-                if (mapButton?.getAttribute('aria-selected') === 'true') {
-                    window.addEventListener('load', showMap, { once: true });
-                }
-            })();
-        </script>
-    @endif
-@endpush

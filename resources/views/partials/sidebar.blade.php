@@ -28,11 +28,13 @@
     ])->filter(fn (array $item): bool => Route::has($item['route']));
 @endphp
 
-<aside id="app-sidebar" aria-label="Sidebar"
-    data-drawer-backdrop="true"
-    class="fixed top-0 left-0 z-40 h-screen w-56 -translate-x-full border-e border-[#d1d5cd] bg-brand-softer transition-transform lg:translate-x-0">
+<div x-show="sidebarOpen" x-cloak x-transition.opacity @click="sidebarOpen = false"
+    class="fixed inset-0 z-30 bg-hijau-gelap/40 lg:hidden" aria-hidden="true"></div>
+
+<aside id="app-sidebar" aria-label="Sidebar" :class="{ '-translate-x-full': ! sidebarOpen }"
+    class="fixed top-0 left-0 z-40 h-screen w-56 -translate-x-full border-e border-brand/20 bg-krem transition-transform lg:translate-x-0">
     <div class="flex h-full flex-col overflow-y-auto px-4 py-5">
-        <p class="mb-6 px-3 text-xs font-bold tracking-[0.16em] text-fg-brand">
+        <p class="mb-6 px-3 text-xs font-bold tracking-[0.16em] text-brand">
             RUANG {{ strtoupper(auth()->user()?->role ?? 'MENU') }}
         </p>
 
@@ -41,8 +43,8 @@
                 @php($isActive = request()->routeIs($item['active']))
                 <li>
                     <a href="{{ route($item['route']) }}" @if ($isActive) aria-current="page" @endif
-                        class="group flex min-h-11 items-center gap-3 px-3 text-sm transition-colors {{ $isActive ? 'bg-brand text-white' : 'text-fg-brand hover:bg-[#e9e5d9]' }}">
-                        <i class="{{ $item['icon'] }} w-4 shrink-0 text-center text-sm {{ $isActive ? 'text-white' : 'text-fg-brand/70' }}"
+                        class="group flex min-h-11 items-center gap-3 px-3 text-sm transition-colors {{ $isActive ? 'bg-brand text-white' : 'text-brand hover:bg-brand/5' }}">
+                        <i class="{{ $item['icon'] }} w-4 shrink-0 text-center text-sm {{ $isActive ? 'text-white' : 'text-brand/70' }}"
                             aria-hidden="true"></i>
                         <span>{{ $item['label'] }}</span>
                     </a>
@@ -50,11 +52,11 @@
             @endforeach
         </ul>
 
-        <form method="POST" action="{{ route('logout') }}" class="mt-4 border-t border-[#d1d5cd] pt-3">
+        <form method="POST" action="{{ route('logout') }}" class="mt-4 border-t border-brand/20 pt-3">
             @csrf
             <button type="submit"
-                class="group flex min-h-11 w-full items-center gap-3 px-3 text-left text-sm text-fg-brand transition-colors hover:bg-[#e9e5d9]">
-                <i class="fa-solid fa-arrow-right-from-bracket w-4 shrink-0 text-center text-sm text-fg-brand/70"
+                class="group flex min-h-11 w-full items-center gap-3 px-3 text-left text-sm text-brand transition-colors hover:bg-brand/5">
+                <i class="fa-solid fa-arrow-right-from-bracket w-4 shrink-0 text-center text-sm text-brand/70"
                     aria-hidden="true"></i>
                 <span>Logout</span>
             </button>

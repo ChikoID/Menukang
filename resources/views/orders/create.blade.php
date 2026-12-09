@@ -5,11 +5,9 @@
 @include('partials.public-navbar-sections')
 
 @php
-    $inputClass =
-        'block min-h-12 w-full border border-brand/25 bg-white px-4 py-3 text-base text-hijau-gelap placeholder:text-neutral-500 transition focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10';
-    $errorInputClass =
-        'block min-h-12 w-full border border-red-700/60 bg-red-500/5 px-4 py-3 text-base text-hijau-gelap placeholder:text-red-800 transition focus:border-red-700 focus:outline-none focus:ring-4 focus:ring-red-700/10';
-    $labelClass = 'mb-2 block text-sm font-semibold text-hijau-gelap';
+    $inputClass = 'ui-input';
+    $errorInputClass = 'ui-input ui-input-error';
+    $labelClass = 'ui-label';
 
     $workerPhotoUrl = photo_url($worker->user->photo) ?? asset('images/demo/profiles/worker-01.jpg');
     $orderingForOthers = old('contact_name') !== null && old('contact_name') !== '';
@@ -35,7 +33,8 @@
 @endphp
 
 @section('content')
-    <div class="order-page mx-auto flex max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <div class="order-page mx-auto flex max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8"
+        x-data="orderStepper(@js(['initialStep' => $activeStep, 'totalSteps' => 4, 'forOthers' => $orderingForOthers]))">
         <header class="flex flex-col gap-5">
             <nav aria-label="Breadcrumb">
                 <ol
@@ -48,9 +47,9 @@
 
             <div class="flex items-center gap-4">
                 <img src="{{ $workerPhotoUrl }}" alt="Foto {{ $worker->user->name }}"
-                    class="size-14 shrink-0 border border-brand/20 object-cover">
+                    class="size-14 shrink-0 rounded-full border border-brand/20 object-cover">
                 <div>
-                    <h1 class="font-raleway text-3xl font-bold leading-tight text-hijau-gelap sm:text-4xl">
+                    <h1 class="font-raleway text-3xl font-extrabold leading-tight text-hijau-gelap sm:text-4xl tracking-tight">
                         Ceritakan kebutuhanmu.
                     </h1>
                     <p class="mt-2 text-sm text-neutral-600">
@@ -60,14 +59,15 @@
                 </div>
             </div>
 
-            <ol class="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4" aria-label="Langkah pengajuan" data-step-indicators>
+            <ol class="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4" aria-label="Langkah pengajuan">
                 @foreach ([1 => 'Informasi', 2 => 'Foto pekerjaan', 3 => 'Lokasi & jadwal', 4 => 'Tinjau'] as $step => $label)
-                    <li data-step-indicator="{{ $step }}"
-                        @if ($activeStep === $step) aria-current="step" @endif>
-                        <span data-step-bar class="mb-2 block h-1 bg-brand/20"></span>
+                    <li @if ($activeStep === $step) aria-current="step" @endif
+                        :aria-current="step === {{ $step }} ? 'step' : null" :class="{ 'text-brand': isDone({{ $step }}) }">
+                        <span class="mb-2 block h-1 bg-brand/20"
+                            :class="{ 'bg-brand': isDone({{ $step }}), 'bg-brand/20': ! isDone({{ $step }}) }"></span>
                         <span class="text-sm text-neutral-500">
                             <span class="font-semibold text-hijau-gelap">{{ $step }}</span>
-                            <span data-step-label>{{ $label }}</span>
+                            <span :class="{ 'font-semibold text-hijau-gelap': isDone({{ $step }}) }">{{ $label }}</span>
                         </span>
                     </li>
                 @endforeach
@@ -82,14 +82,14 @@
         @endif
 
         <form method="POST" action="{{ route('orders.store', $worker) }}" enctype="multipart/form-data"
-            class="flex flex-col gap-6" data-order-stepper data-initial-step="{{ $activeStep }}" novalidate>
+            class="flex flex-col gap-6" x-ref="form" @submit="submit($event)" novalidate>
             @csrf
 
-            <section id="order-step-1" data-order-step="1" @if ($activeStep !== 1) hidden @endif
-                class="order-panel flex flex-col gap-6 border border-brand/20 bg-white/50 p-5 sm:p-8">
+            <section id="order-step-1" data-order-step="1" :hidden="step !== 1" @if ($activeStep !== 1) hidden @endif
+                class="order-panel flex flex-col gap-6 border border-brand/20 bg-white/50 p-5 sm:p-6">
                 <div>
                     <p class="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-brand">01 / Detail pekerjaan</p>
-                    <h2 class="font-raleway text-2xl font-bold text-hijau-gelap">Apa yang perlu dikerjakan?</h2>
+                    <h2 class="font-raleway text-xl font-bold text-hijau-gelap">Apa yang perlu dikerjakan?</h2>
                 </div>
 
                 <div class="flex flex-col gap-5">
@@ -229,19 +229,19 @@
                 </div>
 
                 <div class="flex justify-end border-t border-brand/15 pt-5">
-                    <button type="button" data-step-next
-                        class="inline-flex min-h-12 items-center justify-center gap-4 bg-brand px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-medium focus:outline-none focus:ring-4 focus:ring-brand/20">
+                    <button type="button" @click="next()"
+                        class="ui-btn ui-btn-primary">
                         Lanjutkan <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </button>
                 </div>
             </section>
 
-            <section id="order-step-2" data-order-step="2" @if ($activeStep !== 2) hidden @endif
-                class="order-panel flex flex-col gap-6 border border-brand/20 bg-white/50 p-5 sm:p-8">
+            <section id="order-step-2" data-order-step="2" :hidden="step !== 2" @if ($activeStep !== 2) hidden @endif
+                class="order-panel flex flex-col gap-6 border border-brand/20 bg-white/50 p-5 sm:p-6">
                 <div>
                     <p class="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-brand">02 / Perlihatkan kondisinya
                     </p>
-                    <h2 class="font-raleway text-2xl font-bold text-hijau-gelap">Bantu tukang memahami lokasi.</h2>
+                    <h2 class="font-raleway text-xl font-bold text-hijau-gelap">Bantu tukang memahami lokasi.</h2>
                     <p class="mt-2 text-sm leading-relaxed text-neutral-600">
                         Unggah foto objek pekerjaan dan lingkungan sekitarnya. Maksimal 4 MB per foto, format JPG, PNG, atau
                         WebP.
@@ -254,22 +254,22 @@
                 </div>
 
                 <div class="flex flex-col-reverse justify-between gap-3 border-t border-brand/15 pt-5 sm:flex-row">
-                    <button type="button" data-step-back
-                        class="inline-flex min-h-12 items-center justify-center border border-brand/30 px-6 py-3 text-sm font-semibold text-hijau-gelap transition hover:bg-brand/5 focus:outline-none focus:ring-4 focus:ring-brand/20">
+                    <button type="button" @click="back()"
+                        class="ui-btn ui-btn-outline">
                         Kembali
                     </button>
-                    <button type="button" data-step-next
-                        class="inline-flex min-h-12 items-center justify-center gap-4 bg-brand px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-medium focus:outline-none focus:ring-4 focus:ring-brand/20">
+                    <button type="button" @click="next()"
+                        class="ui-btn ui-btn-primary">
                         Lanjutkan <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </button>
                 </div>
             </section>
 
-            <section id="order-step-3" data-order-step="3" @if ($activeStep !== 3) hidden @endif
-                class="order-panel flex flex-col gap-6 border border-brand/20 bg-white/50 p-5 sm:p-8">
+            <section id="order-step-3" data-order-step="3" :hidden="step !== 3" @if ($activeStep !== 3) hidden @endif
+                class="order-panel flex flex-col gap-6 border border-brand/20 bg-white/50 p-5 sm:p-6">
                 <div>
                     <p class="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-brand">03 / Di mana dan kapan?</p>
-                    <h2 class="font-raleway text-2xl font-bold text-hijau-gelap">Tentukan lokasi pekerjaan.</h2>
+                    <h2 class="font-raleway text-xl font-bold text-hijau-gelap">Tentukan lokasi pekerjaan.</h2>
                 </div>
 
                 <div class="flex flex-col gap-5">
@@ -317,13 +317,13 @@
                     <div>
                         <label
                             class="flex min-h-12 cursor-pointer items-center gap-3 border border-brand/20 bg-white px-4 py-3 transition hover:border-brand/50 has-checked:bg-brand/5">
-                            <input type="checkbox" data-order-for-others @checked($orderingForOthers)
+                            <input type="checkbox" x-model="forOthers" @checked($orderingForOthers)
                                 class="size-4 shrink-0 accent-brand">
                             <span class="text-sm font-semibold text-hijau-gelap">Saya memesankan untuk orang lain</span>
                         </label>
                     </div>
 
-                    <div data-contact-fields @if (!$orderingForOthers) hidden @endif
+                    <div x-ref="contactFields" :hidden="! forOthers" @if (!$orderingForOthers) hidden @endif
                         class="grid gap-5 sm:grid-cols-2">
                         <div>
                             <label for="contact_name" class="{{ $labelClass }}">Nama penerima di lokasi</label>
@@ -358,38 +358,38 @@
                 </div>
 
                 <div class="flex flex-col-reverse justify-between gap-3 border-t border-brand/15 pt-5 sm:flex-row">
-                    <button type="button" data-step-back
-                        class="inline-flex min-h-12 items-center justify-center border border-brand/30 px-6 py-3 text-sm font-semibold text-hijau-gelap transition hover:bg-brand/5 focus:outline-none focus:ring-4 focus:ring-brand/20">
+                    <button type="button" @click="back()"
+                        class="ui-btn ui-btn-outline">
                         Kembali
                     </button>
-                    <button type="button" data-step-next
-                        class="inline-flex min-h-12 items-center justify-center gap-4 bg-brand px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-medium focus:outline-none focus:ring-4 focus:ring-brand/20">
+                    <button type="button" @click="next()"
+                        class="ui-btn ui-btn-primary">
                         Lanjutkan <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </button>
                 </div>
             </section>
 
-            <section id="order-step-4" data-order-step="4" @if ($activeStep !== 4) hidden @endif
-                class="order-panel flex flex-col gap-6 border border-brand/20 bg-white/50 p-5 sm:p-8">
+            <section id="order-step-4" data-order-step="4" :hidden="step !== 4" @if ($activeStep !== 4) hidden @endif
+                class="order-panel flex flex-col gap-6 border border-brand/20 bg-white/50 p-5 sm:p-6">
                 <div>
                     <p class="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-brand">04 / Pastikan sudah sesuai</p>
-                    <h2 class="font-raleway text-2xl font-bold text-hijau-gelap">Tinjau pengajuanmu.</h2>
+                    <h2 class="font-raleway text-xl font-bold text-hijau-gelap">Tinjau pengajuanmu.</h2>
                 </div>
 
                 <div class="border-b border-brand/15 pb-5">
-                    <h3 data-review-title class="font-raleway text-xl font-bold text-hijau-gelap">Judul pekerjaan</h3>
-                    <p data-review-description class="mt-2 whitespace-pre-line text-sm leading-relaxed text-neutral-600">
+                    <h3 x-text="review.title" class="font-raleway text-xl font-bold text-hijau-gelap">Judul pekerjaan</h3>
+                    <p x-text="review.description" class="mt-2 whitespace-pre-line text-sm leading-relaxed text-neutral-600">
                     </p>
                     <dl class="mt-5 grid gap-3 text-sm sm:grid-cols-2">
                         @foreach ($detailFields as $field)
                             <div data-review-detail="{{ $field['key'] }}" data-unit="{{ $field['suffix'] ?? '' }}">
                                 <dt class="text-neutral-500">{{ $field['label'] }}</dt>
-                                <dd data-review-value class="font-semibold text-hijau-gelap">-</dd>
+                                <dd x-text="review.details[@js($field['key'])] ?? '-'" class="font-semibold text-hijau-gelap">-</dd>
                             </div>
                         @endforeach
                         <div>
                             <dt class="text-neutral-500">Acuan harga</dt>
-                            <dd data-review-price class="font-semibold text-hijau-gelap">-</dd>
+                            <dd x-text="review.price" class="font-semibold text-hijau-gelap">-</dd>
                         </div>
                     </dl>
                 </div>
@@ -397,8 +397,8 @@
                 <div class="grid gap-5 sm:grid-cols-2">
                     @foreach (['photo_object' => 'Foto objek pekerjaan', 'photo_surroundings' => 'Foto lingkungan sekitar'] as $photoName => $photoLabel)
                         <figure class="border border-brand/20 p-3">
-                            <img data-review-photo="{{ $photoName }}" alt="{{ $photoLabel }}"
-                                class="hidden aspect-4/3 w-full object-cover">
+                            <img x-show="review.photos[@js($photoName)]" x-cloak :src="review.photos[@js($photoName)]"
+                                alt="{{ $photoLabel }}" class="aspect-4/3 w-full object-cover">
                             <figcaption class="mt-2 text-sm font-semibold text-hijau-gelap">{{ $photoLabel }}
                             </figcaption>
                         </figure>
@@ -408,19 +408,19 @@
                 <dl class="grid gap-4 border-y border-brand/15 py-5 text-sm sm:grid-cols-2">
                     <div class="sm:col-span-2">
                         <dt class="text-neutral-500">Alamat</dt>
-                        <dd data-review-address class="mt-1 whitespace-pre-line font-semibold text-hijau-gelap">-</dd>
+                        <dd x-text="review.address" class="mt-1 whitespace-pre-line font-semibold text-hijau-gelap">-</dd>
                     </div>
                     <div>
                         <dt class="text-neutral-500">Kecamatan</dt>
-                        <dd data-review-district class="mt-1 font-semibold text-hijau-gelap">-</dd>
+                        <dd x-text="review.district" class="mt-1 font-semibold text-hijau-gelap">-</dd>
                     </div>
                     <div>
                         <dt class="text-neutral-500">Tanggal yang diharapkan</dt>
-                        <dd data-review-date class="mt-1 font-semibold text-hijau-gelap">-</dd>
+                        <dd x-text="review.date" class="mt-1 font-semibold text-hijau-gelap">-</dd>
                     </div>
-                    <div data-review-contact-wrap class="hidden sm:col-span-2">
+                    <div x-show="review.contact" x-cloak class="sm:col-span-2">
                         <dt class="text-neutral-500">Penerima di lokasi</dt>
-                        <dd data-review-contact class="mt-1 font-semibold text-hijau-gelap">-</dd>
+                        <dd x-text="review.contact" class="mt-1 font-semibold text-hijau-gelap">-</dd>
                     </div>
                 </dl>
 
@@ -429,12 +429,12 @@
                 </p>
 
                 <div class="flex flex-col-reverse justify-between gap-3 border-t border-brand/15 pt-5 sm:flex-row">
-                    <button type="button" data-step-back
-                        class="inline-flex min-h-12 items-center justify-center border border-brand/30 px-6 py-3 text-sm font-semibold text-hijau-gelap transition hover:bg-brand/5 focus:outline-none focus:ring-4 focus:ring-brand/20">
+                    <button type="button" @click="back()"
+                        class="ui-btn ui-btn-outline">
                         Kembali
                     </button>
                     <button type="submit"
-                        class="inline-flex min-h-12 items-center justify-center gap-4 bg-brand px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-medium focus:outline-none focus:ring-4 focus:ring-brand/20">
+                        class="ui-btn ui-btn-primary">
                         Kirim Pengajuan <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </button>
                 </div>
@@ -448,221 +448,3 @@
         </noscript>
     </div>
 @endsection
-
-@push('scripts')
-    <script>
-        (() => {
-            const form = document.querySelector('[data-order-stepper]');
-
-            if (!form) {
-                return;
-            }
-
-            const steps = [...form.querySelectorAll('[data-order-step]')];
-            const indicators = [...document.querySelectorAll('[data-step-indicator]')];
-            const contactToggle = form.querySelector('[data-order-for-others]');
-            const contactFields = form.querySelector('[data-contact-fields]');
-            let currentStep = Number(form.dataset.initialStep) || 1;
-            const previewUrls = new Map();
-
-            function setStep(step, shouldScroll = true) {
-                currentStep = step;
-
-                steps.forEach((panel) => {
-                    panel.hidden = Number(panel.dataset.orderStep) !== step;
-                });
-
-                indicators.forEach((indicator) => {
-                    const indicatorStep = Number(indicator.dataset.stepIndicator);
-                    const active = indicatorStep === step;
-                    const complete = indicatorStep < step;
-                    const bar = indicator.querySelector('[data-step-bar]');
-                    const label = indicator.querySelector('[data-step-label]');
-
-                    indicator.toggleAttribute('aria-current', active);
-                    indicator.classList.toggle('text-brand', active || complete);
-                    bar.classList.toggle('bg-brand', active || complete);
-                    bar.classList.toggle('bg-brand/20', !active && !complete);
-                    label.classList.toggle('font-semibold', active || complete);
-                    label.classList.toggle('text-hijau-gelap', active || complete);
-                });
-
-                if (step === 4) {
-                    updateReview();
-                }
-
-                if (shouldScroll) {
-                    form.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                }
-            }
-
-            function invalidControl(panel) {
-                return [...panel.querySelectorAll('input, select, textarea')]
-                    .find((control) => !control.disabled && !control.checkValidity());
-            }
-
-            function focusInvalid(control) {
-                if (control.type === 'file') {
-                    const error = form.querySelector(`[data-file-error="${control.name}"]`);
-                    const dropzone = form.querySelector(`[data-dropzone="${control.id}"]`);
-
-                    if (error) {
-                        error.hidden = false;
-                    }
-
-                    dropzone?.focus();
-                    return;
-                }
-
-                control.reportValidity();
-            }
-
-            function validateStep(panel) {
-                const invalid = invalidControl(panel);
-
-                if (!invalid) {
-                    return true;
-                }
-
-                focusInvalid(invalid);
-                return false;
-            }
-
-            function setReviewText(selector, value) {
-                const element = form.querySelector(selector);
-
-                if (element) {
-                    element.textContent = value || '-';
-                }
-            }
-
-            function updateReview() {
-                setReviewText('[data-review-title]', form.elements.title.value.trim() || 'Judul pekerjaan');
-                setReviewText('[data-review-description]', form.elements.description.value.trim());
-                setReviewText('[data-review-address]', form.elements.address.value.trim());
-
-                const district = form.elements.district_id;
-                setReviewText('[data-review-district]', district.value ? district.selectedOptions[0].textContent
-                .trim() : 'Belum dipilih');
-
-                const date = form.elements.scheduled_date.value;
-                setReviewText('[data-review-date]', date ?
-                    new Intl.DateTimeFormat('id-ID', {
-                        dateStyle: 'long',
-                        timeZone: 'UTC'
-                    }).format(new Date(`${date}T00:00:00Z`)) :
-                    'Belum ditentukan');
-
-                const price = form.elements.price_reference_id;
-                setReviewText('[data-review-price]', price.value ? price.selectedOptions[0].textContent.trim() :
-                    'Belum dipilih');
-
-                form.querySelectorAll('[data-review-detail]').forEach((row) => {
-                    const key = row.dataset.reviewDetail;
-                    const input = form.querySelector(`[name="details[${key}]"]`);
-                    let value = '';
-
-                    if (input) {
-                        if (input.type === 'checkbox') {
-                            value = input.checked ? 'Ya' : 'Tidak';
-                        } else if (input.tagName === 'SELECT') {
-                            value = input.value ? input.selectedOptions[0].textContent.trim() : '';
-                        } else {
-                            value = input.value ?
-                                `${input.value}${row.dataset.unit ? ` ${row.dataset.unit}` : ''}` : '';
-                        }
-                    }
-
-                    row.querySelector('[data-review-value]').textContent = value || 'Belum diisi';
-                });
-
-                const contactName = form.elements.contact_name?.value.trim();
-                const contactPhone = form.elements.contact_phone?.value.trim();
-                const contactWrap = form.querySelector('[data-review-contact-wrap]');
-                contactWrap.classList.toggle('hidden', !contactName);
-                setReviewText('[data-review-contact]', contactName ?
-                    `${contactName}${contactPhone ? ` · ${contactPhone}` : ''}` : '');
-
-                ['photo_object', 'photo_surroundings'].forEach((name) => {
-                    const input = form.querySelector(`[name="${name}"]`);
-                    const image = form.querySelector(`[data-review-photo="${name}"]`);
-                    const file = input.files?.[0];
-
-                    if (previewUrls.has(name)) {
-                        URL.revokeObjectURL(previewUrls.get(name));
-                        previewUrls.delete(name);
-                    }
-
-                    if (file) {
-                        const url = URL.createObjectURL(file);
-                        previewUrls.set(name, url);
-                        image.src = url;
-                        image.classList.remove('hidden');
-                    } else {
-                        image.removeAttribute('src');
-                        image.classList.add('hidden');
-                    }
-                });
-            }
-
-            form.querySelectorAll('[data-step-next]').forEach((button) => {
-                button.addEventListener('click', () => {
-                    const panel = steps.find((step) => Number(step.dataset.orderStep) === currentStep);
-
-                    if (validateStep(panel)) {
-                        setStep(Math.min(currentStep + 1, steps.length));
-                    }
-                });
-            });
-
-            form.querySelectorAll('[data-step-back]').forEach((button) => {
-                button.addEventListener('click', () => setStep(Math.max(currentStep - 1, 1)));
-            });
-
-            form.addEventListener('submit', (event) => {
-                for (const panel of steps) {
-                    const invalid = invalidControl(panel);
-
-                    if (invalid) {
-                        event.preventDefault();
-                        setStep(Number(panel.dataset.orderStep));
-                        focusInvalid(invalid);
-                        return;
-                    }
-                }
-            });
-
-            form.querySelectorAll('input[type="file"]').forEach((input) => {
-                input.addEventListener('change', () => {
-                    const error = form.querySelector(`[data-file-error="${input.name}"]`);
-                    const serverError = form.querySelector(`[data-file-server-error="${input.name}"]`);
-
-                    if (error && input.files.length > 0) {
-                        error.hidden = true;
-                    }
-
-                    if (serverError && input.files.length > 0) {
-                        serverError.hidden = true;
-                    }
-                });
-            });
-
-            if (contactToggle && contactFields) {
-                contactToggle.addEventListener('change', () => {
-                    contactFields.hidden = !contactToggle.checked;
-
-                    if (!contactToggle.checked) {
-                        contactFields.querySelectorAll('input').forEach((input) => {
-                            input.value = '';
-                        });
-                    }
-                });
-            }
-
-            setStep(currentStep, false);
-        })();
-    </script>
-@endpush

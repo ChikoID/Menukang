@@ -233,11 +233,15 @@ class Order extends Model
 
     /**
      * Whether the order was sent to this user's worker profile.
+     *
+     * Uses the user's cached `worker` relation, so repeated policy checks on one page
+     * cost a single query instead of one query per check.
      */
     public function isAssignedTo(User $user): bool
     {
         return $user->role === 'tukang'
-            && $user->worker()->whereKey($this->worker_id)->exists();
+            && $user->worker !== null
+            && $user->worker->getKey() === (int) $this->worker_id;
     }
 
     /**

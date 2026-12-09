@@ -37,7 +37,7 @@
         <i class="fa-solid fa-location-dot text-neutral-700" aria-hidden="true"></i>
         Pekanbaru
     </span>
-    <span class="hidden h-5 w-px shrink-0 bg-neutral-300 md:block" aria-hidden="true"></span>
+    <span class="hidden h-5 w-px shrink-0 bg-brand/20 md:block" aria-hidden="true"></span>
 
     @guest
         <a href="{{ route('login') }}"
@@ -45,7 +45,7 @@
             Masuk
         </a>
         <a href="{{ route('register') }}"
-            class="inline-flex items-center justify-center gap-3 whitespace-nowrap bg-brand px-5 py-3 text-sm font-bold text-white transition hover:bg-brand-medium">
+            class="ui-btn ui-btn-primary whitespace-nowrap">
             Daftar
             <x-lucide-arrow-right class="h-4 w-4" />
         </a>
@@ -77,12 +77,12 @@
 
             <div class="flex flex-col gap-5">
                 <div>
-                    <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-brand">
+                    <p class="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-brand">
                         Mitra Menukang <span class="px-2 text-brand/40">/</span> {{ $worker->workerType->name }}
                     </p>
                     @if ($worker->verified_at)
                         <span
-                            class="mb-3 inline-flex items-center gap-2 border border-brand/20 bg-white/60 px-3 py-1.5 text-sm font-semibold text-hijau-gelap">
+                            class="mb-3 inline-flex items-center gap-2 border border-brand/20 bg-white/50 px-3 py-1.5 text-sm font-semibold text-hijau-gelap">
                             <i class="fa-solid fa-shield-halved text-brand" aria-hidden="true"></i> Terverifikasi
                         </span>
                     @endif
@@ -128,7 +128,7 @@
                     {{-- Tamu diarahkan ke halaman masuk oleh middleware auth; hanya pelanggan yang boleh memesan. --}}
                     @if (auth()->guest() || auth()->user()->can('create', \App\Models\Order::class))
                         <a href="{{ route('orders.create', $worker) }}"
-                            class="inline-flex min-h-12 items-center justify-center gap-3 bg-brand px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-medium focus:outline-none focus:ring-4 focus:ring-brand/25">
+                            class="ui-btn ui-btn-primary">
                             Ajukan Pekerjaan <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                         </a>
                     @else
@@ -146,7 +146,7 @@
         <section class="border-y border-brand/20 py-8 sm:py-10">
             <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-hijau-gelap">
+                    <p class="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-hijau-gelap">
                         01 <span class="px-2 text-brand/40">/</span> Hasil kerja
                     </p>
                     <h2 class="font-raleway text-2xl font-bold text-hijau-gelap sm:text-3xl">
@@ -166,44 +166,46 @@
                             $modalId = 'portfolio-modal-' . $portfolio->id;
                         @endphp
 
-                        <button type="button" data-modal-target="{{ $modalId }}"
-                            data-modal-toggle="{{ $modalId }}"
+                        <div x-data="{ open: false }" @keydown.escape.window="open = false" class="contents">
+                        <button type="button" @click="open = true" aria-haspopup="dialog" :aria-expanded="open"
                             class="group overflow-hidden border border-brand/25 text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/40">
-                            <img src="{{ $portfolioPhotoUrl }}" alt="{{ $portfolio->title }}"
+                            <img src="{{ $portfolioPhotoUrl }}" alt="{{ $portfolio->title }}" loading="lazy"
                                 class="aspect-4/3 w-full object-cover transition duration-500 group-hover:scale-105">
                             <span class="block border-t border-brand/15 px-4 py-3 text-sm font-semibold text-hijau-gelap">
                                 {{ $portfolio->title }}
                             </span>
                         </button>
 
-                        <div id="{{ $modalId }}" tabindex="-1" aria-hidden="true"
-                            aria-labelledby="{{ $modalId }}-title"
-                            class="fixed inset-0 z-50 hidden h-full w-full overflow-y-auto overflow-x-hidden p-4">
-                            <div class="relative mx-auto flex min-h-full w-full max-w-4xl items-center">
+                        <div id="{{ $modalId }}" role="dialog" aria-modal="true" aria-labelledby="{{ $modalId }}-title"
+                            x-show="open" x-cloak x-transition.opacity
+                            x-effect="document.documentElement.classList.toggle('overflow-hidden', open)"
+                            class="fixed inset-0 z-50 h-full w-full overflow-y-auto overflow-x-hidden bg-hijau-gelap/60 p-4">
+                            <div class="relative mx-auto flex min-h-full w-full max-w-4xl items-center" @click.self="open = false">
                                 <div
-                                    class="relative w-full overflow-hidden border border-default bg-neutral-primary shadow-lg">
-                                    <div class="flex items-center justify-between border-b border-default p-4 sm:px-6">
-                                        <h3 id="{{ $modalId }}-title" class="text-lg font-semibold text-heading">
+                                    class="relative w-full overflow-hidden border border-brand/20 bg-krem shadow-lg">
+                                    <div class="flex items-center justify-between border-b border-brand/20 p-4 sm:px-6">
+                                        <h3 id="{{ $modalId }}-title" class="text-lg font-semibold text-hijau-gelap">
                                             {{ $portfolio->title }}
                                         </h3>
-                                        <button type="button" data-modal-hide="{{ $modalId }}"
+                                        <button type="button" @click="open = false" x-effect="open && $nextTick(() => $el.focus())"
                                             aria-label="Tutup galeri {{ $portfolio->title }}"
-                                            class="inline-flex size-10 items-center justify-center text-body hover:bg-neutral-tertiary hover:text-heading focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                                            class="inline-flex size-10 items-center justify-center text-neutral-600 hover:bg-brand/5 hover:text-hijau-gelap focus:outline-none focus:ring-4 focus:ring-brand/20">
                                             <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                                         </button>
                                     </div>
                                     <div class="grid gap-5 p-4 sm:p-6 md:grid-cols-[minmax(0,1.5fr)_minmax(14rem,1fr)]">
-                                        <img src="{{ $portfolioPhotoUrl }}" alt="{{ $portfolio->title }}"
-                                            class="max-h-[70vh] w-full bg-neutral-secondary-soft object-contain">
+                                        <img src="{{ $portfolioPhotoUrl }}" alt="{{ $portfolio->title }}" loading="lazy"
+                                            class="max-h-[70vh] w-full bg-brand/5 object-contain">
                                         <div class="flex flex-col gap-3">
-                                            <h4 class="font-semibold text-heading">Keterangan pekerjaan</h4>
-                                            <p class="whitespace-pre-line text-sm leading-relaxed text-body">
+                                            <h4 class="font-semibold text-hijau-gelap">Keterangan pekerjaan</h4>
+                                            <p class="whitespace-pre-line text-sm leading-relaxed text-neutral-600">
                                                 {{ $portfolio->description ?: 'Tidak ada keterangan untuk karya ini.' }}
                                             </p>
                                         </div>
                                     </div>
                                 </div>
                             </div>
+                        </div>
                         </div>
                     @endforeach
                 </div>
@@ -212,7 +214,7 @@
 
         <section class="grid gap-8 border-b border-brand/20 pb-8 sm:pb-10 lg:grid-cols-[1.1fr_0.9fr]">
             <div>
-                <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-hijau-gelap">
+                <p class="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-hijau-gelap">
                     02 <span class="px-2 text-brand/40">/</span> Area layanan
                 </p>
                 <h2 class="font-raleway text-2xl font-bold text-hijau-gelap sm:text-3xl">Jangkauan pekerjaan</h2>
@@ -221,7 +223,8 @@
                 </p>
 
                 @if ($serviceAreas !== [] || $workerPoint !== null)
-                    <div id="service-area-map" class="z-0 mt-5 h-80 w-full border border-brand/20"
+                    <div x-data="serviceAreaMap(@js(['serviceAreas' => $serviceAreas, 'workerPoint' => $workerPoint, 'workerName' => $worker->user->name]))"
+                        class="z-0 mt-5 h-80 w-full border border-brand/20"
                         aria-label="Peta jangkauan layanan {{ $worker->user->name }}"></div>
                     <p class="mt-2 text-xs text-neutral-500">
                         Lingkaran menunjukkan radius kecamatan.
@@ -250,7 +253,7 @@
         <section id="ulasan" class="scroll-mt-20">
             <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-hijau-gelap">
+                    <p class="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-hijau-gelap">
                         03 <span class="px-2 text-brand/40">/</span> Ulasan pelanggan
                     </p>
                     <h2 class="font-raleway text-2xl font-bold text-hijau-gelap sm:text-3xl">
@@ -302,69 +305,3 @@
         </section>
     </div>
 @endsection
-
-@push('scripts')
-    @if ($serviceAreas !== [] || $workerPoint !== null)
-        <script>
-            // Leaflet dimuat oleh resources/js/app.js (module), jadi tunggu sampai halaman selesai dimuat.
-            window.addEventListener('load', () => {
-                const serviceAreas = @json($serviceAreas);
-                const workerPoint = @json($workerPoint);
-                const workerName = @json($worker->user->name);
-                const mapContainer = document.getElementById('service-area-map');
-
-                if (!mapContainer || !window.L) {
-                    return;
-                }
-
-                const map = window.L.map(mapContainer, {
-                    scrollWheelZoom: false
-                }).setView([0.5203804, 101.4479099], 12);
-                window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    maxZoom: 19,
-                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-                }).addTo(map);
-
-                const layers = [];
-
-                // Satu L.circle per kecamatan layanan, berpusat di pusat kecamatan dengan radius layanannya.
-                serviceAreas.forEach((area) => {
-                    const center = [area.latitude, area.longitude];
-
-                    if (area.radius_km) {
-                        layers.push(window.L.circle(center, {
-                            radius: area.radius_km * 1000,
-                            color: '#174c3c',
-                            fillColor: '#174c3c',
-                            fillOpacity: 0.12,
-                            weight: 2,
-                        }).addTo(map).bindTooltip(`${area.name} · radius ${area.radius_km} km`));
-                    } else {
-                        layers.push(window.L.circleMarker(center, {
-                            radius: 7,
-                            color: '#174c3c',
-                            weight: 2,
-                            dashArray: '4 4',
-                            fillOpacity: 0,
-                        }).addTo(map).bindTooltip(`${area.name} · radius belum ditentukan`));
-                    }
-                });
-
-                if (workerPoint) {
-                    layers.push(window.L.marker([workerPoint.latitude, workerPoint.longitude], {
-                            title: workerName
-                        })
-                        .addTo(map)
-                        .bindTooltip(workerName));
-                }
-
-                if (layers.length > 0) {
-                    map.fitBounds(window.L.featureGroup(layers).getBounds(), {
-                        padding: [20, 20],
-                        maxZoom: 14
-                    });
-                }
-            });
-        </script>
-    @endif
-@endpush

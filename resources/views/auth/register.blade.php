@@ -5,11 +5,9 @@
 @section('auth-page', 'true')
 
 @php
-    $inputClass =
-        'block w-full border border-brand/25 bg-transparent px-4 py-3.5 text-sm text-hijau-gelap placeholder:text-neutral-500 transition focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10';
-    $errorInputClass =
-        'block w-full border border-red-700/60 bg-red-500/5 px-4 py-3.5 text-sm text-hijau-gelap placeholder:text-red-800 transition focus:border-red-700 focus:outline-none focus:ring-4 focus:ring-red-700/10';
-    $labelClass = 'mb-2 block text-sm font-semibold text-hijau-gelap';
+    $inputClass = 'ui-input';
+    $errorInputClass = 'ui-input ui-input-error';
+    $labelClass = 'ui-label';
     $selectedDistricts = old('districts', []);
     $selectedDistricts = is_array($selectedDistricts) ? $selectedDistricts : [];
     $detailsHaveErrors = $errors->has('address') || $errors->has('district_id');
@@ -28,7 +26,7 @@
             </div>
 
             <div class="max-w-2xl">
-                <p class="mb-2 text-2sx font-bold uppercase tracking-[0.2em] text-white/85 lg:mb-5 lg:text-[11px]">
+                <p class="mb-2 text-2sx font-bold uppercase tracking-[0.16em] text-white/85 lg:mb-5 lg:text-[11px]">
                     Keahlian bertemu kepercayaan.
                 </p>
                 <h2 class="font-raleway text-2xl font-bold leading-tight text-white sm:text-3xl lg:text-5xl xl:text-6xl">
@@ -39,15 +37,16 @@
 
         <section data-auth-scroll-panel
             class="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain bg-krem px-6 py-8 sm:px-10 lg:h-dvh lg:flex-none lg:px-12 lg:py-12 xl:px-20">
-            <div class="my-auto w-full max-w-md mx-auto">
+            <div class="my-auto w-full max-w-md mx-auto"
+                x-data="registrationForm(@js(['initialStep' => $initialRegistrationStep, 'role' => old('role', 'pelanggan')]))">
                 <p
-                    class="mb-5 flex flex-wrap items-center gap-x-3 text-[11px] font-bold uppercase tracking-[0.18em] text-hijau-gelap">
+                    class="mb-5 flex flex-wrap items-center gap-x-3 text-xs font-bold uppercase tracking-[0.16em] text-hijau-gelap">
                     <a href="{{ route('home') }}" class="text-brand hover:text-brand-medium">Menukang</a>
                     <span class="text-brand/50" aria-hidden="true">/</span>
                     <span>Selamat datang</span>
                 </p>
 
-                <h1 class="font-raleway text-3xl font-bold leading-tight text-hijau-gelap sm:text-4xl">
+                <h1 class="font-raleway text-3xl font-extrabold leading-tight text-hijau-gelap sm:text-4xl tracking-tight">
                     Mulai langkah baikmu.
                 </h1>
                 <p class="mt-2 text-sm leading-relaxed text-neutral-600">
@@ -56,28 +55,29 @@
 
                 <div class="mb-6 mt-8">
                     <div class="mb-2 flex items-center justify-between text-xs font-semibold text-hijau-gelap">
-                        <span id="registration-progress-label" role="status" aria-live="polite">
+                        <span id="registration-progress-label" role="status" aria-live="polite" x-text="progressLabel">
                             Langkah {{ $initialRegistrationStep }} dari 2
                         </span>
                         <span>Pendaftaran</span>
                     </div>
                     <div class="h-1 overflow-hidden bg-brand/10">
-                        <div id="registration-progress-bar" class="h-full bg-brand transition-[width] duration-300"
-                            style="width: {{ $initialRegistrationStep === 1 ? '50%' : '100%' }}"></div>
+                        <div class="h-full bg-brand transition-[width] duration-300"
+                            style="width: {{ $initialRegistrationStep === 1 ? '50%' : '100%' }}"
+                            :style="{ width: step === 1 ? '50%' : '100%' }"></div>
                     </div>
                 </div>
 
-                <form method="POST" action="{{ route('register') }}" data-registration-form class="flex flex-col gap-5">
+                <form method="POST" action="{{ route('register') }}" @submit="submit($event)" class="flex flex-col gap-5">
                     @csrf
 
-                    <section data-registration-step="1" aria-labelledby="account-card-title"
+                    <section x-ref="accountStep" aria-labelledby="account-card-title" :hidden="step !== 1"
                         @if ($initialRegistrationStep !== 1) hidden @endif class="flex flex-col gap-5">
                         <div class="flex items-start gap-3">
-                            <span class="pt-1 text-[11px] font-bold tracking-[0.18em] text-brand"
+                            <span class="pt-1 text-xs font-bold tracking-[0.16em] text-brand"
                                 aria-hidden="true">01</span>
                             <div>
-                                <h2 id="account-card-title" tabindex="-1"
-                                    class="font-raleway text-lg font-bold text-hijau-gelap">
+                                <h2 id="account-card-title" x-ref="step1Title" tabindex="-1"
+                                    class="font-raleway text-xl font-bold text-hijau-gelap">
                                     Data akun
                                 </h2>
                                 <p class="mt-1 text-sm text-neutral-600">Informasi dasar untuk membuat akun.</p>
@@ -86,7 +86,7 @@
 
                         <div>
                             <label for="role" class="{{ $labelClass }}">Saya ingin bergabung sebagai</label>
-                            <select id="role" name="role" data-role-input
+                            <select id="role" name="role" x-model="role"
                                 class="{{ $errors->has('role') ? $errorInputClass : $inputClass }}" required>
                                 <option value="pelanggan" @selected(old('role', 'pelanggan') === 'pelanggan')>Pelanggan</option>
                                 <option value="tukang" @selected(old('role') === 'tukang')>Tukang</option>
@@ -133,22 +133,22 @@
                                 required>
                         </div>
 
-                        <button type="button" data-next-step
-                            class="group inline-flex w-full items-center justify-center gap-3 bg-brand px-5 py-3.5 text-sm font-bold text-white transition hover:bg-brand-medium focus:outline-none focus:ring-4 focus:ring-brand/30">
+                        <button type="button" @click="next()"
+                            class="ui-btn ui-btn-primary group w-full">
                             Lanjut ke profil
                             <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"
                                 aria-hidden="true"></i>
                         </button>
                     </section>
 
-                    <section data-registration-step="2" aria-labelledby="profile-card-title"
+                    <section aria-labelledby="profile-card-title" :hidden="step !== 2"
                         @if ($initialRegistrationStep !== 2) hidden @endif class="flex flex-col gap-5">
                         <div class="flex items-start gap-3">
-                            <span class="pt-1 text-[11px] font-bold tracking-[0.18em] text-brand"
+                            <span class="pt-1 text-xs font-bold tracking-[0.16em] text-brand"
                                 aria-hidden="true">02</span>
                             <div>
-                                <h2 id="profile-card-title" tabindex="-1"
-                                    class="font-raleway text-lg font-bold text-hijau-gelap">
+                                <h2 id="profile-card-title" x-ref="step2Title" tabindex="-1"
+                                    class="font-raleway text-xl font-bold text-hijau-gelap">
                                     Informasi profil
                                 </h2>
                                 <p class="mt-1 text-sm text-neutral-600">Lengkapi detail sesuai peran yang dipilih.</p>
@@ -204,7 +204,7 @@
                         </details>
 
                         <fieldset id="worker-fields" class="flex flex-col gap-5 border border-brand/25 p-4 sm:p-5"
-                            @if (old('role', 'pelanggan') !== 'tukang') hidden @endif>
+                            :hidden="role !== 'tukang'" @if (old('role', 'pelanggan') !== 'tukang') hidden @endif>
                             <legend class="px-2 text-sm font-semibold text-hijau-gelap">Data tukang</legend>
 
                             <div>
@@ -216,7 +216,7 @@
                                         <label
                                             class="flex cursor-pointer items-center gap-3 border border-brand/20 bg-transparent px-3 py-2.5 text-sm text-hijau-gelap">
                                             <input type="checkbox" name="districts[]" value="{{ $district->id }}"
-                                                class="size-4 rounded border-brand/40 bg-transparent text-brand focus:ring-2 focus:ring-brand/20"
+                                                class="size-4 border-brand/40 bg-transparent text-brand focus:ring-2 focus:ring-brand/20"
                                                 @checked(in_array($district->id, $selectedDistricts))>
                                             <span>{{ $district->name }}</span>
                                         </label>
@@ -271,13 +271,13 @@
                         </fieldset>
 
                         <div class="grid grid-cols-2 gap-3">
-                            <button type="button" data-previous-step
-                                class="inline-flex items-center justify-center gap-2 border border-brand/30 px-4 py-3.5 text-sm font-semibold text-hijau-gelap transition hover:bg-brand/5 focus:outline-none focus:ring-4 focus:ring-brand/20">
+                            <button type="button" @click="goTo(1)"
+                                class="ui-btn ui-btn-outline">
                                 <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
                                 Kembali
                             </button>
                             <button type="submit"
-                                class="group inline-flex items-center justify-center gap-2 bg-brand px-4 py-3.5 text-sm font-bold text-white transition hover:bg-brand-medium focus:outline-none focus:ring-4 focus:ring-brand/30">
+                                class="ui-btn ui-btn-primary group">
                                 Buat akun
                                 <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"
                                     aria-hidden="true"></i>
@@ -301,72 +301,3 @@
         </section>
     </div>
 @endsection
-
-@push('scripts')
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const registrationForm = document.querySelector('[data-registration-form]');
-            const accountStep = document.querySelector('[data-registration-step="1"]');
-            const profileStep = document.querySelector('[data-registration-step="2"]');
-            const progressLabel = document.getElementById('registration-progress-label');
-            const progressBar = document.getElementById('registration-progress-bar');
-            const nextStepButton = document.querySelector('[data-next-step]');
-            const previousStepButton = document.querySelector('[data-previous-step]');
-            const roleInput = document.querySelector('[data-role-input]');
-            const workerFields = document.getElementById('worker-fields');
-
-            if (
-                !registrationForm ||
-                !accountStep ||
-                !profileStep ||
-                !progressLabel ||
-                !progressBar ||
-                !nextStepButton ||
-                !previousStepButton ||
-                !roleInput ||
-                !workerFields
-            ) {
-                return;
-            }
-
-            const showStep = (step) => {
-                const isAccountStep = step === 1;
-
-                accountStep.hidden = !isAccountStep;
-                profileStep.hidden = isAccountStep;
-                progressLabel.textContent = `Langkah ${step} dari 2`;
-                progressBar.style.width = isAccountStep ? '50%' : '100%';
-                (isAccountStep ? accountStep : profileStep).querySelector('h2').focus();
-            };
-
-            registrationForm.addEventListener('submit', (event) => {
-                if (profileStep.hidden) {
-                    event.preventDefault();
-                    nextStepButton.click();
-                }
-            });
-
-            nextStepButton.addEventListener('click', () => {
-                const invalidField = registrationForm.querySelector(
-                    '[data-registration-step="1"] :invalid'
-                );
-
-                if (invalidField) {
-                    invalidField.reportValidity();
-
-                    return;
-                }
-
-                showStep(2);
-            });
-
-            previousStepButton.addEventListener('click', () => {
-                showStep(1);
-            });
-
-            roleInput.addEventListener('change', () => {
-                workerFields.hidden = roleInput.value !== 'tukang';
-            });
-        });
-    </script>
-@endpush

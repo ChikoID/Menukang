@@ -5,11 +5,9 @@
 @section('auth-page', 'true')
 
 @php
-    $inputClass =
-        'block w-full border border-brand/25 bg-transparent px-4 py-3.5 text-sm text-hijau-gelap placeholder:text-neutral-500 transition focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10';
-    $errorInputClass =
-        'block w-full border border-red-700/60 bg-red-500/5 px-4 py-3.5 text-sm text-hijau-gelap placeholder:text-red-800 transition focus:border-red-700 focus:outline-none focus:ring-4 focus:ring-red-700/10';
-    $labelClass = 'mb-2 block text-sm font-semibold text-hijau-gelap';
+    $inputClass = 'ui-input';
+    $errorInputClass = 'ui-input ui-input-error';
+    $labelClass = 'ui-label';
 @endphp
 
 @section('content')
@@ -22,7 +20,7 @@
             </div>
 
             <div class="max-w-2xl">
-                <p class="mb-5 text-[11px] font-bold uppercase tracking-[0.2em] text-white/85">
+                <p class="mb-5 text-xs font-bold uppercase tracking-[0.16em] text-white/85">
                     Keahlian bertemu kepercayaan.
                 </p>
                 <h2 class="font-raleway text-4xl font-bold leading-tight text-white sm:text-5xl xl:text-6xl">
@@ -35,13 +33,13 @@
             class="flex min-h-120 items-center justify-center bg-krem px-6 py-12 sm:px-10 lg:min-h-screen lg:px-12 xl:px-20">
             <div class="w-full max-w-md">
                 <p
-                    class="mb-5 flex flex-wrap items-center gap-x-3 text-[11px] font-bold uppercase tracking-[0.18em] text-hijau-gelap">
+                    class="mb-5 flex flex-wrap items-center gap-x-3 text-xs font-bold uppercase tracking-[0.16em] text-hijau-gelap">
                     <a href="{{ route('home') }}" class="text-brand hover:text-brand-medium">Menukang</a>
                     <span class="text-brand/50" aria-hidden="true">/</span>
                     <span>Selamat datang</span>
                 </p>
 
-                <h1 class="font-raleway text-3xl font-bold leading-tight text-hijau-gelap sm:text-4xl">
+                <h1 class="font-raleway text-3xl font-extrabold leading-tight text-hijau-gelap sm:text-4xl tracking-tight">
                     Senang bertemu lagi.
                 </h1>
                 <p class="mt-2 text-sm leading-relaxed text-neutral-600">
@@ -74,7 +72,7 @@
                     </div>
 
                     <button type="submit"
-                        class="group mt-1 inline-flex w-full items-center justify-center gap-3 bg-brand px-5 py-3.5 text-sm font-bold text-white transition hover:bg-brand-medium focus:outline-none focus:ring-4 focus:ring-brand/30">
+                        class="ui-btn ui-btn-primary group mt-1 w-full">
                         Masuk
                         <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"
                             aria-hidden="true"></i>

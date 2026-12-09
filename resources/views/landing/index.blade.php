@@ -71,7 +71,7 @@
         @foreach ($landingMenu as $menuItem)
             <li>
                 <a href="{{ $menuItem['href'] }}"
-                    class="block rounded-md px-3 py-2 text-neutral-700 hover:bg-neutral-200 hover:text-neutral-950 md:px-0 md:py-0 md:hover:bg-transparent">
+                    class="block px-3 py-2 text-neutral-700 hover:bg-brand/5 hover:text-brand md:px-0 md:py-0 md:hover:bg-transparent">
                     {{ $menuItem['label'] }}
                 </a>
             </li>
@@ -84,7 +84,7 @@
         <i class="fa-solid fa-location-dot text-neutral-700" aria-hidden="true"></i>
         Pekanbaru
     </span>
-    <span class="h-5 w-px shrink-0 bg-neutral-300" aria-hidden="true"></span>
+    <span class="h-5 w-px shrink-0 bg-brand/20" aria-hidden="true"></span>
 
     @guest
         <a href="{{ route('login') }}"
@@ -92,7 +92,7 @@
             Masuk
         </a>
         <a href="{{ route('register') }}"
-            class="inline-flex bg-brand px-5 py-3 text-sm font-bold text-white hover:bg-brand-medium items-center justify-center gap-4">
+            class="ui-btn ui-btn-primary">
             Daftar
 
             <x-lucide-arrow-right class="w-4 h-4" />
@@ -105,7 +105,7 @@
         <div
             class="mx-auto grid max-w-7xl items-center gap-12 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:gap-10 lg:px-8 lg:py-14 xl:gap-16">
             <div class="relative z-10">
-                <p class="mb-6 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-brand">
+                <p class="mb-6 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-brand">
                     <span class="size-2 rounded-full bg-brand" aria-hidden="true"></span>
                     Tangan terampil. Hasil yang berarti.
                 </p>
@@ -131,12 +131,12 @@
 
                 <div class="mt-8 flex flex-col gap-3 sm:flex-row">
                     <a href="{{ route('workers.index') }}"
-                        class="inline-flex items-center justify-center gap-4 bg-brand px-6 py-3.5 text-sm font-bold text-white transition hover:bg-brand-medium focus:outline-none focus:ring-4 focus:ring-brand/30">
+                        class="ui-btn ui-btn-primary">
                         Cari Tukang <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </a>
                     @guest
                         <a href="{{ route('register') }}"
-                            class="inline-flex items-center justify-center gap-4 border border-brand/30 px-6 py-3.5 text-sm font-semibold text-hijau-gelap transition hover:bg-white/60 focus:outline-none focus:ring-4 focus:ring-brand/20">
+                            class="ui-btn ui-btn-outline">
                             Daftar sebagai Tukang <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                         </a>
                     @endguest
@@ -208,7 +208,7 @@
         <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
             <div class="mb-10 grid gap-6 lg:grid-cols-[1.4fr_0.6fr] lg:items-end">
                 <div>
-                    <p class="mb-5 text-[11px] font-bold uppercase tracking-[0.2em] text-hijau-gelap">
+                    <p class="mb-5 text-xs font-bold uppercase tracking-[0.16em] text-hijau-gelap">
                         01 <span class="px-2 text-brand/40">/</span> Keahlian untuk setiap kebutuhan
                     </p>
                     <h2
@@ -256,7 +256,7 @@
     <section id="cara-kerja" class="scroll-mt-16 bg-[#e9ede4]">
         <div class="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[0.9fr_2.1fr] lg:gap-16 lg:px-8 lg:py-20">
             <div>
-                <p class="mb-5 text-[11px] font-bold uppercase tracking-[0.2em] text-hijau-gelap">
+                <p class="mb-5 text-xs font-bold uppercase tracking-[0.16em] text-hijau-gelap">
                     02 <span class="px-2 text-brand/40">/</span> Sederhana dari awal
                 </p>
                 <h2 class="max-w-sm font-raleway text-3xl font-bold leading-tight text-hijau-gelap sm:text-4xl">
@@ -282,7 +282,7 @@
             <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20 border-b border-brand/30">
                 <div class="mb-9 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <p class="mb-5 text-[11px] font-bold uppercase tracking-[0.2em] text-hijau-gelap">
+                        <p class="mb-5 text-xs font-bold uppercase tracking-[0.16em] text-hijau-gelap">
                             03 <span class="px-2 text-brand/40">/</span> Kenali tangan di balik karya
                         </p>
                         <h2 class="font-raleway text-3xl font-bold leading-tight text-hijau-gelap sm:text-4xl lg:text-5xl">
@@ -308,7 +308,7 @@
                         <article class="group overflow-hidden border border-brand/35 transition hover:border-brand/70">
                             <a href="{{ route('workers.show', $featuredWorker) }}"
                                 aria-label="Lihat profil {{ $featuredWorker->user->name }}"
-                                class="relative block aspect-[1.6/1] overflow-hidden bg-brand-softer focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/40">
+                                class="relative block aspect-[1.6/1] overflow-hidden bg-krem focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/40">
                                 <img src="{{ $workerPhoto }}"
                                     alt="{{ $latestPortfolio?->title ?? 'Foto ' . $featuredWorker->user->name }}"
                                     class="size-full object-cover transition duration-500 group-hover:scale-105">
@@ -344,7 +344,7 @@
 
                                 <h3 class="mt-4 font-raleway text-xl font-bold text-hijau-gelap sm:text-2xl">
                                     <a href="{{ route('workers.show', $featuredWorker) }}"
-                                        class="rounded-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/40">
+                                        class="focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/40">
                                         {{ $featuredWorker->user->name }}
                                     </a>
                                 </h3>
@@ -356,7 +356,7 @@
                                 </p>
 
                                 <a href="{{ route('workers.show', $featuredWorker) }}"
-                                    class="mt-5 flex items-center justify-between gap-4 border-t border-neutral-300 pt-4 text-sm font-medium text-neutral-700 transition hover:text-brand">
+                                    class="mt-5 flex items-center justify-between gap-4 border-t border-brand/20 pt-4 text-sm font-medium text-neutral-700 transition hover:text-brand">
                                     <span class="line-clamp-1">
                                         {{ $latestPortfolio?->title ?? ($featuredWorker->description ?? 'Lihat profil tukang') }}
                                     </span>
@@ -374,7 +374,7 @@
     <section id="tentang" class="scroll-mt-16 border-b border-brand/20 bg-krem">
         <div class="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-20">
             <div>
-                <p class="mb-5 text-[11px] font-bold uppercase tracking-[0.2em] text-hijau-gelap">
+                <p class="mb-5 text-xs font-bold uppercase tracking-[0.16em] text-hijau-gelap">
                     04 <span class="px-2 text-brand/40">/</span> Jelas di awal, nyaman di akhir
                 </p>
                 <h2 class="max-w-lg font-raleway text-3xl font-bold leading-tight text-hijau-gelap sm:text-4xl">
@@ -405,7 +405,7 @@
         <div
             class="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-12 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8 lg:py-14">
             <div>
-                <p class="mb-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/80">
+                <p class="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-white/80">
                     Dari Pekanbaru, untuk ruang hidupmu.
                 </p>
                 <h2 class="max-w-2xl font-raleway text-3xl font-bold leading-tight sm:text-4xl">

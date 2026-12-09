@@ -38,6 +38,10 @@ return new class extends Migration
             $table->string('status', 20)->default('pending')->index();
             $table->text('cancellation_reason')->nullable();
             $table->timestamps();
+
+            // Dashboard tukang/pelanggan menghitung pesanan per status untuk pemiliknya.
+            $table->index(['worker_id', 'status']);
+            $table->index(['customer_id', 'status']);
         });
     }
 

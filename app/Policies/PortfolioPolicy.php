@@ -40,6 +40,7 @@ class PortfolioPolicy
     private function ownsPortfolio(User $user, Portfolio $portfolio): bool
     {
         return $user->role === 'tukang'
-            && $user->worker()->whereKey($portfolio->worker_id)->exists();
+            && $user->worker !== null
+            && $user->worker->getKey() === (int) $portfolio->worker_id;
     }
 }

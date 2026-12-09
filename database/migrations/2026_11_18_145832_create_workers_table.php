@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('worker_type_id')->constrained()->onDelete('cascade');
             $table->integer('experience_years')->nullable();
             $table->text('description')->nullable();
-            $table->enum('status', ['active', 'inactive'])->default('active');
+            $table->enum('status', ['active', 'inactive'])->default('active')->index();
             $table->timestamp('verified_at')->nullable();
             $table->timestamps();
         });

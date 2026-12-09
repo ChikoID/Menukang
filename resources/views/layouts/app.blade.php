@@ -28,8 +28,8 @@
     @stack('styles')
 </head>
 
-<body
-    class="flex min-h-screen flex-col font-open-sans text-body antialiased  {{ View::hasSection('sidebar') ? 'bg-brand-softer' : 'bg-neutral-secondary' }}">
+<body x-data="{ sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false"
+    class="flex min-h-screen flex-col font-open-sans bg-krem text-neutral-700 antialiased">
     @unless (View::hasSection('auth-page'))
         @include('partials.navbar')
     @endunless
@@ -41,7 +41,7 @@
     <div
         class="flex flex-1 flex-col {{ View::hasSection('auth-page') ? '' : 'pt-16' }} {{ View::hasSection('sidebar') ? 'lg:ml-56' : '' }}">
         {{-- Halaman bisa mengganti class <main> lewat @section('main-class'), misalnya tanpa padding untuk section selebar layar. --}}
-        <main class="@yield('main-class', 'flex-1 p-4 sm:p-6')">
+        <main class="@yield('main-class', 'flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8')">
             @include('partials.flash')
             @yield('content')
         </main>

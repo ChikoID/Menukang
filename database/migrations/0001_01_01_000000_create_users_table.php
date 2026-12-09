@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('password');
 
             $table->string('phone')->nullable();
-            $table->string('role')->default('user');
+            $table->string('role')->default('user')->index();
             $table->text('address')->nullable();
             $table->string('photo')->nullable();
             $table->foreignId('district_id')->nullable()->constrained()->nullOnDelete();

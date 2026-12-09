@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Orders\ChangeRequestController;
+use App\Http\Controllers\Orders\CustomerOrderController;
 use App\Http\Controllers\Orders\OfferController;
 use App\Http\Controllers\Orders\OrderController;
 use App\Http\Controllers\Orders\OrderOfferController;
@@ -74,4 +75,5 @@ Route::middleware(['auth', 'roles:tukang'])->prefix('tukang')->name('tukang.')->
 
 Route::middleware(['auth', 'roles:pelanggan'])->prefix('pelanggan')->name('pelanggan.')->group(function () {
     Route::get('dashboard', [DashboardController::class, 'pelanggan'])->name('dashboard');
+    Route::get('orders', [CustomerOrderController::class, 'index'])->name('orders.index');
 });
