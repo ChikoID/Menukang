@@ -17,7 +17,7 @@ Dari pengumpulan data terhadap tukang bangunan dan tukang kebun, ditemukan beber
 - Harga tidak memiliki acuan, dan belum jelas siapa yang menanggung material, alat, dan biaya survei.
 - Tidak ada catatan kesepakatan yang dapat dirujuk kedua pihak saat pekerjaan tertunda atau bermasalah.
 
-**Menukang** adalah marketplace C2C (*consumer to consumer*) yang mempertemukan pelanggan dengan tukang secara langsung. Pelanggan dapat mencari tukang berdasarkan jenis keahlian dan lokasi, sedangkan tukang dapat menjangkau pelanggan di luar lingkungan sekitarnya.
+**Menukang** adalah marketplace C2C (_consumer to consumer_) yang mempertemukan pelanggan dengan tukang secara langsung. Pelanggan dapat mencari tukang berdasarkan jenis keahlian dan lokasi, sedangkan tukang dapat menjangkau pelanggan di luar lingkungan sekitarnya.
 
 Dokumentasi struktur, relasi database, alur request dan fitur, validasi, penyimpanan, konfigurasi, integrasi, batas implementasi, serta deployment tersedia di [DOKUMENTASI-TEKNIS.md](./DOKUMENTASI-TEKNIS.md).
 
@@ -36,32 +36,32 @@ Dokumentasi struktur, relasi database, alur request dan fitur, validasi, penyimp
 
 **Kelompok 11, Kelas 2 TI E**
 
-| No | Nama | NIM |
-|---|---|---|
-| 1 | Chiko Maulana Ahmad | 2555301041 |
-| 2 | Reynata Handra Vilano | 2555301167 |
-| 3 | Zalva Zahiyah Manda Davia Putri | 2555301209 |
+| No  | Nama                            | NIM        |
+| --- | ------------------------------- | ---------- |
+| 1   | Chiko Maulana Ahmad             | 2555301041 |
+| 2   | Reynata Handra Vilano           | 2555301167 |
+| 3   | Zalva Zahiyah Manda Davia Putri | 2555301209 |
 
 ## Teknologi yang Digunakan
 
-| Bagian | Teknologi |
-|---|---|
-| Backend | Laravel 13 (PHP 8.3 ke atas) |
-| Frontend | Blade, Tailwind CSS 4, tema CSS Flowbite 4 |
-| Interaksi tampilan | Alpine.js 3 |
-| Peta | Leaflet 1.9 + OpenStreetMap |
-| Icon | Font Awesome 7 |
-| Database | SQLite (default) atau MySQL |
-| Build tool | Vite |
+| Bagian             | Teknologi                                  |
+| ------------------ | ------------------------------------------ |
+| Backend            | Laravel 13 (PHP 8.3 ke atas)               |
+| Frontend           | Blade, Tailwind CSS 4, tema CSS Flowbite 4 |
+| Interaksi tampilan | Alpine.js 3                                |
+| Peta               | Leaflet 1.9 + OpenStreetMap                |
+| Icon               | Font Awesome 7, Lucide Icon                |
+| Database           | SQLite (default) atau MySQL                |
+| Build tool         | Vite                                       |
 
 ## Halaman per Peran
 
-| Peran | Halaman utama |
-|---|---|
-| Pengunjung | Landing (`/`), cari tukang (`/workers`), profil tukang, login, daftar |
-| Pelanggan | Beranda (`/pelanggan/dashboard`), pesanan saya (`/pelanggan/orders`), ajukan pekerjaan, detail pesanan, profil |
-| Tukang | Dashboard (`/tukang/dashboard`), portofolio (`/tukang/portfolios`), penawaran dan detail pesanan, profil |
-| Admin | Dashboard (`/admin/dashboard`), pengguna, jenis tukang, acuan harga, daftar pesanan, profil |
+| Peran              | Halaman utama                                                                                                  |
+| ------------------ | -------------------------------------------------------------------------------------------------------------- |
+| Pengunjung (Guest) | Landing (`/`), cari tukang (`/workers`), profil tukang, login, daftar                                          |
+| Pelanggan          | Beranda (`/pelanggan/dashboard`), pesanan saya (`/pelanggan/orders`), ajukan pekerjaan, detail pesanan, profil |
+| Tukang             | Dashboard (`/tukang/dashboard`), portofolio (`/tukang/portfolios`), penawaran dan detail pesanan, profil       |
+| Admin              | Dashboard (`/admin/dashboard`), pengguna, jenis tukang, acuan harga, daftar pesanan, profil                    |
 
 Admin dan tukang memakai sidebar. Pelanggan dan pengunjung memakai navbar di atas dan footer.
 
@@ -73,13 +73,13 @@ Admin dan tukang memakai sidebar. Pelanggan dan pengunjung memakai navbar di ata
 
 Pastikan perangkat lunak berikut sudah terpasang di komputer Anda:
 
-| Perangkat Lunak | Versi Minimal | Cara Cek |
-|---|---|---|
-| PHP | 8.3 | `php -v` |
-| Composer | 2.x | `composer -V` |
-| Node.js | 20.19 atau 22.12 | `node -v` |
-| npm | (ikut Node.js) | `npm -v` |
-| Git | (bebas) | `git --version` |
+| Perangkat Lunak | Versi Minimal    | Cara Cek        |
+| --------------- | ---------------- | --------------- |
+| PHP             | 8.3              | `php -v`        |
+| Composer        | 2.x              | `composer -V`   |
+| Node.js         | 20.19 atau 22.12 | `node -v`       |
+| npm             | (ikut Node.js)   | `npm -v`        |
+| Git             | (bebas)          | `git --version` |
 
 > **Pengguna Windows:** cara paling mudah adalah memakai [Laragon](https://laragon.org/), karena PHP, Composer, Node.js, dan MySQL sudah tersedia di dalamnya. Letakkan projek di folder `C:\laragon\www`.
 
@@ -136,16 +136,16 @@ New-Item database/database.sqlite
 1. Buat database baru, misalnya `menukang`, melalui phpMyAdmin, HeidiSQL, atau terminal MySQL.
 2. Ubah bagian database di `.env` menjadi seperti ini (hapus tanda `#` di depannya):
 
-   ```env
-   DB_CONNECTION=mysql
-   DB_HOST=127.0.0.1
-   DB_PORT=3306
-   DB_DATABASE=menukang
-   DB_USERNAME=root
-   DB_PASSWORD=
-   ```
+    ```env
+    DB_CONNECTION=mysql
+    DB_HOST=127.0.0.1
+    DB_PORT=3306
+    DB_DATABASE=menukang
+    DB_USERNAME=root
+    DB_PASSWORD=
+    ```
 
-   Sesuaikan `DB_USERNAME` dan `DB_PASSWORD` dengan pengaturan MySQL Anda. Di Laragon, bawaannya adalah `root` tanpa password.
+    Sesuaikan `DB_USERNAME` dan `DB_PASSWORD` dengan pengaturan MySQL Anda. Di Laragon, bawaannya adalah `root` tanpa password.
 
 ### 6. Jalankan Migrasi dan Seeder
 
@@ -157,9 +157,9 @@ php artisan migrate --seed
 
 Seeder utama membuat akun admin dan akun tukang demo dari `database/data/demo.php`:
 
-| Peran | Email | Password |
-|---|---|---|
-| Admin | `admin@menukang.test` | `password` |
+| Peran       | Email                          | Password   |
+| ----------- | ------------------------------ | ---------- |
+| Admin       | `admin@menukang.test`          | `password` |
 | Tukang demo | Lihat `database/data/demo.php` | `password` |
 
 > ⚠️ **Penting:** akun di atas hanya untuk keperluan pengembangan. Seeder utama tidak membuat akun `test@example.com`; `UserSeeder` tersedia tetapi tidak dipanggil oleh `DatabaseSeeder`. Segera ganti password dan jangan gunakan data demo jika aplikasi dipasang di server publik.
@@ -220,16 +220,15 @@ Jika memakai SQLite, buat dulu file `database/database.sqlite` seperti pada lang
 
 ## Perintah yang Sering Dipakai
 
-| Kebutuhan | Perintah |
-|---|---|
-| Menjalankan server Laravel | `php artisan serve` |
-| Menjalankan Vite (mode pengembangan) | `npm run dev` |
-| Build CSS/JS | `npm run build` |
-| Menerapkan migration baru | `php artisan migrate` |
+| Kebutuhan                                     | Perintah                                                           |
+| --------------------------------------------- | ------------------------------------------------------------------ |
+| Menjalankan server Laravel                    | `php artisan serve`                                                |
+| Menjalankan Vite (mode pengembangan)          | `npm run dev`                                                      |
+| Build CSS/JS                                  | `npm run build`                                                    |
+| Menerapkan migration baru                     | `php artisan migrate`                                              |
 | Membangun ulang database dari nol + data demo | `php artisan migrate:fresh --seed` (⚠️ menghapus semua data lokal) |
-| Membuat link folder upload | `php artisan storage:link` |
-| Merapikan format kode PHP | `vendor/bin/pint` |
-| Menjalankan test | `php artisan test` |
+| Membuat link folder upload                    | `php artisan storage:link`                                         |
+| Merapikan format kode PHP                     | `vendor/bin/pint`                                                  |
 
 ## Panduan Singkat Tampilan
 
@@ -249,31 +248,23 @@ Agar tampilan tetap konsisten, gunakan kelas dasar yang sudah tersedia di `resou
 ```
 
 - **Interaksi:** semua interaksi tampilan memakai **Alpine.js**.
-  - Interaksi kecil cukup ditulis di Blade, misalnya `x-data="{ open: false }"`.
-  - Logika yang lebih besar ada di `resources/js/components/` dan dipanggil dengan `x-data="namaKomponen(...)"`.
+    - Interaksi kecil cukup ditulis di Blade, misalnya `x-data="{ open: false }"`.
+    - Logika yang lebih besar ada di `resources/js/components/` dan dipanggil dengan `x-data="namaKomponen(...)"`.
 - **Notifikasi:** pakai `->with('success', '...')` atau `->with('error', '...')` dari controller. Pesannya otomatis tampil sebagai toast.
 
 Penjelasan lengkap ada di [DOKUMENTASI-TEKNIS.md](./DOKUMENTASI-TEKNIS.md) bagian 3.
 
-## Menjalankan Test
-
-```bash
-php artisan test
-```
-
-> Saat ini `RefreshDatabase` di `tests/Pest.php` masih dinonaktifkan, sehingga `ExampleTest` untuk landing page gagal karena tabelnya belum dibuat. Aktifkan baris `->use(RefreshDatabase::class)` atau tambahkan `uses(RefreshDatabase::class)` pada test yang membutuhkan database.
-
 ## Mengatasi Masalah yang Sering Terjadi
 
-| Masalah | Solusi |
-|---|---|
-| `Unable to locate file in Vite manifest` | Jalankan `npm run build`, atau biarkan `npm run dev` tetap berjalan. |
-| `No application encryption key has been specified` | Jalankan `php artisan key:generate`. |
-| `Database file at path [...] does not exist` | Buat file `database/database.sqlite` (lihat langkah 5, pilihan A). |
-| `SQLSTATE[HY000] [1049] Unknown database` | Database MySQL belum dibuat, atau nama di `DB_DATABASE` tidak sesuai. |
-| `could not find driver` | Aktifkan ekstensi `pdo_sqlite` atau `pdo_mysql` di `php.ini`, lalu restart terminal atau Laragon. |
-| Tampilan berantakan atau tidak ada style | Pastikan `npm run dev` sedang berjalan atau `npm run build` sudah dijalankan, lalu muat ulang halaman dengan `Ctrl + F5`. |
-| Perubahan `.env` tidak terbaca | Jalankan `php artisan config:clear`. |
-| Foto upload tidak muncul | Jalankan `php artisan storage:link`. |
-| Dropdown, menu HP, atau peta tidak bereaksi saat diklik | JavaScript (Alpine.js) belum termuat; jalankan `npm run dev` atau `npm run build`, lalu muat ulang dengan `Ctrl + F5`. |
-| Error kolom/indeks setelah menarik perubahan migration | Jika migration lama diubah, bangun ulang database lokal dengan `php artisan migrate:fresh --seed` (data lokal akan terhapus). |
+| Masalah                                                 | Solusi                                                                                                                        |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `Unable to locate file in Vite manifest`                | Jalankan `npm run build`, atau biarkan `npm run dev` tetap berjalan.                                                          |
+| `No application encryption key has been specified`      | Jalankan `php artisan key:generate`.                                                                                          |
+| `Database file at path [...] does not exist`            | Buat file `database/database.sqlite` (lihat langkah 5, pilihan A).                                                            |
+| `SQLSTATE[HY000] [1049] Unknown database`               | Database MySQL belum dibuat, atau nama di `DB_DATABASE` tidak sesuai.                                                         |
+| `could not find driver`                                 | Aktifkan ekstensi `pdo_sqlite` atau `pdo_mysql` di `php.ini`, lalu restart terminal atau Laragon.                             |
+| Tampilan berantakan atau tidak ada style                | Pastikan `npm run dev` sedang berjalan atau `npm run build` sudah dijalankan, lalu muat ulang halaman dengan `Ctrl + F5`.     |
+| Perubahan `.env` tidak terbaca                          | Jalankan `php artisan config:clear`.                                                                                          |
+| Foto upload tidak muncul                                | Jalankan `php artisan storage:link`.                                                                                          |
+| Dropdown, menu HP, atau peta tidak bereaksi saat diklik | JavaScript (Alpine.js) belum termuat; jalankan `npm run dev` atau `npm run build`, lalu muat ulang dengan `Ctrl + F5`.        |
+| Error kolom/indeks setelah menarik perubahan migration  | Jika migration lama diubah, bangun ulang database lokal dengan `php artisan migrate:fresh --seed` (data lokal akan terhapus). |
