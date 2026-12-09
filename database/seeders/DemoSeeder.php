@@ -17,7 +17,7 @@ class DemoSeeder extends Seeder
 {
     private const EXPECTED_ACTIVE_WORKERS = 25;
 
-    private const REVIEWS_PER_WORKER = 3;
+    private const REVIEWS_PER_WORKER = 6;
 
     /**
      * Create the demo workers, service areas, and portfolio photos.

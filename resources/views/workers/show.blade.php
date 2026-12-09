@@ -52,6 +52,10 @@
     @endguest
 @endsection
 
+@section('footer')
+    @include('partials.brand-footer')
+@endsection
+
 @section('content')
     @php
         $profilePhotoUrl = photo_url($worker->user->photo) ?? asset('images/demo/profiles/worker-01.jpg');
@@ -269,7 +273,7 @@
             @if ($reviews->isEmpty())
                 <p class="border border-brand/20 p-5 text-base text-neutral-600">Belum ada ulasan pelanggan.</p>
             @else
-                <ul role="list" class="grid gap-4 md:grid-cols-2">
+                <ul role="list" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($reviews as $review)
                         <li class="flex min-h-full flex-col gap-4 border border-brand/20 p-5 sm:p-6">
                             <div class="flex items-center justify-between gap-3">

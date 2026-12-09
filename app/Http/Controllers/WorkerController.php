@@ -118,7 +118,7 @@ class WorkerController extends Controller
             'reviews' => $worker->reviews()
                 ->with(['customer:id,name', 'order:id,title'])
                 ->latest()
-                ->limit(10)
+                ->limit(3)
                 ->get(),
             'workerPoint' => $worker->user->hasLocation()
                 ? ['latitude' => $worker->user->latitude, 'longitude' => $worker->user->longitude]

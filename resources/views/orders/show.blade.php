@@ -1,61 +1,155 @@
 @extends('layouts.app')
 
-@section('title', 'Pesanan #'.$order->id)
+@section('title', 'Pesanan MNK-'.str_pad((string) $order->id, 4, '0', STR_PAD_LEFT))
 @section('main-class', 'flex-1 bg-krem')
 @include('partials.public-navbar-sections')
 
 @section('content')
+    @php
+        $orderCode = 'MNK-'.str_pad((string) $order->id, 4, '0', STR_PAD_LEFT);
+        $isAssignedWorker = auth()->id() === $order->worker->user->id;
+        $nextStep = match ($order->status) {
+            \App\Enums\OrderStatus::Draft => 'Lengkapi pengajuan sebelum pekerjaan dikirim ke tukang.',
+            \App\Enums\OrderStatus::Pending => $isAssignedWorker
+                ? 'Tinjau kebutuhan pelanggan dan berikan respons atas pengajuan ini.'
+                : 'Tukang akan meninjau kebutuhan dan menyiapkan penawaran.',
+            \App\Enums\OrderStatus::Approved => $isAssignedWorker
+                ? ($order->offer
+                    ? 'Penawaran sudah dikirim. Tunggu pelanggan meninjau dan menyetujuinya.'
+                    : 'Siapkan rincian biaya agar pelanggan dapat meninjau penawaran.')
+                : ($order->offer
+                    ? 'Tinjau rincian penawaran dan saran teknis sebelum menyetujuinya.'
+                    : 'Tukang sedang meninjau kebutuhan dan menyiapkan penawaran.'),
+            \App\Enums\OrderStatus::Agreed => $isAssignedWorker
+                ? 'Mulai pekerjaan dan catat perkembangannya melalui linimasa.'
+                : 'Catat pembayaran sesuai kesepakatan agar pekerjaan dapat dimulai.',
+            \App\Enums\OrderStatus::Processing => $isAssignedWorker
+                ? 'Perbarui linimasa pekerjaan dan konfirmasi pembayaran yang diterima.'
+                : 'Pantau perkembangan pekerjaan dan pembayaran melalui halaman ini.',
+            \App\Enums\OrderStatus::Completed => $order->review
+                ? 'Pekerjaan sudah selesai. Terima kasih telah menggunakan Menukang.'
+                : ($isAssignedWorker
+                    ? 'Pekerjaan selesai. Pelanggan dapat memberikan ulasan di halaman ini.'
+                    : 'Pekerjaan sudah selesai. Bagikan pengalaman Anda melalui ulasan.'),
+            \App\Enums\OrderStatus::Rejected => 'Pengajuan ini ditolak. Hubungi tukang jika perlu klarifikasi.',
+            \App\Enums\OrderStatus::Cancelled => 'Pengajuan ini telah dibatalkan.',
+        };
+        $priceTotal = $order->priceSummaryTotal();
+        $confirmedAmount = $order->paidAmount();
+        $pendingAmount = $order->pendingPaymentAmount();
+        $remainingAmount = max(0, $priceTotal - $confirmedAmount);
+        $downPayment = (int) ($order->offer?->down_payment ?? $order->down_payment ?? 0);
+        $canConfirmPayment = auth()->user()->can('confirmPayment', $order);
+    @endphp
+
     <div class="order-page mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <header class="flex flex-col gap-3 rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs sm:flex-row sm:items-start sm:justify-between sm:p-6">
+        <header class="flex flex-col gap-3 border border-brand/20 bg-white/50 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
             <div>
-                <p class="text-sm text-body">Pesanan #{{ $order->id }} &middot; diajukan {{ $order->created_at?->format('d M Y, H:i') }}</p>
-                <h1 class="mt-1 text-xl font-semibold text-heading sm:text-2xl">{{ $order->title }}</h1>
-                <p class="mt-1 text-sm text-body">
-                    Untuk <a href="{{ route('workers.show', $order->worker) }}" class="font-medium text-fg-brand hover:underline">{{ $order->worker->user->name }}</a>
+                <p class="text-xs font-bold uppercase tracking-[0.16em] text-hijau-gelap">{{ $orderCode }}</p>
+                <h1 class="mt-1 font-raleway text-2xl font-bold text-hijau-gelap sm:text-3xl">{{ $order->title }}</h1>
+                <p class="mt-2 text-sm text-neutral-600">
+                    Diajukan {{ $order->created_at?->format('d M Y, H:i') }} untuk
+                    <a href="{{ route('workers.show', $order->worker) }}" class="font-semibold text-brand hover:underline">{{ $order->worker->user->name }}</a>
                     &middot; {{ $order->worker->workerType->name }}
                 </p>
             </div>
-            <x-status-badge :status="$order->status" class="self-start" />
+            @if ($order->status === \App\Enums\OrderStatus::Pending)
+                <span class="self-start border border-amber-300 bg-amber-100/70 px-3 py-2 text-sm font-semibold text-amber-900">
+                    Menunggu respons
+                </span>
+            @else
+                <x-status-badge :status="$order->status" class="self-start" />
+            @endif
         </header>
+
+        <section class="border border-brand bg-brand p-5 text-white sm:p-6">
+            <p class="text-xs font-bold uppercase tracking-[0.18em] text-white/75">Langkah berikutnya</p>
+            <h2 class="mt-2 font-raleway text-xl font-bold sm:text-2xl">Yang perlu dilakukan sekarang</h2>
+            <p class="mt-2 text-sm leading-relaxed text-white/90">{{ $nextStep }}</p>
+        </section>
 
         <div class="grid gap-6 lg:grid-cols-3">
             <div class="flex flex-col gap-6 lg:col-span-2">
-                <section class="rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs sm:p-6">
-                    <h2 class="mb-4 text-lg font-semibold text-heading">Rincian Pekerjaan</h2>
+                <section class="border border-brand/20 bg-white/50 p-5 sm:p-6">
+                    <div class="mb-5">
+                        <p class="text-xs font-bold uppercase tracking-[0.16em] text-hijau-gelap">01 / Informasi pekerjaan</p>
+                        <h2 class="mt-2 font-raleway text-xl font-bold text-hijau-gelap">Rincian pekerjaan</h2>
+                    </div>
+
+                    <dl class="mb-5 grid gap-4 text-sm sm:grid-cols-2">
+                        <div>
+                            <dt class="text-neutral-600">Pelanggan</dt>
+                            <dd class="mt-1 font-semibold text-hijau-gelap">{{ $order->customer->name }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-neutral-600">Mitra tukang</dt>
+                            <dd class="mt-1 font-semibold text-hijau-gelap">{{ $order->worker->user->name }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-neutral-600">Lokasi</dt>
+                            <dd class="mt-1 font-medium text-hijau-gelap">
+                                {{ $order->address }}{{ $order->district ? ', '.$order->district->name : '' }}, Pekanbaru
+                            </dd>
+                            @if ($order->latitude !== null)
+                                <dd class="mt-1">
+                                    <a href="https://www.openstreetmap.org/?mlat={{ $order->latitude }}&mlon={{ $order->longitude }}#map=17/{{ $order->latitude }}/{{ $order->longitude }}"
+                                        target="_blank" rel="noopener" class="text-xs font-semibold text-brand hover:underline">
+                                        Lihat titik lokasi <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                    </a>
+                                </dd>
+                            @endif
+                        </div>
+                        <div>
+                            <dt class="text-neutral-600">Material</dt>
+                            <dd class="mt-1 font-medium text-hijau-gelap">
+                                {{ $order->materialByLabel() ?? $order->offer?->materialByLabel() ?? 'Belum ditentukan' }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-neutral-600">Jadwal yang diinginkan</dt>
+                            <dd class="mt-1 font-medium text-hijau-gelap">{{ $order->scheduled_date?->translatedFormat('d F Y') ?? 'Belum ditentukan' }}</dd>
+                        </div>
+                        @if ($order->contact_name)
+                            <div>
+                                <dt class="text-neutral-600">Penerima di lokasi</dt>
+                                <dd class="mt-1 font-medium text-hijau-gelap">{{ $order->contact_name }} &middot; {{ $order->contact_phone }}</dd>
+                            </div>
+                        @endif
+                    </dl>
 
                     @if ($detailRows !== [])
-                        <dl class="mb-5 grid gap-4 text-sm sm:grid-cols-2">
+                        <dl class="mb-5 grid gap-4 border-t border-brand/15 pt-5 text-sm sm:grid-cols-2">
                             @foreach ($detailRows as $row)
                                 <div>
-                                    <dt class="text-body">{{ $row['label'] }}</dt>
-                                    <dd class="font-medium text-heading">{{ $row['value'] }}</dd>
+                                    <dt class="text-neutral-600">{{ $row['label'] }}</dt>
+                                    <dd class="mt-1 font-medium text-hijau-gelap">{{ $row['value'] }}</dd>
                                 </div>
                             @endforeach
                         </dl>
                     @endif
 
-                    <h3 class="mb-1 text-sm font-medium text-body">Deskripsi</h3>
-                    <p class="whitespace-pre-line text-sm leading-relaxed text-heading">{{ $order->description }}</p>
-                </section>
+                    <h3 class="mb-1 text-sm font-semibold text-hijau-gelap">Deskripsi</h3>
+                    <p class="whitespace-pre-line text-sm leading-relaxed text-neutral-700">{{ $order->description }}</p>
 
-                <section class="rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs sm:p-6">
-                    <h2 class="mb-4 text-lg font-semibold text-heading">Foto Kondisi</h2>
+                    <div class="mt-5 border-t border-brand/15 pt-5">
+                        <h3 class="mb-4 text-sm font-semibold text-hijau-gelap">Foto kondisi</h3>
 
-                    @if ($order->photos->isEmpty())
-                        <x-empty-state icon="fa-solid fa-images" title="Belum ada foto" message="Pesanan ini belum memiliki foto." />
-                    @else
-                        <div class="grid gap-4 sm:grid-cols-2">
-                            @foreach ($order->photos as $photo)
-                                <figure class="overflow-hidden rounded-base border border-default bg-neutral-primary">
-                                    <a href="{{ Storage::disk('public')->url($photo->path) }}" target="_blank" rel="noopener">
-                                        <img src="{{ Storage::disk('public')->url($photo->path) }}" alt="{{ $photo->kindLabel() }}"
-                                            class="aspect-4/3 w-full object-cover">
-                                    </a>
-                                    <figcaption class="p-3 text-sm font-medium text-heading">{{ $photo->kindLabel() }}</figcaption>
-                                </figure>
-                            @endforeach
-                        </div>
-                    @endif
+                        @if ($order->photos->isEmpty())
+                            <x-empty-state icon="fa-solid fa-images" title="Belum ada foto" message="Pesanan ini belum memiliki foto." />
+                        @else
+                            <div class="grid gap-4 sm:grid-cols-2">
+                                @foreach ($order->photos as $photo)
+                                    <figure class="overflow-hidden border border-brand/20 bg-white">
+                                        <a href="{{ Storage::disk('public')->url($photo->path) }}" target="_blank" rel="noopener">
+                                            <img src="{{ Storage::disk('public')->url($photo->path) }}" alt="{{ $photo->kindLabel() }}"
+                                                class="aspect-4/3 w-full object-cover">
+                                        </a>
+                                        <figcaption class="p-3 text-sm font-medium text-hijau-gelap">{{ $photo->kindLabel() }}</figcaption>
+                                    </figure>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
                 </section>
 
                 {{-- Survei, saran teknis, dan penawaran. Persetujuan penawaran terkunci sampai semua saran dicentang. --}}
@@ -70,8 +164,8 @@
                 @endphp
 
                 @if ($survey)
-                    <section class="rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs sm:p-6">
-                        <h2 class="mb-4 text-lg font-semibold text-heading">Hasil Survei</h2>
+                    <section class="border border-brand/20 bg-white/50 p-5 sm:p-6">
+                        <h2 class="mb-4 font-raleway text-lg font-bold text-hijau-gelap">Hasil Survei</h2>
 
                         <dl class="grid gap-4 text-sm sm:grid-cols-3">
                             <div>
@@ -106,10 +200,11 @@
                 @endif
 
                 @if ($offer)
-                    <section class="rounded-base border {{ $canAccept ? 'border-brand' : 'border-default' }} bg-neutral-primary-soft p-5 shadow-xs sm:p-6">
+                    <section class="border {{ $canAccept ? 'border-brand' : 'border-brand/20' }} bg-white/50 p-5 sm:p-6">
                         <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
                             <div>
-                                <h2 class="text-lg font-semibold text-heading">Penawaran dari {{ $order->worker->user->name }}</h2>
+                                <p class="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-hijau-gelap">02 / Rincian penawaran</p>
+                                <h2 class="font-raleway text-lg font-bold text-hijau-gelap">Penawaran dari {{ $order->worker->user->name }}</h2>
                                 <p class="mt-1 text-sm text-body">
                                     @if ($offer->isApproved())
                                         Disetujui pada {{ $offer->approved_at->format('d M Y, H:i') }}. Kesepakatan ini tidak bisa diubah.
@@ -209,16 +304,27 @@
                             </div>
                         @endif
                     </section>
-                @elseif ($canMakeOffer)
-                    <section class="flex flex-col gap-3 rounded-base border border-brand bg-neutral-primary-soft p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                @elseif ($canMakeOffer || in_array($order->status, [\App\Enums\OrderStatus::Pending, \App\Enums\OrderStatus::Approved], true))
+                    <section class="flex flex-col gap-3 border border-brand/30 bg-white/50 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                         <div>
-                            <h2 class="text-lg font-semibold text-heading">Belum ada penawaran</h2>
-                            <p class="mt-1 text-sm text-body">Susun rincian biaya untuk pesanan ini. Pelanggan akan melihatnya dan bisa langsung menyetujui.</p>
+                            <p class="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-hijau-gelap">02 / Rincian penawaran</p>
+                            <h2 class="font-raleway text-lg font-bold text-hijau-gelap">Belum ada penawaran</h2>
+                            <p class="mt-1 text-sm text-neutral-600">
+                                @if ($canMakeOffer)
+                                    Susun rincian biaya untuk pesanan ini. Pelanggan akan melihatnya dan bisa langsung menyetujui.
+                                @elseif ($order->status === \App\Enums\OrderStatus::Pending)
+                                    Belum ada penawaran. Menunggu tanggapan tukang.
+                                @else
+                                    Tukang sedang menyiapkan rincian penawaran.
+                                @endif
+                            </p>
                         </div>
-                        <a href="{{ route('orders.offer.edit', $order) }}"
-                            class="inline-flex shrink-0 items-center justify-center gap-2 rounded-base bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">
-                            <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i> Buat Penawaran
-                        </a>
+                        @if ($canMakeOffer)
+                            <a href="{{ route('orders.offer.edit', $order) }}"
+                                class="inline-flex shrink-0 items-center justify-center gap-2 border border-brand bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-medium focus:outline-none focus:ring-4 focus:ring-brand/20">
+                                <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i> Buat penawaran
+                            </a>
+                        @endif
                     </section>
                 @endif
 
@@ -232,13 +338,12 @@
                         $suggestedAmount = $paidAmount === 0 && $pendingAmount === 0 && $order->down_payment > 0
                             ? min($order->down_payment, $payableAmount)
                             : $payableAmount;
-                        $canConfirm = auth()->user()->can('confirmPayment', $order);
                     @endphp
 
-                    <section id="pembayaran" class="scroll-mt-20 rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs sm:p-6">
+                    <section id="pembayaran" class="scroll-mt-20 border border-brand/20 bg-white/50 p-5 sm:p-6">
                         <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
                             <div>
-                                <h2 class="text-lg font-semibold text-heading">Pembayaran &amp; Pengerjaan</h2>
+                                <h2 class="font-raleway text-lg font-bold text-hijau-gelap">Pembayaran &amp; Pengerjaan</h2>
                                 <p class="mt-1 text-sm text-body">Pembayaran dihitung lunas setelah dikonfirmasi tukang.</p>
                             </div>
                             <span class="inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-xs font-medium {{ $remainingAmount === 0 ? 'bg-success-soft text-fg-success-strong' : 'bg-warning-soft text-fg-warning' }}">
@@ -247,59 +352,11 @@
                             </span>
                         </div>
 
-                        @if (! $offer)
-                            {{-- Kesepakatan tanpa rincian penawaran: tetap tampilkan ringkasan. --}}
-                            <x-price-summary :details="$order->priceSummaryDetails()" :total="$order->priceSummaryTotal()" :dp="(int) $order->down_payment" :paid="$paidAmount" class="mb-4" />
-                        @endif
-
                         @if ($pendingAmount > 0)
                             <p class="mb-4 text-sm text-body">
                                 <i class="fa-solid fa-clock me-1 text-fg-warning" aria-hidden="true"></i>
                                 {{ rupiah($pendingAmount) }} menunggu konfirmasi tukang.
                             </p>
-                        @endif
-
-                        {{-- Riwayat pembayaran --}}
-                        @if ($order->payments->isEmpty())
-                            <p class="text-sm text-body">Belum ada pembayaran tercatat.</p>
-                        @else
-                            <ul role="list" class="flex flex-col gap-3">
-                                @foreach ($order->payments as $payment)
-                                    <li class="flex flex-col gap-3 rounded-base border border-default bg-neutral-primary p-4 sm:flex-row sm:items-center">
-                                        @if ($payment->proof_path)
-                                            <a href="{{ Storage::disk('public')->url($payment->proof_path) }}" target="_blank" rel="noopener" class="shrink-0">
-                                                <img src="{{ Storage::disk('public')->url($payment->proof_path) }}" alt="Bukti pembayaran {{ rupiah($payment->amount) }}"
-                                                    class="h-16 w-24 rounded-sm object-cover">
-                                            </a>
-                                        @endif
-                                        <div class="min-w-0 flex-1 text-sm">
-                                            <p class="font-semibold text-heading">{{ rupiah($payment->amount) }} &middot; <span class="font-normal text-body">{{ $payment->methodLabel() }}</span></p>
-                                            <p class="text-xs text-body">Dicatat {{ $payment->created_at?->format('d M Y, H:i') }}</p>
-                                            @if ($payment->note)
-                                                <p class="mt-1 text-body">{{ $payment->note }}</p>
-                                            @endif
-                                        </div>
-                                        @if ($payment->isConfirmed())
-                                            <span class="inline-flex items-center gap-1.5 self-start rounded-sm bg-success-soft px-2.5 py-1 text-xs font-medium text-fg-success-strong sm:self-center">
-                                                <i class="fa-solid fa-circle-check" aria-hidden="true"></i> Dikonfirmasi {{ $payment->confirmed_at->format('d M Y') }}
-                                            </span>
-                                        @elseif ($canConfirm)
-                                            <form method="POST" action="{{ route('orders.payments.confirm', [$order, $payment]) }}"
-                                                onsubmit="return confirm(@js('Konfirmasi Anda sudah menerima '.rupiah($payment->amount).'? Setelah dikonfirmasi, pembayaran tidak bisa diubah.'))">
-                                                @csrf
-                                                <button type="submit"
-                                                    class="inline-flex items-center gap-2 rounded-base bg-brand px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">
-                                                    <i class="fa-solid fa-check" aria-hidden="true"></i> Konfirmasi Diterima
-                                                </button>
-                                            </form>
-                                        @else
-                                            <span class="inline-flex items-center gap-1.5 self-start rounded-sm bg-warning-soft px-2.5 py-1 text-xs font-medium text-fg-warning sm:self-center">
-                                                <i class="fa-solid fa-clock" aria-hidden="true"></i> Menunggu konfirmasi
-                                            </span>
-                                        @endif
-                                    </li>
-                                @endforeach
-                            </ul>
                         @endif
 
                         {{-- Pelanggan mencatat pembayaran --}}
@@ -404,9 +461,10 @@
                     $canRequestChange = auth()->user()->can('requestChange', $order);
                     $canRespondToChange = auth()->user()->can('respondToChange', $order);
                 @endphp
-                @if ($order->changeRequests->isNotEmpty() || $canRequestChange)
-                    <section id="perubahan" class="scroll-mt-20 rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs sm:p-6">
-                        <h2 class="mb-1 text-lg font-semibold text-heading">Permintaan Perubahan</h2>
+                @if ($order->changeRequests->isNotEmpty() || $canRequestChange || $order->status !== \App\Enums\OrderStatus::Draft)
+                    <section id="perubahan" class="order-2 scroll-mt-20 border border-brand/20 bg-white/50 p-5 sm:p-6">
+                        <p class="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-hijau-gelap">04 / Pekerjaan tambahan</p>
+                        <h2 class="mb-1 font-raleway text-lg font-bold text-hijau-gelap">Permintaan perubahan</h2>
                         <p class="mb-4 text-sm text-body">
                             Pekerjaan atau biaya tambahan yang ditemukan di lapangan. Jika disetujui pelanggan, total kesepakatan bertambah.
                         </p>
@@ -466,6 +524,8 @@
                                     </li>
                                 @endforeach
                             </ul>
+                        @else
+                            <p class="text-sm text-neutral-600">Belum ada permintaan pekerjaan tambahan.</p>
                         @endif
 
                         @if ($canRequestChange)
@@ -527,8 +587,9 @@
                 @endif
 
                 {{-- Linimasa (Timeline Flowbite): pengajuan, catatan tukang, dan peristiwa otomatis --}}
-                <section id="linimasa" class="scroll-mt-20 rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs sm:p-6">
-                    <h2 class="mb-5 text-lg font-semibold text-heading">Linimasa Pekerjaan</h2>
+                <section id="linimasa" class="order-1 scroll-mt-20 border border-brand/20 bg-white/50 p-5 sm:p-6">
+                    <p class="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-hijau-gelap">03 / Progress pekerjaan</p>
+                    <h2 class="mb-5 font-raleway text-lg font-bold text-hijau-gelap">Linimasa pekerjaan</h2>
 
                     <ol class="relative ms-3 border-s border-default">
                         <li class="mb-8 ms-6">
@@ -603,8 +664,8 @@
 
                 {{-- Ulasan: hanya untuk pesanan selesai, satu kali per pesanan --}}
                 @if ($order->review)
-                    <section class="rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs sm:p-6">
-                        <h2 class="mb-3 text-lg font-semibold text-heading">Ulasan Pelanggan</h2>
+                    <section class="order-3 border border-brand/20 bg-white/50 p-5 sm:p-6">
+                        <h2 class="mb-3 font-raleway text-lg font-bold text-hijau-gelap">Ulasan pelanggan</h2>
                         <x-rating-stars :rating="$order->review->rating" />
                         @if ($order->review->comment)
                             <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-heading">{{ $order->review->comment }}</p>
@@ -612,8 +673,8 @@
                         <p class="mt-2 text-xs text-body">Diberikan {{ $order->review->created_at?->format('d M Y') }}</p>
                     </section>
                 @elseif (auth()->user()->can('review', $order))
-                    <section class="rounded-base border border-brand bg-neutral-primary-soft p-5 shadow-xs sm:p-6">
-                        <h2 class="mb-1 text-lg font-semibold text-heading">Beri Ulasan</h2>
+                    <section class="order-3 border border-brand/30 bg-white/50 p-5 sm:p-6">
+                        <h2 class="mb-1 font-raleway text-lg font-bold text-hijau-gelap">Beri ulasan</h2>
                         <p class="mb-4 text-sm text-body">
                             Pekerjaan sudah selesai. Bagaimana hasil kerja {{ $order->worker->user->name }}?
                             Ulasan hanya bisa diberikan satu kali dan akan tampil di profil tukang.
@@ -666,63 +727,91 @@
             </div>
 
             <aside class="flex flex-col gap-6">
-                <section class="rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs sm:p-6">
-                    <h2 class="mb-4 text-lg font-semibold text-heading">Lokasi</h2>
-                    <dl class="flex flex-col gap-3 text-sm">
-                        <div>
-                            <dt class="text-body">Alamat</dt>
-                            <dd class="whitespace-pre-line font-medium text-heading">{{ $order->address }}</dd>
+                <section class="border border-brand/20 bg-brand/5 p-5 sm:p-6">
+                    <h2 class="font-raleway text-lg font-bold text-hijau-gelap">Ringkasan biaya</h2>
+                    <dl class="mt-5 flex flex-col gap-4 text-sm">
+                        <div class="flex items-start justify-between gap-4">
+                            <dt class="text-neutral-600">{{ $order->agreed_price !== null ? 'Total kesepakatan' : 'Harga penawaran' }}</dt>
+                            <dd class="text-right font-semibold text-hijau-gelap">{{ rupiah($priceTotal) }}</dd>
                         </div>
-                        @if ($order->district)
-                            <div>
-                                <dt class="text-body">Kecamatan</dt>
-                                <dd class="font-medium text-heading">{{ $order->district->name }}</dd>
-                            </div>
-                        @endif
-                        @if ($order->latitude !== null)
-                            <div>
-                                <dt class="text-body">Titik peta</dt>
-                                <dd>
-                                    <a href="https://www.openstreetmap.org/?mlat={{ $order->latitude }}&mlon={{ $order->longitude }}#map=17/{{ $order->latitude }}/{{ $order->longitude }}"
-                                        target="_blank" rel="noopener" class="font-medium text-fg-brand hover:underline">
-                                        {{ $order->latitude }}, {{ $order->longitude }} <i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i>
-                                    </a>
-                                </dd>
-                            </div>
-                        @endif
-                        @if ($order->contact_name)
-                            <div>
-                                <dt class="text-body">Penerima di lokasi</dt>
-                                <dd class="font-medium text-heading">{{ $order->contact_name }} &middot; {{ $order->contact_phone }}</dd>
-                            </div>
-                        @endif
+                        <div class="flex items-start justify-between gap-4">
+                            <dt class="text-neutral-600">Terkonfirmasi</dt>
+                            <dd class="text-right font-semibold text-hijau-gelap">{{ rupiah($confirmedAmount) }}</dd>
+                        </div>
+                        <div class="border-t border-brand/20 pt-4">
+                            <dt class="text-neutral-600">Sisa belum terkonfirmasi</dt>
+                            <dd class="mt-1 font-raleway text-2xl font-bold text-hijau-gelap">{{ rupiah($remainingAmount) }}</dd>
+                        </div>
                     </dl>
+
+                    @if ($pendingAmount > 0)
+                        <p class="mt-4 border-t border-brand/20 pt-4 text-sm text-neutral-700">
+                            {{ rupiah($pendingAmount) }} menunggu konfirmasi tukang.
+                        </p>
+                    @endif
+
+                    <p class="mt-4 text-xs leading-relaxed text-neutral-600">
+                        Uang muka yang disepakati: {{ rupiah($downPayment) }}. Pembayaran tercatat dihitung setelah dikonfirmasi.
+                    </p>
+
+                    @if ($order->priceReference)
+                        <p class="mt-4 border-t border-brand/20 pt-4 text-xs leading-relaxed text-neutral-600">
+                            Acuan {{ $order->priceReference->name }}:
+                            {{ rupiah($order->priceReference->min_price) }}–{{ rupiah($order->priceReference->max_price) }}
+                            {{ $order->priceReference->unitLabel() }}.
+                        </p>
+                    @endif
                 </section>
 
-                <section class="rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs sm:p-6">
-                    <h2 class="mb-4 text-lg font-semibold text-heading">Jadwal &amp; Biaya</h2>
-                    <dl class="flex flex-col gap-3 text-sm">
-                        <div>
-                            <dt class="text-body">Tanggal yang diinginkan</dt>
-                            <dd class="font-medium text-heading">{{ $order->scheduled_date?->translatedFormat('d F Y') ?? 'Belum ditentukan' }}</dd>
-                        </div>
-                        <div>
-                            <dt class="text-body">Acuan harga</dt>
-                            <dd class="font-medium text-heading">
-                                @if ($order->priceReference)
-                                    {{ $order->priceReference->name }}:
-                                    {{ rupiah($order->priceReference->min_price) }} – {{ rupiah($order->priceReference->max_price) }}
-                                    {{ $order->priceReference->unitLabel() }}
-                                @else
-                                    Belum dipilih
-                                @endif
-                            </dd>
-                        </div>
-                        <div>
-                            <dt class="text-body">Harga disepakati</dt>
-                            <dd class="font-medium text-heading">{{ $order->agreed_price !== null ? rupiah($order->agreed_price) : 'Belum disepakati' }}</dd>
-                        </div>
-                    </dl>
+                <section class="border border-brand/20 bg-white/50 p-5 sm:p-6">
+                    <h2 class="font-raleway text-lg font-bold text-hijau-gelap">Riwayat pembayaran</h2>
+
+                    @if ($order->payments->isEmpty())
+                        <p class="mt-4 text-sm text-neutral-600">Belum ada pembayaran tercatat.</p>
+                    @else
+                        <ul role="list" class="mt-4 flex flex-col divide-y divide-brand/15">
+                            @foreach ($order->payments as $payment)
+                                <li class="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
+                                    <div class="flex items-start gap-3">
+                                        @if ($payment->proof_path)
+                                            <a href="{{ Storage::disk('public')->url($payment->proof_path) }}" target="_blank" rel="noopener" class="shrink-0">
+                                                <img src="{{ Storage::disk('public')->url($payment->proof_path) }}" alt="Bukti pembayaran {{ rupiah($payment->amount) }}"
+                                                    class="h-16 w-24 border border-brand/20 object-cover">
+                                            </a>
+                                        @endif
+                                        <div class="min-w-0 flex-1 text-sm">
+                                            <p class="font-semibold text-hijau-gelap">{{ rupiah($payment->amount) }}</p>
+                                            <p class="mt-1 text-xs text-neutral-600">{{ $payment->methodLabel() }} &middot; {{ $payment->created_at?->format('d M Y, H:i') }}</p>
+                                            @if ($payment->note)
+                                                <p class="mt-2 text-sm text-neutral-700">{{ $payment->note }}</p>
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    @if ($payment->isConfirmed())
+                                        <span class="text-xs font-semibold text-brand">
+                                            Dikonfirmasi {{ $payment->confirmed_at->format('d M Y') }}
+                                        </span>
+                                    @elseif ($canConfirmPayment)
+                                        <form method="POST" action="{{ route('orders.payments.confirm', [$order, $payment]) }}"
+                                            onsubmit="return confirm(@js('Konfirmasi Anda sudah menerima '.rupiah($payment->amount).'? Setelah dikonfirmasi, pembayaran tidak bisa diubah.'))">
+                                            @csrf
+                                            <button type="submit"
+                                                class="inline-flex min-h-10 items-center justify-center gap-2 border border-brand px-3 py-2 text-sm font-semibold text-hijau-gelap transition hover:bg-brand/5 focus:outline-none focus:ring-4 focus:ring-brand/20">
+                                                <i class="fa-solid fa-check" aria-hidden="true"></i> Konfirmasi diterima
+                                            </button>
+                                        </form>
+                                    @else
+                                        <span class="text-xs font-semibold text-amber-700">Menunggu konfirmasi</span>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+
+                    <p class="mt-4 border-t border-brand/15 pt-4 text-xs leading-relaxed text-neutral-600">
+                        Pembayaran menunggu konfirmasi tidak dihitung sebagai pembayaran terkonfirmasi. Pencatatan ini bukan payment gateway.
+                    </p>
                 </section>
             </aside>
         </div>
