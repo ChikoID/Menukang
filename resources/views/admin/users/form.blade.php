@@ -128,7 +128,7 @@
                 <p class="mb-3 text-sm text-neutral-600">Pilih minimal satu kecamatan tempat tukang melayani.</p>
                 <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($districts as $district)
-                        <label class="flex cursor-pointer items-center gap-3 border border-brand/25 bg-white px-3 py-2.5 text-sm text-hijau-gelap">
+                        <label class="flex cursor-pointer items-center gap-3 border border-brand/25 bg-transparent px-3 py-2.5 text-sm text-hijau-gelap">
                             <input type="checkbox" name="districts[]" value="{{ $district->id }}"
                                 class="size-4 border-brand/25 text-brand focus:ring-2 focus:ring-brand/20"
                                 @checked(in_array($district->id, $selectedDistricts))>

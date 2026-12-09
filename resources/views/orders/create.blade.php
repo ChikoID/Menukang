@@ -148,7 +148,7 @@
                             <div>
                                 <input type="hidden" name="{{ $fieldName }}" value="0">
                                 <label for="{{ $fieldId }}"
-                                    class="flex min-h-12 cursor-pointer items-start gap-3 border border-brand/20 bg-white px-4 py-3 transition hover:border-brand/50 has-checked:bg-brand/5">
+                                    class="flex min-h-12 cursor-pointer items-start gap-3 border border-brand/20 bg-transparent px-4 py-3 transition hover:border-brand/50 has-checked:bg-brand/5">
                                     <input type="checkbox" id="{{ $fieldId }}" name="{{ $fieldName }}"
                                         value="1" @checked($oldValue)
                                         class="mt-1 size-4 shrink-0 accent-brand">
@@ -316,7 +316,7 @@
 
                     <div>
                         <label
-                            class="flex min-h-12 cursor-pointer items-center gap-3 border border-brand/20 bg-white px-4 py-3 transition hover:border-brand/50 has-checked:bg-brand/5">
+                            class="flex min-h-12 cursor-pointer items-center gap-3 border border-brand/20 bg-transparent px-4 py-3 transition hover:border-brand/50 has-checked:bg-brand/5">
                             <input type="checkbox" x-model="forOthers" @checked($orderingForOthers)
                                 class="size-4 shrink-0 accent-brand">
                             <span class="text-sm font-semibold text-hijau-gelap">Saya memesankan untuk orang lain</span>

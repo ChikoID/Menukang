@@ -22,7 +22,7 @@
         @dragenter.prevent="dragging = true" @dragover.prevent="dragging = true"
         @dragleave.prevent="dragging = false" @drop.prevent="drop($event)"
         :class="{ 'ring-2 ring-brand': dragging }"
-        class="flex min-h-52 w-full cursor-pointer flex-col items-center justify-center overflow-hidden border border-dashed border-brand/35 bg-white p-3 transition-colors hover:bg-brand/5">
+        class="flex min-h-52 w-full cursor-pointer flex-col items-center justify-center overflow-hidden border border-dashed border-brand/35 bg-transparent p-3 transition-colors hover:bg-brand/5">
         <div x-show="previewUrl" x-cloak class="w-full p-3">
             <img :src="previewUrl" alt="Preview foto" class="max-h-64 w-full object-contain">
             <p x-text="filename" class="mt-3 truncate text-center text-sm text-neutral-600"></p>
