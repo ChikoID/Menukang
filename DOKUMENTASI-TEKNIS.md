@@ -11,8 +11,9 @@ Versi yang dikonfirmasi dari lingkungan kerja: Laravel Framework 13.43.0, PHP 8.
 | Area | Implementasi |
 |---|---|
 | Backend | Laravel, PHP |
-| UI | Blade, Tailwind CSS 4, Flowbite 4 |
-| JavaScript peta | Leaflet 1.9, OpenStreetMap tiles |
+| UI | Blade, Tailwind CSS 4, tema/plugin CSS Flowbite 4 |
+| Interaksi tampilan | Alpine.js 3 (komponen `Alpine.data` dan `x-data` di Blade) |
+| JavaScript peta | Leaflet 1.9 (dimuat dinamis hanya di halaman berpeta), OpenStreetMap tiles |
 | Build aset | Vite |
 | Database default contoh | SQLite; konfigurasi koneksi MySQL/MariaDB, PostgreSQL, dan SQL Server juga tersedia |
 | Database workspace yang diperiksa | SQLite |
@@ -51,8 +52,10 @@ Browser
 | `routes/web.php` | Semua route HTTP aplikasi yang terdaftar |
 | `routes/console.php` | Tempat deklarasi route/perintah console |
 | `resources/views/` | Halaman Blade, layout, partial, dan komponen Blade |
-| `resources/css/app.css` | Tailwind, Flowbite, tema warna, dan aturan print |
-| `resources/js/app.js` | Inisialisasi Flowbite, Leaflet, pemilih titik lokasi, dan geolocation |
+| `resources/css/app.css` | Tailwind, tema/plugin Flowbite, token warna krem–hijau, kelas desain `ui-*`, `x-cloak`, dan aturan print |
+| `resources/js/app.js` | Mendaftarkan komponen Alpine.js lalu menjalankan `Alpine.start()` |
+| `resources/js/components/` | Komponen Alpine: pemilih lokasi, unggah foto, form bertahap, penawaran, pencarian tukang, dan peta |
+| `resources/js/leaflet.js`, `resources/js/leaflet-loader.js` | Konfigurasi Leaflet (ikon marker, tile OSM) dan pemuat dinamisnya |
 | `database/migrations/` | Evolusi skema database |
 | `database/factories/` | Factory model untuk data uji |
 | `database/seeders/` dan `database/data/` | Data awal dan data demo |
@@ -65,16 +68,104 @@ Browser
 
 ### Pola tampilan
 
-- Halaman menggunakan Blade; layout utama `resources/views/layouts/app.blade.php` memasang navbar, flash message, konten, footer, token CSRF, Vite CSS/JS, dan stack style/script.
-- Komponen Blade di `resources/views/components/` digunakan ulang untuk kartu tukang, status, bintang ulasan, ringkasan harga, upload foto, pemilih lokasi, dan empty state.
-- Halaman utama ada di `landing/`, pencarian/profil tukang di `workers/`, autentikasi di `auth/`, profil akun di `profile/`, dashboard per role di `dashboard/`, administrasi di `admin/`, dan detail/pengajuan pekerjaan di `orders/`.
+- Halaman menggunakan Blade; layout utama `resources/views/layouts/app.blade.php` memasang navbar, sidebar (bila halaman mengisi `@section('sidebar')`), notifikasi flash, konten, footer, token CSRF, Vite CSS/JS, serta stack style/script.
+- Section layout yang dipakai halaman: `title`, `sidebar`, `auth-page`, `main-class`, `footer`, `navbar-menu`, dan `navbar-actions`.
+- Chrome halaman mengikuti peran:
+  - **Admin** dan **tukang** memakai sidebar (`partials/sidebar`).
+  - **Pelanggan** memakai navbar pelanggan (`partials/customer-navbar-sections`) dan footer brand, tanpa sidebar.
+  - **Pengunjung** memakai navbar publik.
+  - Halaman profil memilih chrome sesuai peran pengguna yang login.
+- Gaya bahasa juga mengikuti peran: formal untuk admin ("Anda"), santai untuk tukang dan pelanggan ("-mu").
+- Komponen Blade di `resources/views/components/` dipakai ulang untuk badge status, bintang ulasan, ringkasan harga, unggah foto, pemilih lokasi, dan empty state.
+- Halaman utama ada di `landing/`, pencarian/profil tukang di `workers/`, autentikasi di `auth/`, profil akun di `profile/`, dashboard per peran di `dashboard/`, administrasi di `admin/`, dan pesanan di `orders/` (pengajuan, detail, penawaran, dan daftar pesanan pelanggan).
 - Aset CSS dan JavaScript diproses oleh Vite. Untuk pengembangan gunakan `npm run dev`; untuk rilis/build gunakan `npm run build`.
+
+### Sistem desain (krem–hijau)
+
+Semua halaman memakai gaya yang sama:
+
+- **Latar dan warna:** latar krem (`bg-krem`), aksen hijau (`brand`, `hijau-gelap`).
+- **Bentuk:**
+  - Sudut siku dan tampilan datar tanpa bayangan.
+  - Bentuk bulat hanya untuk avatar orang, titik dekorasi, dan toggle.
+- **Border:**
+  - `brand/20` untuk panel dan pemisah;
+  - `brand/25` untuk input;
+  - `brand` penuh untuk tombol outline.
+
+Kelas dasarnya didefinisikan sekali di `resources/css/app.css` (`@layer components`), lalu dipakai di semua view:
+
+| Kelas | Kegunaan |
+|---|---|
+| `ui-input`, `ui-input-error` | Input, select, textarea: tinggi 48 px, teks 16 px, latar transparan, garis hijau; varian error merah |
+| `ui-label` | Label form |
+| `ui-btn` + `ui-btn-primary` / `ui-btn-outline` / `ui-btn-danger` | Tombol utama, sekunder, dan aksi berbahaya (tinggi 48 px) |
+| `ui-panel` | Panel/kartu bergaris tipis dengan latar putih transparan |
+| `ui-title`, `ui-heading`, `ui-eyebrow`, `ui-lead` | Judul halaman, judul bagian, label kecil kapital, dan teks pengantar |
+
+Utilitas Tailwind tetap bisa ditambahkan untuk penyesuaian per elemen, misalnya `ui-btn ui-btn-primary w-full` atau `ui-input ps-10`.
+
+Beberapa form mendefinisikan `$inputClass`, `$errorInputClass`, dan `$labelClass` di blok `@php`; variabel itu berisi kelas `ui-*` di atas.
+
+Skala tipografi:
+
+| Elemen | Gaya |
+|---|---|
+| Judul halaman (h1) | Raleway `text-3xl` → `sm:text-4xl`, extrabold |
+| Judul bagian di panel (h2) | `text-xl`, bold |
+| Sub-judul (h3) | `text-sm`, semibold |
+| Label kecil | `text-xs`, kapital, tracking `0.16em` |
+| Teks isi | Open Sans |
+
+Judul hero di landing, pencarian tukang, dan profil tukang memakai ukuran display yang lebih besar.
+
+### Interaksi dengan Alpine.js
+
+Seluruh interaksi tampilan memakai Alpine.js; tidak ada `<script>` inline di Blade dan JavaScript Flowbite tidak lagi dimuat (paket Flowbite hanya dipakai untuk tema/plugin CSS).
+
+- **Interaksi sederhana** ditulis langsung di Blade dengan `x-data`: sidebar (state `sidebarOpen` di `<body>`), menu navbar di HP, dropdown profil, notifikasi flash, modal galeri portofolio, dan toggle peran di form pengguna admin.
+- **Interaksi yang punya logika** dipisah menjadi komponen di `resources/js/components/`, lalu didaftarkan di `resources/js/app.js` dengan `Alpine.data`:
+
+| Komponen | Dipakai di | Tugas |
+|---|---|---|
+| `locationPicker` | `<x-location-picker>` | Peta pemilih titik, lokasi perangkat, batas wilayah; memicu event `location-change` |
+| `photoUpload` | `<x-photo-upload>` | Pratinjau, seret-lepas, pesan wajib (event `photo-missing`) |
+| `registrationForm` | `auth/register` | Form dua langkah dan field khusus tukang |
+| `orderStepper` | `orders/create` | Form pengajuan empat langkah, validasi per langkah, ringkasan tinjauan |
+| `offerBuilder` | `orders/offer` | Baris rincian dinamis, subtotal, total, sisa setelah DP |
+| `offerAcceptance` | `orders/show` | Mengunci tombol "Setujui" sampai semua saran teknis dicentang |
+| `workerSearch` | `workers/index` | Tab Daftar/Peta, panel titik lokasi, peta hasil filter |
+| `serviceAreaMap` | `workers/show` | Peta area layanan tukang |
+
+Elemen yang disembunyikan sampai Alpine siap memakai atribut `x-cloak` (aturannya ada di `app.css`).
+
+Validasi di browser hanya membantu pengguna; server tetap memvalidasi ulang semua input.
+
+### Notifikasi
+
+Pesan flash `session('success')` dan `session('error')` ditampilkan oleh `partials/flash.blade.php` sebagai toast yang melayang di pojok kanan atas (posisi `fixed`), sehingga tidak menggeser konten.
+
+- **Tutup otomatis:** setelah 5 detik untuk pesan sukses, dan 8 detik untuk pesan error.
+- **Hover:** timer berhenti selama kursor berada di atas toast.
+- **Tutup manual:** lewat tombol ×.
+
+Controller cukup memakai `->with('success', '...')` atau `->with('error', '...')`.
 
 ### Peta dan lokasi
 
-Leaflet dipasang dari npm dan diekspos sebagai `window.L` untuk skrip inline di Blade. Peta mengambil tile dari `tile.openstreetmap.org`. Pemilih lokasi dapat memakai klik/drag marker atau geolocation browser; izin lokasi dan ketersediaan HTTPS bergantung pada browser. Titik yang dipilih dikirim sebagai latitude/longitude ke backend, lalu divalidasi kembali.
+Leaflet tidak dibundel ke `app.js`. Komponen peta memanggil `loadLeaflet()` (`resources/js/leaflet-loader.js`), yang memuat `resources/js/leaflet.js` beserta CSS-nya melalui `import()` dinamis. Akibatnya, halaman tanpa peta tidak mengunduh Leaflet.
 
-Pencarian tukang membagikan filter antara daftar dan peta. Daftar memakai paginasi 12 baris, sedangkan peta mengambil seluruh hasil filter. Filter yang tersedia mencakup jenis tukang, kecamatan layanan, pengalaman minimum, verifikasi, dan jangkauan dari titik asal. Jika koordinat tukang tidak tersedia, marker peta dapat diperkirakan dari kecamatan layanan dan ditandai sebagai perkiraan. Jarak dihitung dengan rumus Haversine (jarak garis lurus, bukan jarak jalan). Asal pencarian dipilih dari koordinat request, atau koordinat profil user yang login.
+Peta mengambil tile dari `tile.openstreetmap.org`. Objek Leaflet disimpan di luar state reaktif Alpine, karena proxy Alpine merusak objek Leaflet.
+
+Pemilih lokasi dapat memakai klik atau seret marker, atau geolocation browser. Izin lokasi dan ketersediaan HTTPS bergantung pada browser. Titik yang dipilih dikirim sebagai latitude/longitude ke backend, lalu divalidasi kembali.
+
+Pencarian tukang:
+
+- **Filter:** daftar dan peta memakai filter yang sama. Daftar dipaginasi 12 baris, sedangkan peta mengambil seluruh hasil filter dan baru dibuat saat tab Peta dibuka.
+- **Jenis filter:** jenis tukang, kecamatan layanan, pengalaman minimum, verifikasi, dan jangkauan dari titik asal.
+- **Lokasi perkiraan:** jika koordinat tukang tidak tersedia, marker diperkirakan dari kecamatan layanan dan ditandai sebagai perkiraan.
+- **Jarak:** dihitung dengan rumus Haversine (garis lurus, bukan jarak jalan).
+- **Titik asal:** dari koordinat request, atau koordinat profil user yang login.
 
 ### Dependensi eksternal pada UI
 
@@ -87,7 +178,7 @@ Ini adalah permintaan resource dari browser, bukan API backend Menukang. Penggun
 
 ## 4. Routing, middleware, controller, dan authorization
 
-`php artisan route:list --except-vendor` menghasilkan 59 route aplikasi pada saat pemeriksaan.
+`php artisan route:list --except-vendor` menghasilkan 60 route aplikasi pada saat pemeriksaan.
 
 | Kelompok | Route utama | Akses |
 |---|---|---|
@@ -101,9 +192,11 @@ Ini adalah permintaan resource dari browser, bukan API backend Menukang. Penggun
 | Pekerjaan | `POST /orders/{order}/start`, `/complete`, `/progress`, `/change-requests`, `/change-requests/{changeRequest}/approve`, `/reject`, `/review` | `OrderProgressController`, `ProgressLogController`, `ChangeRequestController`, `ReviewController`; `auth` dan Policy/Form Request |
 | Admin | `/admin/dashboard`, resource `/admin/users`, `/admin/worker-types`, `/admin/price-references`, `POST /admin/workers/{worker}/verify`, `GET /admin/orders` | `auth` + `roles:admin` |
 | Tukang | `/tukang/dashboard`, resource `/tukang/portfolios` | `auth` + `roles:tukang` |
-| Pelanggan | `/pelanggan/dashboard` | `auth` + `roles:pelanggan` |
+| Pelanggan | `/pelanggan/dashboard`, `GET /pelanggan/orders` (`Orders\CustomerOrderController@index`) | `auth` + `roles:pelanggan` |
 
 Middleware `CheckRoleMiddleware` memeriksa autentikasi dan memastikan role cocok dengan salah satu parameter middleware; kegagalan role menghasilkan HTTP 403. Grup `auth` dan `guest` adalah middleware Laravel.
+
+Kepemilikan tukang atas pesanan (`Order::isAssignedTo`) dan portofolio (`PortfolioPolicy`) dibandingkan lewat relasi `worker` milik user yang sudah dimuat, sehingga beberapa pemeriksaan Policy dalam satu halaman tidak mengulang query yang sama.
 
 `OrderPolicy` menentukan siapa yang boleh melihat pesanan dan siapa yang boleh melakukan aksi menurut relasi pemilik/pekerja serta status order. `PortfolioPolicy` membatasi portofolio ke tukang yang memiliki profil dan portofolionya. Aksi yang menggunakan `Gate::authorize` atau Form Request menjalankan pemeriksaan ini di sisi server; kondisi tombol di Blade hanya membantu UX, bukan pengganti otorisasi.
 
@@ -247,6 +340,25 @@ Nilainya divalidasi, dinormalisasi, lalu disimpan di kolom JSON `orders.details`
 
 Order web baru dibuat langsung sebagai `pending`. Menyimpan penawaran pertama memindahkan `pending` ke `approved`; persetujuan penawaran memindahkan ke `agreed`; aksi mulai dan selesai mengubah ke `processing` lalu `completed`. `rejected`/`cancelled` didukung enum, tetapi route web untuk aksi penolakan/pembatalan tidak ditemukan. `draft`/`update`/`delete` juga tidak digunakan dalam alur route pesanan yang ada.
 
+### Dashboard dan daftar pesanan pelanggan
+
+Setiap peran punya dashboard sendiri (`DashboardController`). Angka-angkanya dihitung dengan query agregat (`count`/`sum`/`avg`), bukan dengan memuat semua baris.
+
+- **Admin:**
+  - jumlah pesanan per status dan nilai kesepakatan;
+  - transaksi terkonfirmasi, serta pembayaran dan perubahan yang menunggu;
+  - ringkasan pengguna dan tukang, termasuk rating rata-rata;
+  - 4 pesanan terbaru dan **3 pengguna terbaru**.
+- **Tukang:**
+  - permintaan baru, pekerjaan berjalan dan selesai, serta pendapatan terkonfirmasi;
+  - daftar "langkah berikutnya": penawaran yang belum dibuat, pembayaran yang menunggu konfirmasi, dan pekerjaan yang siap dimulai;
+  - rating, profil singkat, dan pesanan masuk (paginasi 5).
+- **Pelanggan:**
+  - pesanan yang menunggu respons, perlu kesepakatan, sedang aktif, dan selesai;
+  - satu "langkah berikutnya": penawaran yang perlu ditinjau, perubahan yang perlu ditanggapi, atau ulasan yang belum diberikan;
+  - 2 pesanan terbaru.
+- **Daftar pesanan pelanggan:** `GET /pelanggan/orders` menampilkan seluruh pesanan milik pelanggan, paginasi 8 per halaman.
+
 ### F. Ulasan
 
 Pelanggan pemesan dapat memberi rating 1–5 dan komentar setelah order selesai. Validasi dan unique index `reviews.order_id` membatasi satu ulasan per order. Rating dan jumlah review dipakai pada profil tukang dan dashboard.
@@ -287,6 +399,26 @@ Relasi model memakai `$fillable`/atribut `Fillable` dan cast untuk membatasi atr
 - `UserSeeder` tersedia untuk menghasilkan 100 user acak, tetapi tidak dipanggil oleh `DatabaseSeeder` saat ini.
 - Factory tersedia untuk model domain utama. Factory adalah alat membuat data uji; bukan alur data production.
 - Tabel `sessions`, `cache`, `jobs`, dan `failed_jobs` mendukung driver Laravel database yang dipilih di konfigurasi, bukan tabel bisnis marketplace.
+- Untuk membangun ulang database lokal dari nol beserta data demo, jalankan `php artisan migrate:fresh --seed`. Perintah ini **menghapus semua data** di database yang aktif, jadi jangan dijalankan di production.
+
+### Indeks dan performa query
+
+Indeks untuk kolom yang sering difilter ditulis langsung di migration pembuat tabel masing-masing:
+
+| Tabel | Indeks | Dipakai oleh |
+|---|---|---|
+| `users` | `role` | Ringkasan dan filter pengguna per peran |
+| `workers` | `status` | Scope `active()` di setiap pencarian tukang |
+| `orders` | `status`, (`worker_id`, `status`), (`customer_id`, `status`) | Daftar admin per status serta dashboard tukang dan pelanggan |
+| `reviews` | (`worker_id`, `created_at`), unique `order_id` | Ulasan per tukang dan satu ulasan per pesanan |
+| `change_requests` | `status` | Hitungan perubahan yang menunggu |
+
+Pola query lain yang dipakai:
+
+- **Eager loading:** relasi yang ditampilkan dimuat sekaligus (`with`, `withCount`, `withAvg`) untuk menghindari N+1.
+- **Agregat gabungan:** total pembayaran (terkonfirmasi dan belum), ulasan (jumlah dan rata-rata), serta tukang aktif dan terverifikasi dihitung dalam satu query agregat per kelompok.
+
+Pada pemeriksaan dengan `Model::preventLazyLoading()`, tidak ada lazy loading di 23 halaman utama.
 
 ## 10. Upload dan penyimpanan file
 
@@ -342,7 +474,11 @@ Variabel utama di `.env.example`:
 
 ## 14. Pengujian dan alur pengembangan
 
-Pest dikonfigurasi di `phpunit.xml`; test menggunakan SQLite in-memory, session/cache array, queue sync, serta mail array. Direktori test saat ini hanya memiliki `ExampleTest` untuk feature dan unit—belum ada cakupan otomatis yang membuktikan alur marketplace utama.
+Pest dikonfigurasi di `phpunit.xml`; test menggunakan SQLite in-memory, session/cache array, queue sync, serta mail array.
+
+Direktori test saat ini hanya memiliki `ExampleTest` untuk feature dan unit. Belum ada cakupan otomatis yang membuktikan alur marketplace utama.
+
+`tests/Feature/ExampleTest` saat ini gagal karena `RefreshDatabase` di `tests/Pest.php` dinonaktifkan (dikomentari), sehingga tabel tidak dibuat sebelum landing page melakukan query. Aktifkan baris itu, atau tambahkan `uses(RefreshDatabase::class)` pada file test yang membutuhkan database.
 
 Perintah kerja yang tersedia:
 
@@ -359,6 +495,12 @@ Build aset untuk rilis:
 ```powershell
 npm run build
 ```
+
+Saat menambah tampilan:
+
+- **Kelas:** pakai kelas `ui-*` untuk input, label, tombol, dan panel, bukan menyalin deretan utilitas Tailwind.
+- **Interaksi:** tulis dengan Alpine.js. Interaksi kecil cukup `x-data` di Blade; logika yang lebih besar dijadikan komponen di `resources/js/components/` lalu didaftarkan di `app.js`.
+- **Build:** setelah mengubah CSS atau JS, jalankan `npm run build` atau biarkan `npm run dev` berjalan.
 
 Saat menambah perubahan, pola kode yang saat ini terlihat adalah: route web bernama -> controller -> Form Request untuk validasi/otorisasi bila sesuai -> Policy/Gate untuk akses resource -> model/relasi Eloquent -> transaksi untuk perubahan lintas record -> Blade/redirect. Ini menjelaskan pola yang sudah digunakan, bukan kewajiban arsitektur baru.
 

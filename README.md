@@ -23,11 +23,13 @@ Dokumentasi struktur, relasi database, alur request dan fitur, validasi, penyimp
 
 ### Cakupan fitur dalam kode saat ini
 
-- **Registrasi, login, dan dashboard berdasarkan role**: Admin, Tukang, dan Pelanggan.
+- **Registrasi, login, dan dashboard berdasarkan role**: Admin, Tukang, dan Pelanggan. Setiap dashboard menampilkan angka nyata dari database dan "langkah berikutnya" yang perlu diurus.
 - **Pencarian tukang** berdasarkan jenis, kecamatan layanan, pengalaman minimum, verifikasi, dan jangkauan lokasi; daftar dan peta menggunakan filter yang sama.
 - **Profil tukang** dengan area layanan, pengalaman, verifikasi, portofolio, rating, dan ulasan.
 - **Alur pesanan** dengan detail pekerjaan, lokasi, foto kondisi, penawaran terperinci, persetujuan kesepakatan, pencatatan/konfirmasi pembayaran manual, progres, perubahan pekerjaan, dan ulasan.
+- **Daftar pesanan pelanggan** (`/pelanggan/orders`) untuk memantau semua pengajuan beserta statusnya.
 - **Panel admin** untuk pengguna, jenis tukang, acuan harga, verifikasi tukang, dan pemantauan pesanan.
+- **Tampilan konsisten krem–hijau** di semua halaman, responsif di HP dan desktop, dengan notifikasi melayang (toast) yang tidak menggeser konten.
 - **Batasan saat ini:** beberapa model, termasuk survei dan catatan teknis, belum memiliki alur input web; belum tersedia API atau payment gateway. Rincian lengkap dan batas lain dijelaskan di dokumentasi teknis.
 
 ## Anggota Kelompok
@@ -45,10 +47,23 @@ Dokumentasi struktur, relasi database, alur request dan fitur, validasi, penyimp
 | Bagian | Teknologi |
 |---|---|
 | Backend | Laravel 13 (PHP 8.3 ke atas) |
-| Frontend | Blade, Tailwind CSS 4, Flowbite 4 |
-| Icon | Font Awesome 7 dan Flowbite Icons |
+| Frontend | Blade, Tailwind CSS 4, tema CSS Flowbite 4 |
+| Interaksi tampilan | Alpine.js 3 |
+| Peta | Leaflet 1.9 + OpenStreetMap |
+| Icon | Font Awesome 7 |
 | Database | SQLite (default) atau MySQL |
 | Build tool | Vite |
+
+## Halaman per Peran
+
+| Peran | Halaman utama |
+|---|---|
+| Pengunjung | Landing (`/`), cari tukang (`/workers`), profil tukang, login, daftar |
+| Pelanggan | Beranda (`/pelanggan/dashboard`), pesanan saya (`/pelanggan/orders`), ajukan pekerjaan, detail pesanan, profil |
+| Tukang | Dashboard (`/tukang/dashboard`), portofolio (`/tukang/portfolios`), penawaran dan detail pesanan, profil |
+| Admin | Dashboard (`/admin/dashboard`), pengguna, jenis tukang, acuan harga, daftar pesanan, profil |
+
+Admin dan tukang memakai sidebar. Pelanggan dan pengunjung memakai navbar di atas dan footer.
 
 ---
 
@@ -203,11 +218,50 @@ php artisan db:seed
 
 Jika memakai SQLite, buat dulu file `database/database.sqlite` seperti pada langkah 5 sebelum menjalankan perintah di atas.
 
+## Perintah yang Sering Dipakai
+
+| Kebutuhan | Perintah |
+|---|---|
+| Menjalankan server Laravel | `php artisan serve` |
+| Menjalankan Vite (mode pengembangan) | `npm run dev` |
+| Build CSS/JS | `npm run build` |
+| Menerapkan migration baru | `php artisan migrate` |
+| Membangun ulang database dari nol + data demo | `php artisan migrate:fresh --seed` (⚠️ menghapus semua data lokal) |
+| Membuat link folder upload | `php artisan storage:link` |
+| Merapikan format kode PHP | `vendor/bin/pint` |
+| Menjalankan test | `php artisan test` |
+
+## Panduan Singkat Tampilan
+
+Agar tampilan tetap konsisten, gunakan kelas dasar yang sudah tersedia di `resources/css/app.css`:
+
+```blade
+<label for="name" class="ui-label">Nama</label>
+<input id="name" name="name" class="ui-input">
+
+<button type="submit" class="ui-btn ui-btn-primary">Simpan</button>
+<a href="..." class="ui-btn ui-btn-outline">Batal</a>
+
+<section class="ui-panel p-5 sm:p-6">
+    <p class="ui-eyebrow">01 / Judul kecil</p>
+    <h2 class="ui-heading">Judul bagian</h2>
+</section>
+```
+
+- **Interaksi:** semua interaksi tampilan memakai **Alpine.js**.
+  - Interaksi kecil cukup ditulis di Blade, misalnya `x-data="{ open: false }"`.
+  - Logika yang lebih besar ada di `resources/js/components/` dan dipanggil dengan `x-data="namaKomponen(...)"`.
+- **Notifikasi:** pakai `->with('success', '...')` atau `->with('error', '...')` dari controller. Pesannya otomatis tampil sebagai toast.
+
+Penjelasan lengkap ada di [DOKUMENTASI-TEKNIS.md](./DOKUMENTASI-TEKNIS.md) bagian 3.
+
 ## Menjalankan Test
 
 ```bash
 php artisan test
 ```
+
+> Saat ini `RefreshDatabase` di `tests/Pest.php` masih dinonaktifkan, sehingga `ExampleTest` untuk landing page gagal karena tabelnya belum dibuat. Aktifkan baris `->use(RefreshDatabase::class)` atau tambahkan `uses(RefreshDatabase::class)` pada test yang membutuhkan database.
 
 ## Mengatasi Masalah yang Sering Terjadi
 
@@ -220,3 +274,6 @@ php artisan test
 | `could not find driver` | Aktifkan ekstensi `pdo_sqlite` atau `pdo_mysql` di `php.ini`, lalu restart terminal atau Laragon. |
 | Tampilan berantakan atau tidak ada style | Pastikan `npm run dev` sedang berjalan atau `npm run build` sudah dijalankan, lalu muat ulang halaman dengan `Ctrl + F5`. |
 | Perubahan `.env` tidak terbaca | Jalankan `php artisan config:clear`. |
+| Foto upload tidak muncul | Jalankan `php artisan storage:link`. |
+| Dropdown, menu HP, atau peta tidak bereaksi saat diklik | JavaScript (Alpine.js) belum termuat; jalankan `npm run dev` atau `npm run build`, lalu muat ulang dengan `Ctrl + F5`. |
+| Error kolom/indeks setelah menarik perubahan migration | Jika migration lama diubah, bangun ulang database lokal dengan `php artisan migrate:fresh --seed` (data lokal akan terhapus). |
