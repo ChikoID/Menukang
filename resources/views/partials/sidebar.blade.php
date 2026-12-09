@@ -51,15 +51,5 @@
                 </li>
             @endforeach
         </ul>
-
-        <form method="POST" action="{{ route('logout') }}" class="mt-4 border-t border-brand/20 pt-3">
-            @csrf
-            <button type="submit"
-                class="group flex min-h-11 w-full items-center gap-3 px-3 text-left text-sm text-brand transition-colors hover:bg-brand/5">
-                <i class="fa-solid fa-arrow-right-from-bracket w-4 shrink-0 text-center text-sm text-brand/70"
-                    aria-hidden="true"></i>
-                <span>Logout</span>
-            </button>
-        </form>
     </div>
 </aside>
