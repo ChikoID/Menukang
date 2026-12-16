@@ -8,16 +8,16 @@ Menukang adalah aplikasi marketplace jasa tukang berbasis Laravel. Aplikasi meng
 
 Versi yang dikonfirmasi dari lingkungan kerja: Laravel Framework 13.43.0, PHP 8.4.27, dan Laravel Boost 2.10.4. Batas versi di manifest adalah PHP `^8.3` dan Laravel `^13.17`. Versi frontend di bawah adalah rentang yang dideklarasikan di `package.json`, bukan klaim versi hasil instalasi npm:
 
-| Area | Implementasi |
-|---|---|
-| Backend | Laravel, PHP |
-| UI | Blade, Tailwind CSS 4, tema/plugin CSS Flowbite 4 |
-| Interaksi tampilan | Alpine.js 3 (komponen `Alpine.data` dan `x-data` di Blade) |
-| JavaScript peta | Leaflet 1.9 (dimuat dinamis hanya di halaman berpeta), OpenStreetMap tiles |
-| Build aset | Vite |
-| Database default contoh | SQLite; konfigurasi koneksi MySQL/MariaDB, PostgreSQL, dan SQL Server juga tersedia |
-| Database workspace yang diperiksa | SQLite |
-| Auth | Guard web berbasis session dan model Eloquent `User` |
+| Area                              | Implementasi                                                                        |
+| --------------------------------- | ----------------------------------------------------------------------------------- |
+| Backend                           | Laravel, PHP                                                                        |
+| UI                                | Blade, Tailwind CSS 4, tema/plugin CSS Flowbite 4                                   |
+| Interaksi tampilan                | Alpine.js 3 (komponen `Alpine.data` dan `x-data` di Blade)                          |
+| JavaScript peta                   | Leaflet 1.9 (dimuat dinamis hanya di halaman berpeta), OpenStreetMap tiles          |
+| Build aset                        | Vite                                                                                |
+| Database default contoh           | SQLite; konfigurasi koneksi MySQL/MariaDB, PostgreSQL, dan SQL Server juga tersedia |
+| Database workspace yang diperiksa | SQLite                                                                              |
+| Auth                              | Guard web berbasis session dan model Eloquent `User`                                |
 
 ### Alur request secara umum
 
@@ -38,31 +38,31 @@ Browser
 
 ## 2. Peta direktori
 
-| Lokasi | Tanggung jawab |
-|---|---|
-| `app/Http/Controllers/` | Mengorkestrasi request web, otorisasi, penyimpanan model, dan pemilihan view/redirect |
-| `app/Http/Requests/` | Validasi input serta otorisasi untuk beberapa aksi, termasuk pesanan, pembayaran, penawaran, ulasan, profil, dan admin |
-| `app/Http/Middleware/` | Middleware role aplikasi |
-| `app/Models/` | Model Eloquent, relasi, casts, query scopes, dan sebagian aturan domain |
-| `app/Policies/` | Aturan akses pesanan dan portofolio |
-| `app/Enums/` | Status pesanan dan transisinya |
-| `app/Support/` | Perhitungan jarak dan definisi detail pesanan spesifik jenis tukang |
-| `app/Exceptions/` | Exception domain untuk agreement/data yang sudah terkunci |
-| `app/helpers.php` | Helper URL foto dan format Rupiah, dimuat melalui Composer autoload |
-| `routes/web.php` | Semua route HTTP aplikasi yang terdaftar |
-| `routes/console.php` | Tempat deklarasi route/perintah console |
-| `resources/views/` | Halaman Blade, layout, partial, dan komponen Blade |
-| `resources/css/app.css` | Tailwind, tema/plugin Flowbite, token warna krem–hijau, kelas desain `ui-*`, `x-cloak`, dan aturan print |
-| `resources/js/app.js` | Mendaftarkan komponen Alpine.js lalu menjalankan `Alpine.start()` |
-| `resources/js/components/` | Komponen Alpine: pemilih lokasi, unggah foto, form bertahap, penawaran, pencarian tukang, dan peta |
-| `resources/js/leaflet.js`, `resources/js/leaflet-loader.js` | Konfigurasi Leaflet (ikon marker, tile OSM) dan pemuat dinamisnya |
-| `database/migrations/` | Evolusi skema database |
-| `database/factories/` | Factory model untuk data uji |
-| `database/seeders/` dan `database/data/` | Data awal dan data demo |
-| `config/` | Konfigurasi Laravel yang membaca nilai runtime dari environment |
-| `public/` | Front controller, aset statis, dan hasil build Vite |
-| `storage/` | Log, cache/session berbasis file, dan file aplikasi |
-| `tests/` | Suite Pest; saat ini berisi contoh unit dan feature test |
+| Lokasi                                                      | Tanggung jawab                                                                                                         |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `app/Http/Controllers/`                                     | Mengorkestrasi request web, otorisasi, penyimpanan model, dan pemilihan view/redirect                                  |
+| `app/Http/Requests/`                                        | Validasi input serta otorisasi untuk beberapa aksi, termasuk pesanan, pembayaran, penawaran, ulasan, profil, dan admin |
+| `app/Http/Middleware/`                                      | Middleware role aplikasi                                                                                               |
+| `app/Models/`                                               | Model Eloquent, relasi, casts, query scopes, dan sebagian aturan domain                                                |
+| `app/Policies/`                                             | Aturan akses pesanan dan portofolio                                                                                    |
+| `app/Enums/`                                                | Status pesanan dan transisinya                                                                                         |
+| `app/Support/`                                              | Perhitungan jarak dan definisi detail pesanan spesifik jenis tukang                                                    |
+| `app/Exceptions/`                                           | Exception domain untuk agreement/data yang sudah terkunci                                                              |
+| `app/helpers.php`                                           | Helper URL foto dan format Rupiah, dimuat melalui Composer autoload                                                    |
+| `routes/web.php`                                            | Semua route HTTP aplikasi yang terdaftar                                                                               |
+| `routes/console.php`                                        | Tempat deklarasi route/perintah console                                                                                |
+| `resources/views/`                                          | Halaman Blade, layout, partial, dan komponen Blade                                                                     |
+| `resources/css/app.css`                                     | Tailwind, tema/plugin Flowbite, token warna krem–hijau, kelas desain `ui-*`, `x-cloak`, dan aturan print               |
+| `resources/js/app.js`                                       | Mendaftarkan komponen Alpine.js lalu menjalankan `Alpine.start()`                                                      |
+| `resources/js/components/`                                  | Komponen Alpine: pemilih lokasi, unggah foto, form bertahap, penawaran, pencarian tukang, dan peta                     |
+| `resources/js/leaflet.js`, `resources/js/leaflet-loader.js` | Konfigurasi Leaflet (ikon marker, tile OSM) dan pemuat dinamisnya                                                      |
+| `database/migrations/`                                      | Evolusi skema database                                                                                                 |
+| `database/factories/`                                       | Factory model untuk data uji                                                                                           |
+| `database/seeders/` dan `database/data/`                    | Data awal dan data demo                                                                                                |
+| `config/`                                                   | Konfigurasi Laravel yang membaca nilai runtime dari environment                                                        |
+| `public/`                                                   | Front controller, aset statis, dan hasil build Vite                                                                    |
+| `storage/`                                                  | Log, cache/session berbasis file, dan file aplikasi                                                                    |
+| `tests/`                                                    | Suite Pest; saat ini berisi contoh unit dan feature test                                                               |
 
 ## 3. Frontend dan halaman
 
@@ -71,10 +71,10 @@ Browser
 - Halaman menggunakan Blade; layout utama `resources/views/layouts/app.blade.php` memasang navbar, sidebar (bila halaman mengisi `@section('sidebar')`), notifikasi flash, konten, footer, token CSRF, Vite CSS/JS, serta stack style/script.
 - Section layout yang dipakai halaman: `title`, `sidebar`, `auth-page`, `main-class`, `footer`, `navbar-menu`, dan `navbar-actions`.
 - Chrome halaman mengikuti peran:
-  - **Admin** dan **tukang** memakai sidebar (`partials/sidebar`).
-  - **Pelanggan** memakai navbar pelanggan (`partials/customer-navbar-sections`) dan footer brand, tanpa sidebar.
-  - **Pengunjung** memakai navbar publik.
-  - Halaman profil memilih chrome sesuai peran pengguna yang login.
+    - **Admin** dan **tukang** memakai sidebar (`partials/sidebar`).
+    - **Pelanggan** memakai navbar pelanggan (`partials/customer-navbar-sections`) dan footer brand, tanpa sidebar.
+    - **Pengunjung** memakai navbar publik.
+    - Halaman profil memilih chrome sesuai peran pengguna yang login.
 - Gaya bahasa juga mengikuti peran: formal untuk admin ("Anda"), santai untuk tukang dan pelanggan ("-mu").
 - Komponen Blade di `resources/views/components/` dipakai ulang untuk badge status, bintang ulasan, ringkasan harga, unggah foto, pemilih lokasi, dan empty state.
 - Halaman utama ada di `landing/`, pencarian/profil tukang di `workers/`, autentikasi di `auth/`, profil akun di `profile/`, dashboard per peran di `dashboard/`, administrasi di `admin/`, dan pesanan di `orders/` (pengajuan, detail, penawaran, dan daftar pesanan pelanggan).
@@ -86,22 +86,22 @@ Semua halaman memakai gaya yang sama:
 
 - **Latar dan warna:** latar krem (`bg-krem`), aksen hijau (`brand`, `hijau-gelap`).
 - **Bentuk:**
-  - Sudut siku dan tampilan datar tanpa bayangan.
-  - Bentuk bulat hanya untuk avatar orang, titik dekorasi, dan toggle.
+    - Sudut siku dan tampilan datar tanpa bayangan.
+    - Bentuk bulat hanya untuk avatar orang, titik dekorasi, dan toggle.
 - **Border:**
-  - `brand/20` untuk panel dan pemisah;
-  - `brand/25` untuk input;
-  - `brand` penuh untuk tombol outline.
+    - `brand/20` untuk panel dan pemisah;
+    - `brand/25` untuk input;
+    - `brand` penuh untuk tombol outline.
 
 Kelas dasarnya didefinisikan sekali di `resources/css/app.css` (`@layer components`), lalu dipakai di semua view:
 
-| Kelas | Kegunaan |
-|---|---|
-| `ui-input`, `ui-input-error` | Input, select, textarea: tinggi 48 px, teks 16 px, latar transparan, garis hijau; varian error merah |
-| `ui-label` | Label form |
-| `ui-btn` + `ui-btn-primary` / `ui-btn-outline` / `ui-btn-danger` | Tombol utama, sekunder, dan aksi berbahaya (tinggi 48 px) |
-| `ui-panel` | Panel/kartu bergaris tipis dengan latar putih transparan |
-| `ui-title`, `ui-heading`, `ui-eyebrow`, `ui-lead` | Judul halaman, judul bagian, label kecil kapital, dan teks pengantar |
+| Kelas                                                            | Kegunaan                                                                                             |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `ui-input`, `ui-input-error`                                     | Input, select, textarea: tinggi 48 px, teks 16 px, latar transparan, garis hijau; varian error merah |
+| `ui-label`                                                       | Label form                                                                                           |
+| `ui-btn` + `ui-btn-primary` / `ui-btn-outline` / `ui-btn-danger` | Tombol utama, sekunder, dan aksi berbahaya (tinggi 48 px)                                            |
+| `ui-panel`                                                       | Panel/kartu bergaris tipis dengan latar putih transparan                                             |
+| `ui-title`, `ui-heading`, `ui-eyebrow`, `ui-lead`                | Judul halaman, judul bagian, label kecil kapital, dan teks pengantar                                 |
 
 Utilitas Tailwind tetap bisa ditambahkan untuk penyesuaian per elemen, misalnya `ui-btn ui-btn-primary w-full` atau `ui-input ps-10`.
 
@@ -109,13 +109,13 @@ Beberapa form mendefinisikan `$inputClass`, `$errorInputClass`, dan `$labelClass
 
 Skala tipografi:
 
-| Elemen | Gaya |
-|---|---|
-| Judul halaman (h1) | Raleway `text-3xl` → `sm:text-4xl`, extrabold |
-| Judul bagian di panel (h2) | `text-xl`, bold |
-| Sub-judul (h3) | `text-sm`, semibold |
-| Label kecil | `text-xs`, kapital, tracking `0.16em` |
-| Teks isi | Open Sans |
+| Elemen                     | Gaya                                          |
+| -------------------------- | --------------------------------------------- |
+| Judul halaman (h1)         | Raleway `text-3xl` → `sm:text-4xl`, extrabold |
+| Judul bagian di panel (h2) | `text-xl`, bold                               |
+| Sub-judul (h3)             | `text-sm`, semibold                           |
+| Label kecil                | `text-xs`, kapital, tracking `0.16em`         |
+| Teks isi                   | Open Sans                                     |
 
 Judul hero di landing, pencarian tukang, dan profil tukang memakai ukuran display yang lebih besar.
 
@@ -126,16 +126,16 @@ Seluruh interaksi tampilan memakai Alpine.js; tidak ada `<script>` inline di Bla
 - **Interaksi sederhana** ditulis langsung di Blade dengan `x-data`: sidebar (state `sidebarOpen` di `<body>`), menu navbar di HP, dropdown profil, notifikasi flash, modal galeri portofolio, dan toggle peran di form pengguna admin.
 - **Interaksi yang punya logika** dipisah menjadi komponen di `resources/js/components/`, lalu didaftarkan di `resources/js/app.js` dengan `Alpine.data`:
 
-| Komponen | Dipakai di | Tugas |
-|---|---|---|
-| `locationPicker` | `<x-location-picker>` | Peta pemilih titik, lokasi perangkat, batas wilayah; memicu event `location-change` |
-| `photoUpload` | `<x-photo-upload>` | Pratinjau, seret-lepas, pesan wajib (event `photo-missing`) |
-| `registrationForm` | `auth/register` | Form dua langkah dan field khusus tukang |
-| `orderStepper` | `orders/create` | Form pengajuan empat langkah, validasi per langkah, ringkasan tinjauan |
-| `offerBuilder` | `orders/offer` | Baris rincian dinamis, subtotal, total, sisa setelah DP |
-| `offerAcceptance` | `orders/show` | Mengunci tombol "Setujui" sampai semua saran teknis dicentang |
-| `workerSearch` | `workers/index` | Tab Daftar/Peta, panel titik lokasi, peta hasil filter |
-| `serviceAreaMap` | `workers/show` | Peta area layanan tukang |
+| Komponen           | Dipakai di            | Tugas                                                                               |
+| ------------------ | --------------------- | ----------------------------------------------------------------------------------- |
+| `locationPicker`   | `<x-location-picker>` | Peta pemilih titik, lokasi perangkat, batas wilayah; memicu event `location-change` |
+| `photoUpload`      | `<x-photo-upload>`    | Pratinjau, seret-lepas, pesan wajib (event `photo-missing`)                         |
+| `registrationForm` | `auth/register`       | Form dua langkah dan field khusus tukang                                            |
+| `orderStepper`     | `orders/create`       | Form pengajuan empat langkah, validasi per langkah, ringkasan tinjauan              |
+| `offerBuilder`     | `orders/offer`        | Baris rincian dinamis, subtotal, total, sisa setelah DP                             |
+| `offerAcceptance`  | `orders/show`         | Mengunci tombol "Setujui" sampai semua saran teknis dicentang                       |
+| `workerSearch`     | `workers/index`       | Tab Daftar/Peta, panel titik lokasi, peta hasil filter                              |
+| `serviceAreaMap`   | `workers/show`        | Peta area layanan tukang                                                            |
 
 Elemen yang disembunyikan sampai Alpine siap memakai atribut `x-cloak` (aturannya ada di `app.css`).
 
@@ -180,19 +180,19 @@ Ini adalah permintaan resource dari browser, bukan API backend Menukang. Penggun
 
 `php artisan route:list --except-vendor` menghasilkan 60 route aplikasi pada saat pemeriksaan.
 
-| Kelompok | Route utama | Akses |
-|---|---|---|
-| Halaman publik | `GET /` | Publik |
-| Auth | `GET/POST /login`, `GET/POST /register` | Middleware `guest` |
-| Akun | `GET/PUT /profile`, `POST /logout`, `GET /dashboard` | `auth` |
-| Katalog | `GET /workers`, `GET /workers/{worker}` | `WorkerController@index/show`; publik |
-| Pesanan | `GET /workers/{worker}/orders/create`, `POST /workers/{worker}/orders`, `GET /orders/{order}` | `OrderController@create/store/show`; `auth` dan Policy/Form Request |
-| Penawaran | `GET /orders/{order}/offer/edit`, `PUT /orders/{order}/offer`, `POST /orders/{order}/offer/accept` | `OfferController`, `OrderOfferController`; `auth` dan Policy/Form Request |
-| Pembayaran | `POST /orders/{order}/payments`, `POST /orders/{order}/payments/{payment}/confirm` | `PaymentController`; `auth`, Policy, dan pemeriksaan relasi pembayaran ke order |
-| Pekerjaan | `POST /orders/{order}/start`, `/complete`, `/progress`, `/change-requests`, `/change-requests/{changeRequest}/approve`, `/reject`, `/review` | `OrderProgressController`, `ProgressLogController`, `ChangeRequestController`, `ReviewController`; `auth` dan Policy/Form Request |
-| Admin | `/admin/dashboard`, resource `/admin/users`, `/admin/worker-types`, `/admin/price-references`, `POST /admin/workers/{worker}/verify`, `GET /admin/orders` | `auth` + `roles:admin` |
-| Tukang | `/tukang/dashboard`, resource `/tukang/portfolios` | `auth` + `roles:tukang` |
-| Pelanggan | `/pelanggan/dashboard`, `GET /pelanggan/orders` (`Orders\CustomerOrderController@index`) | `auth` + `roles:pelanggan` |
+| Kelompok       | Route utama                                                                                                                                               | Akses                                                                                                                             |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Halaman publik | `GET /`                                                                                                                                                   | Publik                                                                                                                            |
+| Auth           | `GET/POST /login`, `GET/POST /register`                                                                                                                   | Middleware `guest`                                                                                                                |
+| Akun           | `GET/PUT /profile`, `POST /logout`, `GET /dashboard`                                                                                                      | `auth`                                                                                                                            |
+| Katalog        | `GET /workers`, `GET /workers/{worker}`                                                                                                                   | `WorkerController@index/show`; publik                                                                                             |
+| Pesanan        | `GET /workers/{worker}/orders/create`, `POST /workers/{worker}/orders`, `GET /orders/{order}`                                                             | `OrderController@create/store/show`; `auth` dan Policy/Form Request                                                               |
+| Penawaran      | `GET /orders/{order}/offer/edit`, `PUT /orders/{order}/offer`, `POST /orders/{order}/offer/accept`                                                        | `OfferController`, `OrderOfferController`; `auth` dan Policy/Form Request                                                         |
+| Pembayaran     | `POST /orders/{order}/payments`, `POST /orders/{order}/payments/{payment}/confirm`                                                                        | `PaymentController`; `auth`, Policy, dan pemeriksaan relasi pembayaran ke order                                                   |
+| Pekerjaan      | `POST /orders/{order}/start`, `/complete`, `/progress`, `/change-requests`, `/change-requests/{changeRequest}/approve`, `/reject`, `/review`              | `OrderProgressController`, `ProgressLogController`, `ChangeRequestController`, `ReviewController`; `auth` dan Policy/Form Request |
+| Admin          | `/admin/dashboard`, resource `/admin/users`, `/admin/worker-types`, `/admin/price-references`, `POST /admin/workers/{worker}/verify`, `GET /admin/orders` | `auth` + `roles:admin`                                                                                                            |
+| Tukang         | `/tukang/dashboard`, resource `/tukang/portfolios`                                                                                                        | `auth` + `roles:tukang`                                                                                                           |
+| Pelanggan      | `/pelanggan/dashboard`, `GET /pelanggan/orders` (`Orders\CustomerOrderController@index`)                                                                  | `auth` + `roles:pelanggan`                                                                                                        |
 
 Middleware `CheckRoleMiddleware` memeriksa autentikasi dan memastikan role cocok dengan salah satu parameter middleware; kegagalan role menghasilkan HTTP 403. Grup `auth` dan `guest` adalah middleware Laravel.
 
@@ -249,25 +249,25 @@ erDiagram
 
 Diagram ini menunjukkan relasi yang didefinisikan pada model Eloquent. Constraint database tidak selalu mengunci kardinalitas yang sama: misalnya `User::worker()` didefinisikan `hasOne`, tetapi migration `workers.user_id` belum memiliki unique index. Alur aplikasi membuat satu profil per user, tetapi constraint DB itu sendiri belum mencegah duplikasi jika data ditulis di luar alur tersebut.
 
-| Tabel | Isi dan relasi penting |
-|---|---|
-| `users` | Identitas, email, password hash, role, alamat, foto, domisili, koordinat; `district_id` dapat null |
-| `workers` | Profil tukang milik `users`; terkait ke `worker_types`, status aktif/nonaktif, tahun pengalaman, verifikasi |
-| `worker_types` | Kategori tukang; memiliki profil tukang dan acuan harga |
-| `districts` | Kecamatan dengan titik pusat latitude/longitude |
-| `district_worker` | Pivot cakupan layanan tukang dan `service_radius_km` opsional |
-| `price_references` | Acuan min/max harga per jenis tukang, unit, material, deskripsi, status aktif |
-| `orders` | Pemesan, tukang, rincian pekerjaan JSON, lokasi, jadwal, kesepakatan, status, dan alasan pembatalan |
-| `order_photos` | Lokasi file foto pekerjaan dengan jenis foto |
-| `offers` | Satu penawaran per pesanan: DP, penanggung material, estimasi hari, catatan, waktu persetujuan |
-| `offer_items` | Baris rincian penawaran: keterangan, jumlah, harga satuan, posisi |
-| `surveys` | Maksimal satu survei per pesanan; jadwal, waktu survei, biaya, temuan |
-| `technical_notes` | Saran/risiko teknis milik survei dan waktu pengakuan pelanggan |
-| `payments` | Pembayaran yang dicatat pelanggan; bukti, metode, jumlah, waktu konfirmasi tukang |
-| `change_requests` | Permintaan perubahan pekerjaan dan biaya tambahan; status pending/approved/rejected |
-| `progress_logs` | Entri linimasa manual atau peristiwa sistem, dengan foto opsional |
-| `reviews` | Satu ulasan per pesanan; rating, komentar, pelanggan dan tukang |
-| `portfolios` | Karya/foto yang dimiliki profil tukang |
+| Tabel                 | Isi dan relasi penting                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `users`               | Identitas, email, password hash, role, alamat, foto, domisili, koordinat; `district_id` dapat null                  |
+| `workers`             | Profil tukang milik `users`; terkait ke `worker_types`, status aktif/nonaktif, tahun pengalaman, verifikasi         |
+| `worker_types`        | Kategori tukang; memiliki profil tukang dan acuan harga                                                             |
+| `districts`           | Kecamatan dengan titik pusat latitude/longitude                                                                     |
+| `district_worker`     | Pivot cakupan layanan tukang dan `service_radius_km` opsional                                                       |
+| `price_references`    | Acuan min/max harga per jenis tukang, unit, material, deskripsi, status aktif                                       |
+| `orders`              | Pemesan, tukang, rincian pekerjaan JSON, lokasi, jadwal, kesepakatan, status, dan alasan pembatalan                 |
+| `order_photos`        | Lokasi file foto pekerjaan dengan jenis foto                                                                        |
+| `offers`              | Satu penawaran per pesanan: DP, penanggung material, estimasi hari, catatan, waktu persetujuan                      |
+| `offer_items`         | Baris rincian penawaran: keterangan, jumlah, harga satuan, posisi                                                   |
+| `surveys`             | Maksimal satu survei per pesanan; jadwal, waktu survei, biaya, temuan                                               |
+| `technical_notes`     | Saran/risiko teknis milik survei dan waktu pengakuan pelanggan                                                      |
+| `payments`            | Pembayaran yang dicatat pelanggan; bukti, metode, jumlah, waktu konfirmasi tukang                                   |
+| `change_requests`     | Permintaan perubahan pekerjaan dan biaya tambahan; status pending/approved/rejected                                 |
+| `progress_logs`       | Entri linimasa manual atau peristiwa sistem, dengan foto opsional                                                   |
+| `reviews`             | Satu ulasan per pesanan; rating, komentar, pelanggan dan tukang                                                     |
+| `portfolios`          | Karya/foto yang dimiliki profil tukang                                                                              |
 | Infrastruktur Laravel | `sessions`, `password_reset_tokens`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, dan `migrations` |
 
 Foreign key database mengatur penghapusan terkait: banyak record anak dihapus berantai, sedangkan beberapa referensi opsional seperti domisili/acuan harga menggunakan `nullOnDelete`. Rincian persis kolom, unique index, dan foreign key sumber kebenarannya adalah migration di `database/migrations/`.
@@ -345,18 +345,18 @@ Order web baru dibuat langsung sebagai `pending`. Menyimpan penawaran pertama me
 Setiap peran punya dashboard sendiri (`DashboardController`). Angka-angkanya dihitung dengan query agregat (`count`/`sum`/`avg`), bukan dengan memuat semua baris.
 
 - **Admin:**
-  - jumlah pesanan per status dan nilai kesepakatan;
-  - transaksi terkonfirmasi, serta pembayaran dan perubahan yang menunggu;
-  - ringkasan pengguna dan tukang, termasuk rating rata-rata;
-  - 4 pesanan terbaru dan **3 pengguna terbaru**.
+    - jumlah pesanan per status dan nilai kesepakatan;
+    - transaksi terkonfirmasi, serta pembayaran dan perubahan yang menunggu;
+    - ringkasan pengguna dan tukang, termasuk rating rata-rata;
+    - 4 pesanan terbaru dan **3 pengguna terbaru**.
 - **Tukang:**
-  - permintaan baru, pekerjaan berjalan dan selesai, serta pendapatan terkonfirmasi;
-  - daftar "langkah berikutnya": penawaran yang belum dibuat, pembayaran yang menunggu konfirmasi, dan pekerjaan yang siap dimulai;
-  - rating, profil singkat, dan pesanan masuk (paginasi 5).
+    - permintaan baru, pekerjaan berjalan dan selesai, serta pendapatan terkonfirmasi;
+    - daftar "langkah berikutnya": penawaran yang belum dibuat, pembayaran yang menunggu konfirmasi, dan pekerjaan yang siap dimulai;
+    - rating, profil singkat, dan pesanan masuk (paginasi 5).
 - **Pelanggan:**
-  - pesanan yang menunggu respons, perlu kesepakatan, sedang aktif, dan selesai;
-  - satu "langkah berikutnya": penawaran yang perlu ditinjau, perubahan yang perlu ditanggapi, atau ulasan yang belum diberikan;
-  - 2 pesanan terbaru.
+    - pesanan yang menunggu respons, perlu kesepakatan, sedang aktif, dan selesai;
+    - satu "langkah berikutnya": penawaran yang perlu ditinjau, perubahan yang perlu ditanggapi, atau ulasan yang belum diberikan;
+    - 2 pesanan terbaru.
 - **Daftar pesanan pelanggan:** `GET /pelanggan/orders` menampilkan seluruh pesanan milik pelanggan, paginasi 8 per halaman.
 
 ### F. Ulasan
@@ -375,17 +375,17 @@ Pelanggan pemesan dapat memberi rating 1–5 dan komentar setelah order selesai.
 
 Sebagian besar aksi domain memakai Form Request khusus; beberapa validasi dilakukan langsung di controller/request. Validasi server tetap berlaku meskipun browser mempunyai validasi HTML.
 
-| Input/aksi | Pembatasan penting |
-|---|---|
-| Registrasi | Email unik; password minimal 8 dan confirmed; role publik `tukang`/`pelanggan`; tukang harus memilih jenis dan minimal satu kecamatan layanan |
-| Profil | Email unik kecuali email sendiri; koordinat berpasangan dan dalam rentang bumi; foto JPG/JPEG/PNG/WEBP maksimal 2 MB |
+| Input/aksi      | Pembatasan penting                                                                                                                                      |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Registrasi      | Email unik; password minimal 8 dan confirmed; role publik `tukang`/`pelanggan`; tukang harus memilih jenis dan minimal satu kecamatan layanan           |
+| Profil          | Email unik kecuali email sendiri; koordinat berpasangan dan dalam rentang bumi; foto JPG/JPEG/PNG/WEBP maksimal 2 MB                                    |
 | Pengajuan kerja | Judul/deskripsi/alamat wajib; jadwal tidak di masa lalu; acuan harga harus aktif dan dari kategori tukang terkait; dua foto masing-masing maksimal 4 MB |
-| Penawaran | 1–30 rincian; kuantitas positif; harga tidak negatif; DP tidak lebih dari total |
-| Pembayaran | Jumlah positif dan tidak lebih dari `payableAmount`; bukti maksimal 4 MB kecuali tunai |
-| Perubahan kerja | Judul/alasan/biaya/foto wajib; biaya tambahan positif; foto maksimal 4 MB |
-| Progres | Judul wajib; note maksimal 2.000 karakter; foto opsional maksimal 4 MB |
-| Portofolio | Foto wajib saat create, opsional saat update; gambar JPG/JPEG/PNG/WEBP maksimal 5 MB |
-| Ulasan | Satu per order; rating 1–5; komentar maksimal 2.000 karakter |
+| Penawaran       | 1–30 rincian; kuantitas positif; harga tidak negatif; DP tidak lebih dari total                                                                         |
+| Pembayaran      | Jumlah positif dan tidak lebih dari `payableAmount`; bukti maksimal 4 MB kecuali tunai                                                                  |
+| Perubahan kerja | Judul/alasan/biaya/foto wajib; biaya tambahan positif; foto maksimal 4 MB                                                                               |
+| Progres         | Judul wajib; note maksimal 2.000 karakter; foto opsional maksimal 4 MB                                                                                  |
+| Portofolio      | Foto wajib saat create, opsional saat update; gambar JPG/JPEG/PNG/WEBP maksimal 5 MB                                                                    |
+| Ulasan          | Satu per order; rating 1–5; komentar maksimal 2.000 karakter                                                                                            |
 
 Relasi model memakai `$fillable`/atribut `Fillable` dan cast untuk membatasi atribut mass-assignment serta memastikan nilai seperti password, koordinat, jumlah, status enum, tanggal, dan JSON dikonversi sesuai kebutuhan. Akses ke order diperiksa berdasarkan aktor dan status melalui Policy/Form Request, bukan hanya berdasarkan ID route.
 
@@ -405,13 +405,13 @@ Relasi model memakai `$fillable`/atribut `Fillable` dan cast untuk membatasi atr
 
 Indeks untuk kolom yang sering difilter ditulis langsung di migration pembuat tabel masing-masing:
 
-| Tabel | Indeks | Dipakai oleh |
-|---|---|---|
-| `users` | `role` | Ringkasan dan filter pengguna per peran |
-| `workers` | `status` | Scope `active()` di setiap pencarian tukang |
-| `orders` | `status`, (`worker_id`, `status`), (`customer_id`, `status`) | Daftar admin per status serta dashboard tukang dan pelanggan |
-| `reviews` | (`worker_id`, `created_at`), unique `order_id` | Ulasan per tukang dan satu ulasan per pesanan |
-| `change_requests` | `status` | Hitungan perubahan yang menunggu |
+| Tabel             | Indeks                                                       | Dipakai oleh                                                 |
+| ----------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| `users`           | `role`                                                       | Ringkasan dan filter pengguna per peran                      |
+| `workers`         | `status`                                                     | Scope `active()` di setiap pencarian tukang                  |
+| `orders`          | `status`, (`worker_id`, `status`), (`customer_id`, `status`) | Daftar admin per status serta dashboard tukang dan pelanggan |
+| `reviews`         | (`worker_id`, `created_at`), unique `order_id`               | Ulasan per tukang dan satu ulasan per pesanan                |
+| `change_requests` | `status`                                                     | Hitungan perubahan yang menunggu                             |
 
 Pola query lain yang dipakai:
 
@@ -424,14 +424,14 @@ Pada pemeriksaan dengan `Model::preventLazyLoading()`, tidak ada lazy loading di
 
 Upload bisnis menggunakan `Storage::disk('public')`, walaupun `FILESYSTEM_DISK` pada `.env.example` menunjuk ke `local`. Disk `public` menulis ke `storage/app/public` dan URL-nya dipetakan ke `/storage`.
 
-| Kategori | Folder disk public | Ukuran maks. |
-|---|---|---:|
-| Foto profil | `photos/` | 2 MB |
-| Portofolio | `portfolios/` | 5 MB |
-| Foto order objek/lingkungan | `orders/{order_id}/` | 4 MB per foto |
-| Bukti pembayaran | `payments/{order_id}/` | 4 MB |
-| Foto perubahan | `change-requests/{order_id}/` | 4 MB |
-| Foto progres | `progress/{order_id}/` | 4 MB |
+| Kategori                    | Folder disk public            |  Ukuran maks. |
+| --------------------------- | ----------------------------- | ------------: |
+| Foto profil                 | `photos/`                     |          2 MB |
+| Portofolio                  | `portfolios/`                 |          5 MB |
+| Foto order objek/lingkungan | `orders/{order_id}/`          | 4 MB per foto |
+| Bukti pembayaran            | `payments/{order_id}/`        |          4 MB |
+| Foto perubahan              | `change-requests/{order_id}/` |          4 MB |
+| Foto progres                | `progress/{order_id}/`        |          4 MB |
 
 Database menyimpan path file, bukan konten binernya. `photo_url()` membedakan gambar statis `public/images`, aset demo, dan file disk public. Untuk mengakses file upload lokal melalui web server, symbolic link Laravel harus tersedia (`php artisan storage:link`). Beberapa controller menghapus file baru jika insert database gagal; penggantian foto profil/portofolio menghapus foto sebelumnya setelah update sukses. Penyimpanan S3 dikonfigurasi sebagai opsi di `config/filesystems.php`, tetapi pemakaian disk bisnis yang ditemukan masih eksplisit ke `public`.
 
@@ -441,16 +441,16 @@ Database menyimpan path file, bukan konten binernya. `photo_url()` membedakan ga
 
 Variabel utama di `.env.example`:
 
-| Kelompok | Variabel contoh | Fungsi |
-|---|---|---|
-| Aplikasi | `APP_NAME`, `APP_ENV`, `APP_KEY`, `APP_DEBUG`, `APP_URL`, locale | Nama, mode, enkripsi/cookie, debug, URL, bahasa |
-| Database | `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Koneksi dan kredensial database |
-| Session | `SESSION_DRIVER`, `SESSION_LIFETIME`, `SESSION_ENCRYPT`, `SESSION_DOMAIN` | Backend session dan kebijakan cookie |
-| Storage | `FILESYSTEM_DISK`, `AWS_*` | Disk default dan opsi S3 |
-| Cache/queue | `CACHE_STORE`, `QUEUE_CONNECTION`, Redis/database options | Penyimpanan cache dan antrean |
-| Mail | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM_*` | Transport email |
-| Logging | `LOG_CHANNEL`, `LOG_STACK`, `LOG_LEVEL` | Kanal dan tingkat log |
-| Frontend | `VITE_APP_NAME` | Nilai environment yang boleh diekspos ke build browser |
+| Kelompok    | Variabel contoh                                                                    | Fungsi                                                 |
+| ----------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Aplikasi    | `APP_NAME`, `APP_ENV`, `APP_KEY`, `APP_DEBUG`, `APP_URL`, locale                   | Nama, mode, enkripsi/cookie, debug, URL, bahasa        |
+| Database    | `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Koneksi dan kredensial database                        |
+| Session     | `SESSION_DRIVER`, `SESSION_LIFETIME`, `SESSION_ENCRYPT`, `SESSION_DOMAIN`          | Backend session dan kebijakan cookie                   |
+| Storage     | `FILESYSTEM_DISK`, `AWS_*`                                                         | Disk default dan opsi S3                               |
+| Cache/queue | `CACHE_STORE`, `QUEUE_CONNECTION`, Redis/database options                          | Penyimpanan cache dan antrean                          |
+| Mail        | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM_*`                             | Transport email                                        |
+| Logging     | `LOG_CHANNEL`, `LOG_STACK`, `LOG_LEVEL`                                            | Kanal dan tingkat log                                  |
+| Frontend    | `VITE_APP_NAME`                                                                    | Nilai environment yang boleh diekspos ke build browser |
 
 `.env.example` saat ini memilih SQLite, session/cache/queue database, filesystem default local, dan mailer log. Aplikasi tidak mengirim email atau job queue pada alur bisnis yang ditemukan. Jangan menaruh credential/secret di variabel `VITE_*`, karena nilai Vite dapat masuk ke bundle browser.
 
